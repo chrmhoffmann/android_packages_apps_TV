@@ -57,12 +57,7 @@ public interface TvSingletons extends BaseSingletons, HasBuiltInTunerManager, Ha
      *  5. Delete the method when all usages are migrated.
      */
 
-    /**
-     * Returns the @{@link TvSingletons} using the application context.
-     *
-     * @deprecated use injection instead.
-     */
-    @Deprecated
+    /** Returns the @{@link TvSingletons} using the application context. */
     static TvSingletons getSingletons(Context context) {
         return (TvSingletons) BaseApplication.getSingletons(context);
     }
@@ -71,17 +66,12 @@ public interface TvSingletons extends BaseSingletons, HasBuiltInTunerManager, Ha
 
     void handleInputCountChanged();
 
-    @Deprecated
     ChannelDataManager getChannelDataManager();
 
-    /** @deprecated use injection instead. */
-    @Deprecated
     ProgramDataManager getProgramDataManager();
 
     PreviewDataManager getPreviewDataManager();
 
-    /** @deprecated use injection instead. */
-    @Deprecated
     DvrDataManager getDvrDataManager();
 
     DvrScheduleManager getDvrScheduleManager();
@@ -90,8 +80,6 @@ public interface TvSingletons extends BaseSingletons, HasBuiltInTunerManager, Ha
 
     RecordingScheduler getRecordingScheduler();
 
-    /** @deprecated use injection instead. */
-    @Deprecated
     DvrWatchedPositionManager getDvrWatchedPositionManager();
 
     InputSessionManager getInputSessionManager();
@@ -102,22 +90,14 @@ public interface TvSingletons extends BaseSingletons, HasBuiltInTunerManager, Ha
 
     boolean isRunningInMainProcess();
 
-    /** @deprecated use injection instead. */
-    @Deprecated
     PerformanceMonitor getPerformanceMonitor();
 
-    /** @deprecated use injection instead. */
-    @Deprecated
     TvInputManagerHelper getTvInputManagerHelper();
 
     Lazy<EpgReader> providesEpgReader();
 
-    /** @deprecated use injection instead. */
-    @Deprecated
     SetupUtils getSetupUtils();
 
-    /** @deprecated use injection instead. */
-    @Deprecated
     Executor getDbExecutor();
 
     BackendKnobsFlags getBackendKnobs();

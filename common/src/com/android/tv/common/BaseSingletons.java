@@ -35,11 +35,7 @@ public interface BaseSingletons extends HasCloudEpgFlags, HasBuildType {
      *  5. Delete the method when all usages are migrated.
      */
 
-    /* @deprecated use injection instead.  */
-    @Deprecated
     Clock getClock();
 
-    /* @deprecated use injection instead.  */
-    @Deprecated
     RecordingStorageStatusManager getRecordingStorageStatusManager();
 }

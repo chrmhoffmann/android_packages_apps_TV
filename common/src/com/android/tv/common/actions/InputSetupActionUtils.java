@@ -63,10 +63,7 @@ public class InputSetupActionUtils {
      * launched after the setup activity successfully finishes.
      *
      * <p>Value type: Intent (Parcelable)
-     *
-     * @deprecated Use {@link #INTENT_ACTION_INPUT_SETUP} instead
      */
-    @Deprecated
     private static final String INTENT_GOOGLE_ACTION_INPUT_SETUP =
             "com.google.android.tv.action.LAUNCH_INPUT_SETUP";
     /**
@@ -74,10 +71,7 @@ public class InputSetupActionUtils {
      * used with {@link #INTENT_ACTION_INPUT_SETUP}.
      *
      * <p>Value type: Intent (Parcelable)
-     *
-     * @deprecated Use {@link #EXTRA_SETUP_INTENT} instead
      */
-    @Deprecated
     private static final String EXTRA_GOOGLE_SETUP_INTENT =
             "com.google.android.tv.extra.SETUP_INTENT";
     /**
@@ -85,10 +79,7 @@ public class InputSetupActionUtils {
      * action {@link #INTENT_ACTION_INPUT_SETUP}.
      *
      * <p>Value type: Intent (Parcelable)
-     *
-     * @deprecated Use {@link #EXTRA_ACTIVITY_AFTER_COMPLETION} instead
      */
-    @Deprecated
     private static final String EXTRA_GOOGLE_ACTIVITY_AFTER_COMPLETION =
             "com.google.android.tv.intent.extra.ACTIVITY_AFTER_COMPLETION";
 

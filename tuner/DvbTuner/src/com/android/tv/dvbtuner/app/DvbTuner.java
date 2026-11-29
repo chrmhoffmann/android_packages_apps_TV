@@ -22,7 +22,6 @@ import android.media.tv.TvContract;
 import com.android.tv.common.BaseApplication;
 import com.android.tv.common.dagger.ApplicationModule;
 import com.android.tv.common.singletons.HasSingletons;
-import com.android.tv.tuner.modules.TunerSingletonsModule;
 import com.android.tv.dvbtuner.singletons.DvbSingletons;
 import com.android.tv.dvbtuner.tvinput.DvbTunerTvInputService;
 
@@ -48,7 +47,6 @@ public class DvbTuner extends BaseApplication
     protected AndroidInjector<DvbTuner> applicationInjector() {
         return DaggerDvbTunerComponent.builder()
                 .applicationModule(new ApplicationModule(this))
-                .tunerSingletonsModule(new TunerSingletonsModule(this))
                 .build();
     }
 

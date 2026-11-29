@@ -48,14 +48,12 @@ public class MainThreadExecutor extends AbstractExecutorService {
 
     /** Not supported and throws an exception when used. */
     @Override
-    @Deprecated
     public void shutdown() {
         throw new UnsupportedOperationException();
     }
 
     /** Not supported and throws an exception when used. */
     @Override
-    @Deprecated
     public List<Runnable> shutdownNow() {
         throw new UnsupportedOperationException();
     }
@@ -72,7 +70,6 @@ public class MainThreadExecutor extends AbstractExecutorService {
 
     /** Not supported and throws an exception when used. */
     @Override
-    @Deprecated
     public boolean awaitTermination(long l, TimeUnit timeUnit) throws InterruptedException {
         throw new UnsupportedOperationException();
     }

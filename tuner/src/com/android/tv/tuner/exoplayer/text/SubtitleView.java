@@ -40,7 +40,6 @@ import java.util.Objects;
  * com.android.tv.tuner.cc.CaptionWindowLayout}, this class is copied from older version of
  * ExoPlayer. A view for rendering a single caption.
  */
-@Deprecated
 public class SubtitleView extends View {
     /** Ratio of inner padding to font size. */
     private static final float INNER_PADDING_RATIO = 0.125f;

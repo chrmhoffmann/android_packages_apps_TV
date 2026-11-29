@@ -22,7 +22,6 @@ import android.media.tv.TvContract;
 import com.android.tv.common.BaseApplication;
 import com.android.tv.common.dagger.ApplicationModule;
 import com.android.tv.common.singletons.HasSingletons;
-import com.android.tv.tuner.modules.TunerSingletonsModule;
 import com.android.tv.tuner.sample.network.singletons.SampleNetworkSingletons;
 import com.android.tv.tuner.sample.network.tvinput.SampleNetworkTunerTvInputService;
 
@@ -48,7 +47,6 @@ public class SampleNetworkTuner extends BaseApplication
     protected AndroidInjector<SampleNetworkTuner> applicationInjector() {
         return DaggerSampleNetworkTunerComponent.builder()
                 .applicationModule(new ApplicationModule(this))
-                .tunerSingletonsModule(new TunerSingletonsModule(this))
                 .build();
     }
 

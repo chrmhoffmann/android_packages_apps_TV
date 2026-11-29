@@ -42,16 +42,6 @@ public class CaptionSettings {
                 (CaptioningManager) context.getSystemService(Context.CAPTIONING_SERVICE);
     }
 
-    /** @deprecated use {@link #getSystemPreferenceLanguageList} instead. */
-    @Deprecated
-    public final String getSystemLanguage() {
-        Locale l = mCaptioningManager.getLocale();
-        if (l != null) {
-            return l.getLanguage();
-        }
-        return null;
-    }
-
     @NonNull
     @Size(min=1)
     public final List<String> getSystemPreferenceLanguageList() {

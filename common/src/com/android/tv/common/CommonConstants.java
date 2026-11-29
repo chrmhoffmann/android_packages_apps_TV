@@ -19,7 +19,6 @@ package com.android.tv.common;
 /** Constants for common use in apps and tests. */
 public final class CommonConstants {
 
-    @Deprecated // TODO(b/121158110) refactor so this is not needed.
     public static final String BASE_PACKAGE =
 // AOSP_Comment_Out             !BuildConfig.AOSP
 // AOSP_Comment_Out                     ? "com.google.android.tv"

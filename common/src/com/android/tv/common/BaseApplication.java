@@ -42,13 +42,7 @@ public abstract class BaseApplication extends DaggerApplication implements BaseS
      */
     @VisibleForTesting public static BaseSingletons sSingletons;
 
-    /**
-     * Returns the {@link BaseSingletons} using the application context.
-     *
-     * @deprecated use {@link com.android.tv.common.singletons.HasSingletons#get(Class, Context)}
-     *     instead
-     */
-    @Deprecated
+    /** Returns the {@link BaseSingletons} using the application context. */
     public static BaseSingletons getSingletons(Context context) {
         // STOP-SHIP: changing the method to protected once the Tuner application is created.
         // No need to be "synchronized" because this doesn't create any instance.
