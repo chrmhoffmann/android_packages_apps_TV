@@ -80,8 +80,6 @@ public class DetailsActivity extends DaggerActivity
     /** SERIES_RECORDING_VIEW refers to program. */
     public static final int PROGRAM_VIEW = 5;
 
-    public static final int REQUEST_DELETE = 1;
-
     private PinDialogFragment.OnPinCheckedListener mOnPinCheckedListener;
     private long mRecordId = INVALID_RECORD_ID;
 
@@ -177,28 +175,6 @@ public class DetailsActivity extends DaggerActivity
                                 // Do nothing
                             }
                         });
-    }
-
-    @Override
-    public void onRequestPermissionsResult(
-            int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
-        switch (requestCode) {
-            case REQUEST_DELETE:
-                // If request is cancelled, the result arrays are empty.
-                if (grantResults.length > 0
-                        && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                    delete(true);
-                } else {
-                    Log.i(
-                            TAG,
-                            "Write permission denied, Not trying to delete the file for "
-                                    + mRecordId);
-                    delete(false);
-                }
-                break;
-            default:
-                super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        }
     }
 
     private void delete(boolean deleteFile) {

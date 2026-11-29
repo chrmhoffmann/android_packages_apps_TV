@@ -16,11 +16,9 @@
 
 package com.android.tv.dvr.recorder;
 
-import android.annotation.TargetApi;
 import android.content.ContentUris;
 import android.media.tv.TvContract;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Message;
 import androidx.annotation.MainThread;
 import androidx.annotation.NonNull;
@@ -52,7 +50,6 @@ import java.util.concurrent.TimeUnit;
  * <p>This class runs only while the {@link MainActivity} is resumed and holds the upcoming
  * conflicts.
  */
-@TargetApi(Build.VERSION_CODES.N)
 @MainThread
 public class ConflictChecker {
     private static final String TAG = "ConflictChecker";

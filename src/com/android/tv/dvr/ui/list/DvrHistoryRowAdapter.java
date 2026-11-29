@@ -16,9 +16,7 @@
 
 package com.android.tv.dvr.ui.list;
 
-import android.annotation.TargetApi;
 import android.content.Context;
-import android.os.Build.VERSION_CODES;
 import androidx.annotation.Nullable;
 import android.text.format.DateUtils;
 import android.util.Log;
@@ -40,7 +38,6 @@ import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 /** An adapter for DVR history. */
-@TargetApi(VERSION_CODES.N)
 @SuppressWarnings("AndroidApiChecker") // TODO(b/32513850) remove when error prone is updated
 class DvrHistoryRowAdapter extends ArrayObjectAdapter {
     private static final String TAG = "DvrHistoryRowAdapter";

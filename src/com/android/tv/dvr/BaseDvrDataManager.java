@@ -16,9 +16,7 @@
 
 package com.android.tv.dvr;
 
-import android.annotation.TargetApi;
 import android.content.Context;
-import android.os.Build;
 import androidx.annotation.MainThread;
 import androidx.annotation.NonNull;
 import android.util.ArraySet;
@@ -42,7 +40,6 @@ import java.util.concurrent.CopyOnWriteArraySet;
 
 /** Base implementation of @{link DataManagerInternal}. */
 @MainThread
-@TargetApi(Build.VERSION_CODES.N)
 public abstract class BaseDvrDataManager implements WritableDvrDataManager {
     private static final String TAG = "BaseDvrDataManager";
     private static final boolean DEBUG = false;

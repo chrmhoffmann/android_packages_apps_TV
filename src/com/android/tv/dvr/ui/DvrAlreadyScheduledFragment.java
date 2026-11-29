@@ -16,10 +16,8 @@
 
 package com.android.tv.dvr.ui;
 
-import android.annotation.TargetApi;
 import android.content.Context;
 import android.graphics.drawable.Drawable;
-import android.os.Build;
 import android.os.Bundle;
 import androidx.annotation.NonNull;
 import android.text.format.DateUtils;
@@ -44,7 +42,6 @@ import dagger.android.AndroidInjection;
  *
  * <p>Note that the schedule has not been created yet.
  */
-@TargetApi(Build.VERSION_CODES.N)
 public class DvrAlreadyScheduledFragment extends DvrGuidedStepFragment {
     private static final int ACTION_RECORD_ANYWAY = 1;
     private static final int ACTION_RECORD_INSTEAD = 2;

@@ -16,7 +16,6 @@
 
 package com.android.tv.dvr.data;
 
-import android.annotation.TargetApi;
 import android.content.ContentUris;
 import android.content.ContentValues;
 import android.content.Context;
@@ -25,7 +24,6 @@ import android.media.tv.TvContentRating;
 import android.media.tv.TvContract.Programs.Genres;
 import android.media.tv.TvContract.RecordedPrograms;
 import android.net.Uri;
-import android.os.Build;
 import androidx.annotation.CheckResult;
 import androidx.annotation.Nullable;
 import androidx.annotation.WorkerThread;
@@ -48,7 +46,6 @@ import java.util.Comparator;
 import java.util.concurrent.TimeUnit;
 
 /** Immutable instance of {@link android.media.tv.TvContract.RecordedPrograms}. */
-@TargetApi(Build.VERSION_CODES.N)
 @AutoValue
 public abstract class RecordedProgram extends BaseProgramImpl {
     public static final int ID_NOT_SET = -1;

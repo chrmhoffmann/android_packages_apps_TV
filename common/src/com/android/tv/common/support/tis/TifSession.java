@@ -15,15 +15,12 @@
  */
 package com.android.tv.common.support.tis;
 
-import android.annotation.TargetApi;
 import android.media.PlaybackParams;
 import android.media.tv.TvContentRating;
 import android.media.tv.TvInputManager;
 import android.media.tv.TvInputService.Session;
 import android.media.tv.TvTrackInfo;
 import android.net.Uri;
-import android.os.Build;
-import android.os.Build.VERSION_CODES;
 import androidx.annotation.FloatRange;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -81,31 +78,25 @@ public abstract class TifSession {
     public abstract void onUnblockContent(TvContentRating unblockedRating);
 
     /** @see Session#onTimeShiftGetCurrentPosition() */
-    @TargetApi(Build.VERSION_CODES.M)
     public long onTimeShiftGetCurrentPosition() {
         return TvInputManager.TIME_SHIFT_INVALID_TIME;
     }
 
     /** @see Session#onTimeShiftGetStartPosition() */
-    @TargetApi(Build.VERSION_CODES.M)
     public long onTimeShiftGetStartPosition() {
         return TvInputManager.TIME_SHIFT_INVALID_TIME;
     }
 
     /** @see Session#onTimeShiftPause() */
-    @TargetApi(Build.VERSION_CODES.M)
     public void onTimeShiftPause() {}
 
     /** @see Session#onTimeShiftResume() */
-    @TargetApi(Build.VERSION_CODES.M)
     public void onTimeShiftResume() {}
 
     /** @see Session#onTimeShiftSeekTo(long) */
-    @TargetApi(Build.VERSION_CODES.M)
     public void onTimeShiftSeekTo(long timeMs) {}
 
     /** @see Session#onTimeShiftSetPlaybackParams(PlaybackParams) */
-    @TargetApi(Build.VERSION_CODES.M)
     public void onTimeShiftSetPlaybackParams(PlaybackParams params) {}
 
     public void onParentalControlsChanged() {}
@@ -146,7 +137,6 @@ public abstract class TifSession {
     }
 
     /** @see Session#notifyTimeShiftStatusChanged(int) */
-    @TargetApi(VERSION_CODES.M)
     public final void notifyTimeShiftStatusChanged(final int status) {
         callback.notifyTimeShiftStatusChanged(status);
     }
@@ -185,7 +175,6 @@ public abstract class TifSession {
         /** @see Session#notifyContentBlocked(TvContentRating) */
         void notifyContentBlocked(@NonNull final TvContentRating rating);
         /** @see Session#notifyTimeShiftStatusChanged(int) */
-        @TargetApi(VERSION_CODES.M)
         void notifyTimeShiftStatusChanged(final int status);
         /** @see Session#setOverlayViewEnabled(boolean) */
         void setOverlayViewEnabled(boolean enabled);

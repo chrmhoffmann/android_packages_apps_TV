@@ -17,7 +17,6 @@
 package com.android.tv.tuner.exoplayer.audio;
 
 import android.media.MediaCodec;
-import android.os.Build;
 import android.os.Handler;
 import android.os.SystemClock;
 import android.util.Log;
@@ -203,9 +202,6 @@ public class MpegTsDefaultAudioTrackRenderer extends TrackRenderer implements Me
 
     @Override
     protected void onDisabled() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-            AUDIO_TRACK.resetSessionId();
-        }
         clearDecodeState();
         mFormat = null;
         mSource.disable(mTrackIndex);
@@ -245,11 +241,6 @@ public class MpegTsDefaultAudioTrackRenderer extends TrackRenderer implements Me
     protected void seekTo(long positionUs) {
         mSource.seekToUs(positionUs);
         AUDIO_TRACK.reset();
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-            // b/21824483 workaround
-            // resetSessionId() will create a new framework AudioTrack instead of reusing old one.
-            AUDIO_TRACK.resetSessionId();
-        }
         seekToInternal(positionUs);
         clearDecodeState();
     }

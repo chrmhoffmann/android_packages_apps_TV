@@ -16,7 +16,6 @@
 
 package com.android.tv.data;
 
-import android.annotation.TargetApi;
 import android.content.ContentResolver;
 import android.content.ContentUris;
 import android.content.Context;
@@ -27,7 +26,6 @@ import android.graphics.drawable.Drawable;
 import android.media.tv.TvContract;
 import android.net.Uri;
 import android.os.AsyncTask;
-import android.os.Build;
 import androidx.annotation.IntDef;
 import androidx.annotation.MainThread;
 import android.util.Log;
@@ -48,7 +46,6 @@ import java.util.Set;
 import java.util.concurrent.CopyOnWriteArraySet;
 
 /** Class to manage the preview data. */
-@TargetApi(Build.VERSION_CODES.O)
 @MainThread
 public class PreviewDataManager {
     private static final String TAG = "PreviewDataManager";

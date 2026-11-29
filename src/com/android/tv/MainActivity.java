@@ -18,7 +18,6 @@ package com.android.tv;
 
 import static com.android.tv.common.feature.SystemAppFeature.SYSTEM_APP_FEATURE;
 
-import android.annotation.TargetApi;
 import android.app.Activity;
 import android.app.PendingIntent;
 import android.app.SearchManager;
@@ -45,7 +44,6 @@ import android.media.tv.TvView.OnUnhandledInputEventListener;
 import android.media.tv.interactive.TvInteractiveAppManager;
 import android.media.tv.interactive.TvInteractiveAppView;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Message;
@@ -262,9 +260,7 @@ public class MainActivity extends Activity
         SYSTEM_INTENT_FILTER.addAction(Intent.ACTION_SCREEN_OFF);
         SYSTEM_INTENT_FILTER.addAction(Intent.ACTION_SCREEN_ON);
         SYSTEM_INTENT_FILTER.addAction(Intent.ACTION_TIME_CHANGED);
-        if (Build.VERSION.SDK_INT > 33) { // TIRAMISU
-            SYSTEM_INTENT_FILTER.addAction(TvInteractiveAppManager.ACTION_APP_LINK_COMMAND);
-        }
+        SYSTEM_INTENT_FILTER.addAction(TvInteractiveAppManager.ACTION_APP_LINK_COMMAND);
     }
 
     private static final int REQUEST_CODE_START_SETUP_ACTIVITY = 1;
@@ -513,9 +509,7 @@ public class MainActivity extends Activity
         boolean parentalControlEnabled =
                 mTvInputManagerHelper.getParentalControlSettings().isParentalControlsEnabled();
         mTvView.onParentalControlChanged(parentalControlEnabled);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            ChannelPreviewUpdater.getInstance(this).updatePreviewDataForChannelsImmediately();
-        }
+        ChannelPreviewUpdater.getInstance(this).updatePreviewDataForChannelsImmediately();
     }
 
     @Override
@@ -764,7 +758,6 @@ public class MainActivity extends Activity
         Debug.getTimer(Debug.TAG_START_UP_TIMER).log("MainActivity.onCreate end");
     }
 
-    @TargetApi(Build.VERSION_CODES.TIRAMISU)
     @Override
     public void onInteractiveAppChecked(boolean checked) {
         TvSettings.setTvIAppOn(getApplicationContext(), checked);
@@ -873,11 +866,6 @@ public class MainActivity extends Activity
         applyParentalControlSettings();
         registerReceiver(mBroadcastReceiver, SYSTEM_INTENT_FILTER, Context.RECEIVER_EXPORTED);
 
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-            Intent notificationIntent = new Intent(this, NotificationService.class);
-            notificationIntent.setAction(NotificationService.ACTION_SHOW_RECOMMENDATION);
-            startService(notificationIntent);
-        }
         if (mOptionalBuiltInTunerManager.isPresent()) {
             mOptionalBuiltInTunerManager
                     .get()
@@ -2585,11 +2573,6 @@ public class MainActivity extends Activity
         mAudioManagerHelper.abandonAudioFocus();
         mMediaSessionWrapper.setPlaybackState(false);
         mVisibleBehind = false;
-        if (!mOtherActivityLaunched && Build.VERSION.SDK_INT == Build.VERSION_CODES.M) {
-            // Workaround: in M, onStop is not called, even though it should be called after
-            // onVisibleBehindCanceled is called. As a workaround, we call finish().
-            finish();
-        }
         super.onVisibleBehindCanceled();
     }
 
@@ -3051,7 +3034,6 @@ public class MainActivity extends Activity
             }
         }
 
-        @TargetApi(Build.VERSION_CODES.TIRAMISU)
         @Override
         public void onAitInfoUpdated(String inputId, AitInfo aitInfo) {
             if (mIAppManager != null) {

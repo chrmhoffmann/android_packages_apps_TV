@@ -24,7 +24,6 @@ import android.content.OperationApplicationException;
 import android.database.Cursor;
 import android.media.tv.TvContract;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.Message;
@@ -649,11 +648,9 @@ public class ChannelDataManager implements Handler.Callback {
             ContentProviderOperation.Builder builder, EitItem item, TunerChannel channel) {
         if (channel != null) {
             builder.withValue(TvContract.Programs.COLUMN_CHANNEL_ID, channel.getChannelId());
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                builder.withValue(
-                        TvContract.Programs.COLUMN_RECORDING_PROHIBITED,
-                        channel.isRecordingProhibited() ? 1 : 0);
-            }
+            builder.withValue(
+                    TvContract.Programs.COLUMN_RECORDING_PROHIBITED,
+                    channel.isRecordingProhibited() ? 1 : 0);
         }
         if (item != null) {
             builder.withValue(TvContract.Programs.COLUMN_TITLE, item.getTitleText())

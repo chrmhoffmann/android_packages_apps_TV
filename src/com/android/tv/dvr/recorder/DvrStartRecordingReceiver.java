@@ -19,13 +19,10 @@ package com.android.tv.dvr.recorder;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
-import android.os.Build;
-import androidx.annotation.RequiresApi;
 import com.android.tv.Starter;
 import com.android.tv.TvSingletons;
 
 /** Signals the DVR to start recording shows <i>soon</i>. */
-@RequiresApi(Build.VERSION_CODES.N)
 public class DvrStartRecordingReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {

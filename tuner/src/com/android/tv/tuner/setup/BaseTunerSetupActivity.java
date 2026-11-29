@@ -28,7 +28,6 @@ import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.os.AsyncTask;
-import android.os.Build;
 import android.os.Bundle;
 import androidx.annotation.MainThread;
 import androidx.annotation.VisibleForTesting;
@@ -400,13 +399,7 @@ public abstract class BaseTunerSetupActivity extends SetupActivity {
             default: // fall out
         }
         String contentText = resources.getString(contentTextId);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            sendNotificationInternal(context, contentTitle, contentText, tunerSetupIntent);
-        } else {
-            Bitmap largeIcon =
-                    BitmapFactory.decodeResource(resources, R.drawable.recommendation_antenna);
-            sendRecommendationCard(context, contentTitle, contentText, largeIcon, tunerSetupIntent);
-        }
+        sendNotificationInternal(context, contentTitle, contentText, tunerSetupIntent);
     }
 
     private static void sendNotificationInternal(
@@ -432,43 +425,6 @@ public abstract class BaseTunerSetupActivity extends SetupActivity {
                         .setVisibility(Notification.VISIBILITY_PUBLIC)
                         .extend(new Notification.TvExtender())
                         .build();
-        notificationManager.notify(NOTIFY_TAG, NOTIFY_ID, notification);
-    }
-
-    /**
-     * Sends the recommendation card to start the tuner TV input setup activity.
-     *
-     * @param tunerSetupIntent
-     * @param context a {@link Context} instance
-     */
-    private static void sendRecommendationCard(
-            Context context,
-            String contentTitle,
-            String contentText,
-            Bitmap largeIcon,
-            Intent tunerSetupIntent) {
-        // Build and send the notification.
-        Notification notification =
-                new NotificationCompat.BigPictureStyle(
-                                new NotificationCompat.Builder(context)
-                                        .setAutoCancel(false)
-                                        .setContentTitle(contentTitle)
-                                        .setContentText(contentText)
-                                        .setContentInfo(contentText)
-                                        .setCategory(Notification.CATEGORY_RECOMMENDATION)
-                                        .setLargeIcon(largeIcon)
-                                        .setSmallIcon(
-                                                context.getResources()
-                                                        .getIdentifier(
-                                                                TAG_ICON,
-                                                                TAG_DRAWABLE,
-                                                                context.getPackageName()))
-                                        .setContentIntent(
-                                                createPendingIntentForSetupActivity(
-                                                        context, tunerSetupIntent)))
-                        .build();
-        NotificationManager notificationManager =
-                (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
         notificationManager.notify(NOTIFY_TAG, NOTIFY_ID, notification);
     }
 

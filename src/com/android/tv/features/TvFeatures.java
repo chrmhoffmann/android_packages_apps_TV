@@ -26,7 +26,6 @@ import static com.android.tv.common.feature.FeatureUtils.or;
 
 import android.content.Context;
 import android.content.pm.PackageManager;
-import android.os.Build;
 
 import com.android.tv.R;
 import com.android.tv.common.feature.CommonFeatures;
@@ -34,7 +33,6 @@ import com.android.tv.common.feature.Feature;
 import com.android.tv.common.feature.FeatureUtils;
 import com.android.tv.common.feature.FlagFeature;
 import com.android.tv.common.feature.ResourceConfigFeature;
-import com.android.tv.common.feature.Sdk;
 import com.android.tv.common.feature.TestableFeature;
 import com.android.tv.common.flags.has.HasUiFlags;
 import com.android.tv.common.singletons.HasSingletons;
@@ -50,23 +48,8 @@ public final class TvFeatures extends CommonFeatures {
     /** When enabled store network affiliation information to TV provider */
     public static final Feature STORE_NETWORK_AFFILIATION = ENG_ONLY_FEATURE;
 
-    private static final Feature TV_PROVIDER_ALLOWS_INSERT_TO_PROGRAM_TABLE =
-            or(Sdk.AT_LEAST_O, PartnerFeatures.TVPROVIDER_ALLOWS_SYSTEM_INSERTS_TO_PROGRAM_TABLE);
-
-    /**
-     * Enable cloud EPG for third parties.
-     *
-     * @see <a href="http://go/cloud-epg-3p-proposal">go/cloud-epg-3p-proposal</a>
-     */
-    // TODO verify customization for N
     public static final TestableFeature CLOUD_EPG_FOR_3RD_PARTY =
-            TestableFeature.createTestableFeature(
-                    and(
-                            not(ASOP_FEATURE),
-                            // TODO(b/66696290): use newer version of robolectric.
-                            or(
-                                    TV_PROVIDER_ALLOWS_INSERT_TO_PROGRAM_TABLE,
-                                    FeatureUtils.ROBOLECTRIC)));
+            TestableFeature.createTestableFeature(not(ASOP_FEATURE));
 
     // TODO(b/76149661): Fix EPG search or remove it
     public static final Feature EPG_SEARCH = OFF;
@@ -88,10 +71,9 @@ public final class TvFeatures extends CommonFeatures {
                 public boolean isEnabled(Context context) {
                     if (mEnabled == null) {
                         mEnabled =
-                                Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
-                                        && context.getPackageManager()
-                                                .hasSystemFeature(
-                                                        PackageManager.FEATURE_PICTURE_IN_PICTURE);
+                                context.getPackageManager()
+                                        .hasSystemFeature(
+                                                PackageManager.FEATURE_PICTURE_IN_PICTURE);
                     }
                     return mEnabled;
                 }
@@ -104,7 +86,7 @@ public final class TvFeatures extends CommonFeatures {
     public static final Feature USE_PARTNER_INPUT_BLOCKLIST = ON;
 
     /** Support for interactive applications using the TIAF **/
-    public static final Feature HAS_TIAF = Sdk.AT_LEAST_T;
+    public static final Feature HAS_TIAF = ON;
 
     /** Use new components that are consistent with other Google TV styles b/302992748 */
     public static final Feature USE_GTV_LIVETV_V2 =

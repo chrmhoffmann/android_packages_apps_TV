@@ -22,11 +22,9 @@ import android.app.NotificationManager;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
-import android.os.Build;
 import android.os.IBinder;
 import androidx.annotation.MainThread;
 import androidx.annotation.Nullable;
-import androidx.annotation.RequiresApi;
 import androidx.annotation.VisibleForTesting;
 import android.util.Log;
 import com.android.tv.InputSessionManager;
@@ -48,7 +46,6 @@ import com.android.tv.util.RecurringRunner;
  * since schedules have to be loaded from databases in order to set new recording alarms, which
  * might take a long time.
  */
-@RequiresApi(Build.VERSION_CODES.N)
 public class DvrRecordingService extends Service {
     private static final String TAG = "DvrRecordingService";
     private static final boolean DEBUG = false;
@@ -75,11 +72,7 @@ public class DvrRecordingService extends Service {
         if (sInstance == null) {
             Intent intent = new Intent(context, DvrRecordingService.class);
             intent.putExtra(EXTRA_START_FOR_RECORDING, startForRecording);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                context.startForegroundService(intent);
-            } else {
-                context.startService(intent);
-            }
+            context.startForegroundService(intent);
         } else {
             sInstance.startForeground(startForRecording);
         }
@@ -183,16 +176,13 @@ public class DvrRecordingService extends Service {
 
     @VisibleForTesting
     protected void startForegroundInternal(boolean hasUpcomingRecording) {
-        Notification.Builder builder =
-                new Notification.Builder(this)
+        Notification notification =
+                new Notification.Builder(this, DVR_NOTIFICATION_CHANNEL_ID)
                         .setContentTitle(mContentTitle)
                         .setContentText(
                                 hasUpcomingRecording ? mContentTextRecording : mContentTextLoading)
-                        .setSmallIcon(R.drawable.ic_dvr);
-        Notification notification =
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
-                        ? builder.setChannelId(DVR_NOTIFICATION_CHANNEL_ID).build()
-                        : builder.build();
+                        .setSmallIcon(R.drawable.ic_dvr)
+                        .build();
         startForeground(ONGOING_NOTIFICATION_ID, notification);
     }
 
@@ -202,14 +192,12 @@ public class DvrRecordingService extends Service {
     }
 
     private void createNotificationChannel() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            mNotificationChannel =
-                    new NotificationChannel(
-                            DVR_NOTIFICATION_CHANNEL_ID,
-                            getString(R.string.dvr_notification_channel_name),
-                            NotificationManager.IMPORTANCE_LOW);
-            ((NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE))
-                    .createNotificationChannel(mNotificationChannel);
-        }
+        mNotificationChannel =
+                new NotificationChannel(
+                        DVR_NOTIFICATION_CHANNEL_ID,
+                        getString(R.string.dvr_notification_channel_name),
+                        NotificationManager.IMPORTANCE_LOW);
+        ((NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE))
+                .createNotificationChannel(mNotificationChannel);
     }
 }

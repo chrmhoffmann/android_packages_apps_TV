@@ -16,12 +16,9 @@
 package com.android.tv.common.support.tis;
 
 import android.media.tv.TvInputService.Session;
-import android.os.Build.VERSION;
-import android.os.Build.VERSION_CODES;
 import androidx.annotation.VisibleForTesting;
 import android.util.ArraySet;
 import com.google.common.collect.ImmutableSet;
-import java.util.HashSet;
 import java.util.Set;
 
 /** A simple session manager that allows a maximum number of concurrent session. */
@@ -32,7 +29,7 @@ public final class SimpleSessionManager implements SessionManager {
 
     public SimpleSessionManager(int max) {
         this.max = max;
-        sessions = VERSION.SDK_INT >= VERSION_CODES.M ? new ArraySet<>() : new HashSet<>();
+        sessions = new ArraySet<>();
     }
 
     @Override

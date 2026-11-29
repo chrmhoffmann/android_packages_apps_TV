@@ -21,7 +21,6 @@ import android.app.Activity;
 import android.app.ProgressDialog;
 import android.content.Context;
 import android.os.AsyncTask;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.ConditionVariable;
 import android.os.Handler;
@@ -377,11 +376,7 @@ public class ScanFragment extends SetupFragment {
 
         @Override
         protected void onProgressUpdate(Integer... values) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                mProgressBar.setProgress(values[0], true);
-            } else {
-                mProgressBar.setProgress(values[0]);
-            }
+            mProgressBar.setProgress(values[0], true);
         }
 
         private void stopScan() {

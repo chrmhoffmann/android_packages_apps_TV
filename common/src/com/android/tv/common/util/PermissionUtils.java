@@ -69,11 +69,6 @@ public class PermissionUtils {
                 == PackageManager.PERMISSION_GRANTED;
     }
 
-    public static boolean hasWriteExternalStorage(Context context) {
-        return context.checkSelfPermission("android.permission.WRITE_EXTERNAL_STORAGE")
-                == PackageManager.PERMISSION_GRANTED;
-    }
-
     public static boolean hasChangeHdmiCecActiveSource(Context context) {
         if (sHasChangeHdmiCecActiveSource == null) {
             sHasChangeHdmiCecActiveSource =

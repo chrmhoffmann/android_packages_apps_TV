@@ -23,7 +23,6 @@ import android.content.res.Resources;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.LayerDrawable;
 import android.graphics.drawable.StateListDrawable;
-import android.os.Build;
 import android.os.Handler;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
@@ -545,41 +544,11 @@ public class ProgramItemView extends TextView {
     }
 
     private static int getStateCount(StateListDrawable stateListDrawable) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            return stateListDrawable.getStateCount();
-        }
-        try {
-            Object stateCount =
-                    StateListDrawable.class
-                            .getDeclaredMethod("getStateCount")
-                            .invoke(stateListDrawable);
-            return (int) stateCount;
-        } catch (NoSuchMethodException
-                | IllegalAccessException
-                | IllegalArgumentException
-                | InvocationTargetException e) {
-            Log.e(TAG, "Failed to call StateListDrawable.getStateCount()", e);
-            return 0;
-        }
+        return stateListDrawable.getStateCount();
     }
 
     private static Drawable getStateDrawable(StateListDrawable stateListDrawable, int index) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            return stateListDrawable.getStateDrawable(index);
-        }
-        try {
-            Object drawable =
-                    StateListDrawable.class
-                            .getDeclaredMethod("getStateDrawable", Integer.TYPE)
-                            .invoke(stateListDrawable, index);
-            return (Drawable) drawable;
-        } catch (NoSuchMethodException
-                | IllegalAccessException
-                | IllegalArgumentException
-                | InvocationTargetException e) {
-            Log.e(TAG, "Failed to call StateListDrawable.getStateDrawable(" + index + ")", e);
-            return null;
-        }
+        return stateListDrawable.getStateDrawable(index);
     }
 
     @Override

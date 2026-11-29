@@ -23,8 +23,6 @@ import android.app.job.JobService;
 import android.content.ComponentName;
 import android.content.Context;
 import android.os.AsyncTask;
-import android.os.Build;
-import androidx.annotation.RequiresApi;
 import android.text.TextUtils;
 import android.util.Log;
 
@@ -46,7 +44,6 @@ import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 /** Class for updating the preview programs for {@link Channel}. */
-@RequiresApi(Build.VERSION_CODES.O)
 public class ChannelPreviewUpdater {
     private static final String TAG = "ChannelPreviewUpdater";
     private static final boolean DEBUG = false;

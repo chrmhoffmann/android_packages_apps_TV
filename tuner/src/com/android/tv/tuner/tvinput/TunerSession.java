@@ -16,13 +16,11 @@
 
 package com.android.tv.tuner.tvinput;
 
-import android.annotation.TargetApi;
 import android.content.Context;
 import android.media.PlaybackParams;
 import android.media.tv.TvContentRating;
 import android.media.tv.TvInputManager;
 import android.net.Uri;
-import android.os.Build;
 import android.os.SystemClock;
 import android.util.Log;
 import android.view.Surface;
@@ -154,7 +152,6 @@ public class TunerSession extends TisSessionCompat implements CommonPreferencesC
         return true;
     }
 
-    @TargetApi(Build.VERSION_CODES.N)
     @Override
     public void onTimeShiftPlay(Uri recordUri) {
         if (recordUri == null) {

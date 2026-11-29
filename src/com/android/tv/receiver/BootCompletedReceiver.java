@@ -21,7 +21,6 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.os.Build;
 import android.util.Log;
 import com.android.tv.Starter;
 import com.android.tv.TvActivity;
@@ -64,13 +63,7 @@ public class BootCompletedReceiver extends BroadcastReceiver {
         if (DEBUG) Log.d(TAG, "boot completed " + intent);
         Starter.start(context);
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            ChannelPreviewUpdater.getInstance(context).updatePreviewDataForChannelsImmediately();
-        } else {
-            Intent notificationIntent = new Intent(context, NotificationService.class);
-            notificationIntent.setAction(NotificationService.ACTION_SHOW_RECOMMENDATION);
-            context.startService(notificationIntent);
-        }
+        ChannelPreviewUpdater.getInstance(context).updatePreviewDataForChannelsImmediately();
 
         // Grant permission to already set up packages after the system has finished booting.
         SetupUtils.grantEpgPermissionToSetUpPackages(context);

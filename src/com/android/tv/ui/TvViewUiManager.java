@@ -30,7 +30,6 @@ import android.content.SharedPreferences;
 import android.content.res.Resources;
 import android.graphics.Point;
 import android.hardware.display.DisplayManager;
-import android.os.Build;
 import android.os.Handler;
 import android.os.Message;
 import android.preference.PreferenceManager;
@@ -94,8 +93,7 @@ public class TvViewUiManager {
                             // Smooth PIP size change, we don't change surface size when
                             // isInPictureInPictureMode is true.
                             if (!TvFeatures.PICTURE_IN_PICTURE.isEnabled(mContext)
-                                    || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
-                                            && !((Activity) mContext).isInPictureInPictureMode())) {
+                                    || !((Activity) mContext).isInPictureInPictureMode()) {
                                 mTvView.setFixedSurfaceSize(
                                         layoutParams.width, layoutParams.height);
                             }

@@ -16,12 +16,10 @@
 
 package com.google.android.tv.partner.support;
 
-import android.annotation.TargetApi;
 import android.content.Context;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.res.Resources;
-import android.os.Build;
 import android.util.Log;
 import java.util.Arrays;
 import java.util.List;
@@ -32,7 +30,6 @@ import java.util.Optional;
  *
  * <p>Implement customization resources as needed in a child class.
  */
-@TargetApi(Build.VERSION_CODES.N)
 @SuppressWarnings("AndroidApiChecker") // TODO(b/32513850) remove when error prone is updated
 public class BaseCustomization {
     private static final boolean DEBUG = false;

@@ -16,7 +16,6 @@
 
 package com.android.tv.dvr;
 
-import android.annotation.TargetApi;
 import android.content.ContentProviderOperation;
 import android.content.ContentResolver;
 import android.content.ContentUris;
@@ -26,7 +25,6 @@ import android.media.tv.TvContract;
 import android.media.tv.TvInputInfo;
 import android.net.Uri;
 import android.os.AsyncTask;
-import android.os.Build;
 import android.os.Handler;
 import android.os.RemoteException;
 import androidx.annotation.AnyThread;
@@ -68,7 +66,6 @@ import java.util.concurrent.Executor;
  * instead of modifying them directly through {@link DvrDataManager}.
  */
 @MainThread
-@TargetApi(Build.VERSION_CODES.N)
 public class DvrManager {
     private static final String TAG = "DvrManager";
     private static final boolean DEBUG = false;

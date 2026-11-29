@@ -19,7 +19,6 @@ package com.android.tv.interactive;
 import static com.android.tv.util.CaptionSettings.OPTION_OFF;
 import static com.android.tv.util.CaptionSettings.OPTION_ON;
 
-import android.annotation.TargetApi;
 import android.graphics.Rect;
 import android.media.tv.TvTrackInfo;
 import android.media.tv.interactive.TvInteractiveAppManager;
@@ -28,7 +27,6 @@ import android.media.tv.interactive.TvInteractiveAppService;
 import android.media.tv.interactive.TvInteractiveAppServiceInfo;
 import android.media.tv.interactive.TvInteractiveAppView;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import androidx.annotation.NonNull;
@@ -53,7 +51,6 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-@TargetApi(Build.VERSION_CODES.TIRAMISU)
 public class IAppManager {
     private static final String TAG = "IAppManager";
     private static final boolean DEBUG = false;
@@ -331,7 +328,6 @@ public class IAppManager {
         }
 
         @Override
-        @TargetApi(34)
         public void onRequestCurrentVideoBounds(@NonNull String iAppServiceId) {
             mHandler.post(
                     () -> {

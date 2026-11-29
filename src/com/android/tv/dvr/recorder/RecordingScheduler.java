@@ -22,11 +22,9 @@ import android.content.Context;
 import android.content.Intent;
 import android.media.tv.TvInputInfo;
 import android.media.tv.TvInputManager.TvInputCallback;
-import android.os.Build;
 import android.os.HandlerThread;
 import android.os.Looper;
 import androidx.annotation.MainThread;
-import androidx.annotation.RequiresApi;
 import androidx.annotation.VisibleForTesting;
 import android.util.ArrayMap;
 import android.util.Log;
@@ -62,7 +60,6 @@ import java.util.concurrent.TimeUnit;
  *
  * <p>This should be a singleton associated with application's main process.
  */
-@RequiresApi(Build.VERSION_CODES.N)
 @MainThread
 public class RecordingScheduler extends TvInputCallback implements ScheduledRecordingListener {
     private static final String TAG = "RecordingScheduler";

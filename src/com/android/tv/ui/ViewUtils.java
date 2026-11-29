@@ -18,36 +18,17 @@ package com.android.tv.ui;
 
 import android.animation.Animator;
 import android.animation.ValueAnimator;
-import android.os.Build;
-import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup.LayoutParams;
 
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
-
 /** A class that includes convenience methods for view classes. */
 public class ViewUtils {
-    private static final String TAG = "ViewUtils";
-
     private ViewUtils() {
         // Prevent instantiation.
     }
 
     public static void setTransitionAlpha(View v, float alpha) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            v.setTransitionAlpha(alpha);
-        }
-        Method method;
-        try {
-            method = View.class.getDeclaredMethod("setTransitionAlpha", Float.TYPE);
-            method.invoke(v, alpha);
-        } catch (NoSuchMethodException
-                | IllegalAccessException
-                | IllegalArgumentException
-                | InvocationTargetException e) {
-            Log.e(TAG, "Fail to call View.setTransitionAlpha", e);
-        }
+        v.setTransitionAlpha(alpha);
     }
 
     /**

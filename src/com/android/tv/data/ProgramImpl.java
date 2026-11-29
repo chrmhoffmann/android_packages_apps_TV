@@ -23,7 +23,6 @@ import android.database.Cursor;
 import android.media.tv.TvContentRating;
 import android.media.tv.TvContract;
 import android.media.tv.TvContract.Programs;
-import android.os.Build;
 import android.os.Parcel;
 import android.os.Parcelable;
 import androidx.annotation.NonNull;
@@ -76,12 +75,6 @@ public final class ProgramImpl extends BaseProgramImpl implements Parcelable, Pr
         TvContract.Programs.COLUMN_INTERNAL_PROVIDER_DATA
     };
 
-    // Columns which is deprecated in NYC
-    @SuppressWarnings("deprecation")
-    private static final String[] PROJECTION_DEPRECATED_IN_NYC = {
-        TvContract.Programs.COLUMN_SEASON_NUMBER, TvContract.Programs.COLUMN_EPISODE_NUMBER
-    };
-
     private static final String[] PROJECTION_ADDED_IN_NYC = {
         TvContract.Programs.COLUMN_SEASON_DISPLAY_NUMBER,
         TvContract.Programs.COLUMN_SEASON_TITLE,
@@ -102,11 +95,7 @@ public final class ProgramImpl extends BaseProgramImpl implements Parcelable, Pr
     };
 
     private static String[] createProjection() {
-        return CollectionUtils.concatAll(
-                PROJECTION_BASE,
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
-                        ? PROJECTION_ADDED_IN_NYC
-                        : PROJECTION_DEPRECATED_IN_NYC);
+        return CollectionUtils.concatAll(PROJECTION_BASE, PROJECTION_ADDED_IN_NYC);
     }
 
     /**
@@ -148,15 +137,10 @@ public final class ProgramImpl extends BaseProgramImpl implements Parcelable, Pr
             InternalDataUtils.deserializeInternalProviderData(cursor.getBlob(index), builder);
         }
         index++;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            builder.setSeasonNumber(cursor.getString(index++));
-            builder.setSeasonTitle(cursor.getString(index++));
-            builder.setEpisodeNumber(cursor.getString(index++));
-            builder.setRecordingProhibited(cursor.getInt(index++) == 1);
-        } else {
-            builder.setSeasonNumber(cursor.getString(index++));
-            builder.setEpisodeNumber(cursor.getString(index++));
-        }
+        builder.setSeasonNumber(cursor.getString(index++));
+        builder.setSeasonTitle(cursor.getString(index++));
+        builder.setEpisodeNumber(cursor.getString(index++));
+        builder.setRecordingProhibited(cursor.getInt(index++) == 1);
         if (TvProviderUtils.getProgramHasSeriesIdColumn()) {
             String seriesId = cursor.getString(index);
             if (!TextUtils.isEmpty(seriesId)) {
@@ -526,8 +510,6 @@ public final class ProgramImpl extends BaseProgramImpl implements Parcelable, Pr
      * Translates a {@link ProgramImpl} to {@link ContentValues} that are ready to be written into
      * Database.
      */
-    @SuppressLint("InlinedApi")
-    @SuppressWarnings("deprecation")
     @WorkerThread
     public static ContentValues toContentValues(Program program, Context context) {
         ContentValues values = new ContentValues();
@@ -537,19 +519,14 @@ public final class ProgramImpl extends BaseProgramImpl implements Parcelable, Pr
         }
         putValue(values, TvContract.Programs.COLUMN_TITLE, program.getTitle());
         putValue(values, TvContract.Programs.COLUMN_EPISODE_TITLE, program.getEpisodeTitle());
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            putValue(
-                    values,
-                    TvContract.Programs.COLUMN_SEASON_DISPLAY_NUMBER,
-                    program.getSeasonNumber());
-            putValue(
-                    values,
-                    TvContract.Programs.COLUMN_EPISODE_DISPLAY_NUMBER,
-                    program.getEpisodeNumber());
-        } else {
-            putValue(values, TvContract.Programs.COLUMN_SEASON_NUMBER, program.getSeasonNumber());
-            putValue(values, TvContract.Programs.COLUMN_EPISODE_NUMBER, program.getEpisodeNumber());
-        }
+        putValue(
+                values,
+                TvContract.Programs.COLUMN_SEASON_DISPLAY_NUMBER,
+                program.getSeasonNumber());
+        putValue(
+                values,
+                TvContract.Programs.COLUMN_EPISODE_DISPLAY_NUMBER,
+                program.getEpisodeNumber());
         if (TvProviderUtils.checkSeriesIdColumn(context, Programs.CONTENT_URI)) {
             putValue(values, COLUMN_SERIES_ID, program.getSeriesId());
         }

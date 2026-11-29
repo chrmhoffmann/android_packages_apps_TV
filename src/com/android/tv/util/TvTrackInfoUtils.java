@@ -17,7 +17,6 @@ package com.android.tv.util;
 
 import android.content.Context;
 import android.media.tv.TvTrackInfo;
-import android.os.Build;
 import android.os.LocaleList;
 import android.text.TextUtils;
 import android.util.Log;
@@ -117,13 +116,9 @@ public class TvTrackInfoUtils {
         }
         List<String> languages = new ArrayList<>();
         if (language == null) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                LocaleList locales = LocaleList.getDefault();
-                for (int i = 0; i < locales.size(); i++) {
-                    languages.add(locales.get(i).getLanguage());
-                }
-            } else {
-                languages.add(Locale.getDefault().getLanguage());
+            LocaleList locales = LocaleList.getDefault();
+            for (int i = 0; i < locales.size(); i++) {
+                languages.add(locales.get(i).getLanguage());
             }
         } else {
             languages.add(language);

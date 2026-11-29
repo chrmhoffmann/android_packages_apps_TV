@@ -16,9 +16,7 @@
 
 package com.android.tv.common;
 
-import android.annotation.TargetApi;
 import android.content.Context;
-import android.os.Build;
 import android.os.StrictMode;
 import androidx.annotation.VisibleForTesting;
 
@@ -102,7 +100,6 @@ public abstract class BaseApplication extends DaggerApplication implements BaseS
 
     /** Returns {@link RecordingStorageStatusManager}. */
     @Override
-    @TargetApi(Build.VERSION_CODES.N)
     public RecordingStorageStatusManager getRecordingStorageStatusManager() {
         return mRecordingStorageStatusManager.get();
     }

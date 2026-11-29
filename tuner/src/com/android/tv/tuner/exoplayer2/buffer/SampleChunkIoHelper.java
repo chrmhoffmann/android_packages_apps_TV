@@ -247,9 +247,7 @@ public class SampleChunkIoHelper implements Handler.Callback {
         MediaFormatUtil.maybeSetColorInfo(mediaFormat, format.colorInfo);
         MediaFormatUtil.maybeSetInteger(
                 mediaFormat, MediaFormat.KEY_MAX_INPUT_SIZE, format.maxInputSize);
-        if (Util.SDK_INT >= 23) {
-            mediaFormat.setInteger(MediaFormat.KEY_PRIORITY, 0 /* realtime priority */);
-        }
+        mediaFormat.setInteger(MediaFormat.KEY_PRIORITY, 0 /* realtime priority */);
         return mediaFormat;
     }
 
@@ -266,9 +264,7 @@ public class SampleChunkIoHelper implements Handler.Callback {
         }
         MediaFormatUtil.maybeSetInteger(
                 mediaFormat, MediaFormat.KEY_MAX_INPUT_SIZE, format.maxInputSize);
-        if (Util.SDK_INT >= 23) {
-            mediaFormat.setInteger(MediaFormat.KEY_PRIORITY, 0 /* realtime priority */);
-        }
+        mediaFormat.setInteger(MediaFormat.KEY_PRIORITY, 0 /* realtime priority */);
         return mediaFormat;
     }
 

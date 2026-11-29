@@ -19,8 +19,6 @@ package com.android.tv.ui.sidepanel.parentalcontrols;
 import android.database.ContentObserver;
 import android.media.tv.TvContract;
 import android.net.Uri;
-import android.os.Build.VERSION;
-import android.os.Build.VERSION_CODES;
 import android.os.Bundle;
 import android.os.Handler;
 import androidx.leanback.widget.VerticalGridView;
@@ -106,7 +104,7 @@ public class ChannelsBlockedFragment extends SideFragment {
         getActivity().getContentResolver().unregisterContentObserver(mProgramUpdateObserver);
         getChannelDataManager().applyUpdatedValuesToDb();
         getMainActivity().endShrunkenTvView();
-        if (VERSION.SDK_INT >= VERSION_CODES.O && mUpdated) {
+        if (mUpdated) {
             ChannelPreviewUpdater.getInstance(getMainActivity())
                     .updatePreviewDataForChannelsImmediately();
         }

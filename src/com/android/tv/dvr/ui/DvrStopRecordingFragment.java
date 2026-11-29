@@ -16,10 +16,8 @@
 
 package com.android.tv.dvr.ui;
 
-import android.annotation.TargetApi;
 import android.content.Context;
 import android.graphics.drawable.Drawable;
-import android.os.Build;
 import android.os.Bundle;
 import androidx.annotation.IntDef;
 import androidx.annotation.NonNull;
@@ -44,7 +42,6 @@ import java.util.List;
  * <p>If the program belongs to a series and the series recording is not created yet, we will show
  * the option to record all the episodes of the series.
  */
-@TargetApi(Build.VERSION_CODES.N)
 public class DvrStopRecordingFragment extends DvrGuidedStepFragment {
     /** The action ID for the stop action. */
     public static final int ACTION_STOP = 1;

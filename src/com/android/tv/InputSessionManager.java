@@ -16,7 +16,6 @@
 
 package com.android.tv;
 
-import android.annotation.TargetApi;
 import android.content.Context;
 import android.media.tv.AitInfo;
 import android.media.tv.TvContentRating;
@@ -24,7 +23,6 @@ import android.media.tv.TvInputInfo;
 import android.media.tv.TvTrackInfo;
 import android.media.tv.TvView;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -62,7 +60,6 @@ import java.util.Set;
  * framework calls in RecordingSession are made on the main thread not to introduce the multi-thread
  * problems.
  */
-@TargetApi(Build.VERSION_CODES.N)
 public class InputSessionManager {
     private static final String TAG = "InputSessionManager";
     private static final boolean DEBUG = false;
@@ -584,7 +581,6 @@ public class InputSessionManager {
             mDelegate.onSignalStrength(inputId, value);
         }
 
-        @TargetApi(Build.VERSION_CODES.TIRAMISU)
         @Override
         public void onAitInfoUpdated(String inputId, AitInfo aitInfo) {
             mDelegate.onAitInfoUpdated(inputId, aitInfo);

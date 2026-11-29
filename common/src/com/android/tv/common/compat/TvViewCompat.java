@@ -18,9 +18,7 @@ package com.android.tv.common.compat;
 
 import android.content.Context;
 import android.media.tv.TvView;
-import android.os.Build.VERSION_CODES;
 import android.os.Bundle;
-import androidx.annotation.RequiresApi;
 import android.util.ArrayMap;
 import android.util.AttributeSet;
 import com.android.tv.common.compat.api.PrivateCommandSender;
@@ -33,7 +31,6 @@ import com.android.tv.common.compat.internal.TvViewCompatProcessor;
  *
  * <p>Extends {@code TvView} in a backwards compatible way.
  */
-@RequiresApi(api = VERSION_CODES.LOLLIPOP)
 public class TvViewCompat extends TvView implements TvViewCompatCommands, PrivateCommandSender {
 
     private final TvViewCompatProcessor mTvViewCompatProcessor;

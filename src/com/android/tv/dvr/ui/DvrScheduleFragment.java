@@ -16,10 +16,8 @@
 
 package com.android.tv.dvr.ui;
 
-import android.annotation.TargetApi;
 import android.content.Context;
 import android.graphics.drawable.Drawable;
-import android.os.Build;
 import android.os.Bundle;
 import androidx.annotation.NonNull;
 import android.text.format.DateUtils;
@@ -49,7 +47,6 @@ import dagger.android.AndroidInjection;
  *
  * <p>The program should be episodic and the series recording should not had been created yet.
  */
-@TargetApi(Build.VERSION_CODES.N)
 public class DvrScheduleFragment extends DvrGuidedStepFragment {
     /** Key for the whether to add the current program to series. Type: boolean */
     public static final String KEY_ADD_CURRENT_PROGRAM_TO_SERIES = "add_current_program_to_series";

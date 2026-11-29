@@ -17,7 +17,6 @@ package com.android.tv.audiotvservice;
 
 import android.content.Context;
 import android.content.Intent;
-import android.os.Build;
 import androidx.annotation.MainThread;
 import androidx.annotation.Nullable;
 import android.util.Log;
@@ -35,11 +34,7 @@ public final class AudioOnlyTvServiceUtil {
             return;
         }
         intent.putExtra(EXTRA_INPUT_ID, tvInputId);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            context.startForegroundService(intent);
-        } else {
-            context.startService(intent);
-        }
+        context.startForegroundService(intent);
     }
 
     @Nullable

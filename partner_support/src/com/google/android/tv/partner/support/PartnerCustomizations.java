@@ -16,12 +16,9 @@
 
 package com.google.android.tv.partner.support;
 
-import android.annotation.TargetApi;
 import android.content.Context;
-import android.os.Build;
 
 /** Customizations available to partners */
-@TargetApi(Build.VERSION_CODES.N)
 @SuppressWarnings("AndroidApiChecker") // TODO(b/32513850) remove when error prone is updated
 public final class PartnerCustomizations extends BaseCustomization {
 

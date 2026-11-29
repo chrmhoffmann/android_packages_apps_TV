@@ -18,9 +18,7 @@ package com.android.tv.common.compat;
 
 import android.content.Context;
 import android.media.tv.TvInputService.RecordingSession;
-import android.os.Build.VERSION_CODES;
 import android.os.Bundle;
-import androidx.annotation.RequiresApi;
 import com.android.tv.common.compat.api.RecordingSessionCompatCommands;
 import com.android.tv.common.compat.api.RecordingSessionCompatEvents;
 import com.android.tv.common.compat.api.SessionEventNotifier;
@@ -31,7 +29,6 @@ import com.android.tv.common.compat.internal.RecordingSessionCompatProcessor;
  *
  * <p>Extends {@code RecordingSession} in a backwards compatible way.
  */
-@RequiresApi(api = VERSION_CODES.N)
 public abstract class RecordingSessionCompat extends RecordingSession
         implements SessionEventNotifier,
                 RecordingSessionCompatCommands,

@@ -15,7 +15,6 @@
  */
 package com.google.android.exoplayer;
 
-import android.annotation.TargetApi;
 import android.media.MediaCodecInfo;
 import android.media.MediaCodecList;
 import android.text.TextUtils;
@@ -170,7 +169,6 @@ public class MediaSoftwareCodecUtil {
                 String mimeType, MediaCodecInfo.CodecCapabilities capabilities);
     }
 
-    @TargetApi(21)
     private static final class MediaCodecListCompatV21 implements MediaCodecListCompat {
 
         private final int codecKind;

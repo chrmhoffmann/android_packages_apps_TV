@@ -16,12 +16,10 @@
 
 package com.android.tv.dvr.ui.list;
 
-import android.annotation.TargetApi;
 import android.content.Context;
 import android.database.ContentObserver;
 import android.media.tv.TvContract.Programs;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -47,7 +45,6 @@ import java.util.Collections;
 import java.util.List;
 
 /** A fragment to show the list of series schedule recordings. */
-@TargetApi(Build.VERSION_CODES.N)
 public class DvrSeriesSchedulesFragment extends BaseDvrSchedulesFragment {
     /**
      * The key for series recording whose scheduled recording list will be displayed. Type: {@link

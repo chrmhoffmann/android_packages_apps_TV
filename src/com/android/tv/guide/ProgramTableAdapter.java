@@ -821,12 +821,8 @@ class ProgramTableAdapter extends RecyclerView.Adapter<ProgramTableAdapter.Progr
             ImageView criticScoreLogo = (ImageView) view.findViewById(R.id.critic_score_logo);
 
             // set the appropriate information in the views
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) {
-                criticScoreSource.setText(
-                        Html.fromHtml(criticScore.source, Html.FROM_HTML_MODE_LEGACY));
-            } else {
-                criticScoreSource.setText(Html.fromHtml(criticScore.source));
-            }
+            criticScoreSource.setText(
+                    Html.fromHtml(criticScore.source, Html.FROM_HTML_MODE_LEGACY));
             criticScoreText.setText(criticScore.score);
             criticScoreSource.setVisibility(View.VISIBLE);
             criticScoreText.setVisibility(View.VISIBLE);

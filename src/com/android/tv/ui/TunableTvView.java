@@ -19,7 +19,6 @@ package com.android.tv.ui;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.TimeInterpolator;
-import android.annotation.TargetApi;
 import android.app.Activity;
 import android.content.Context;
 import android.content.pm.PackageManager;
@@ -40,7 +39,6 @@ import android.media.tv.interactive.TvInteractiveAppView;
 import android.net.ConnectivityManager;
 import android.net.Uri;
 import android.os.AsyncTask;
-import android.os.Build;
 import android.os.Bundle;
 import androidx.annotation.IntDef;
 import androidx.annotation.NonNull;
@@ -418,7 +416,6 @@ public class TunableTvView extends FrameLayout implements StreamInfo, TunableTvV
                     }
                 }
 
-                @TargetApi(Build.VERSION_CODES.TIRAMISU)
                 @Override
                 public void onAitInfoUpdated(String inputId, AitInfo aitInfo) {
                     if (!TvFeatures.HAS_TIAF.isEnabled(getContext())) {
@@ -812,7 +809,6 @@ public class TunableTvView extends FrameLayout implements StreamInfo, TunableTvV
 
         void onChannelSignalStrength();
 
-        @TargetApi(Build.VERSION_CODES.TIRAMISU)
         void onAitInfoUpdated(String inputId, AitInfo aitInfo);
     }
 
@@ -1161,7 +1157,6 @@ public class TunableTvView extends FrameLayout implements StreamInfo, TunableTvV
 
     private boolean closePipIfNeeded() {
         if (TvFeatures.PICTURE_IN_PICTURE.isEnabled(getContext())
-                && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
                 && ((Activity) getContext()).isInPictureInPictureMode()
                 && (mScreenBlocked
                         || mBlockedContentRating != null

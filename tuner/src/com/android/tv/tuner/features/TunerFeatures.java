@@ -17,12 +17,12 @@
 package com.android.tv.tuner.features;
 
 import static com.android.tv.common.feature.FeatureUtils.OFF;
+import static com.android.tv.common.feature.FeatureUtils.ON;
 
 import com.android.tv.common.feature.CommonFeatures;
 import com.android.tv.common.feature.DeveloperPreferenceFeature;
 import com.android.tv.common.feature.Feature;
 import com.android.tv.common.feature.Model;
-import com.android.tv.common.feature.Sdk;
 
 /**
  * List of {@link Feature} for Tuner.
@@ -45,13 +45,8 @@ public class TunerFeatures extends CommonFeatures {
                     // quality.
                     Model.NEXUS_PLAYER.isEnabled());
 
-    /**
-     * Does the TvProvider on the installed device allow systems inserts to the programs table.
-     *
-     * <p>This is available in {@link Sdk#AT_LEAST_O} but vendors may choose to backport support to
-     * the TvProvider.
-     */
-    public static final Feature TVPROVIDER_ALLOWS_COLUMN_CREATION = Sdk.AT_LEAST_O;
+    /** Does the TvProvider on the installed device allow system inserts to the programs table. */
+    public static final Feature TVPROVIDER_ALLOWS_COLUMN_CREATION = ON;
 
     /** Enable Dvb parsers and listeners. */
     public static final Feature ENABLE_FILE_DVB = OFF;

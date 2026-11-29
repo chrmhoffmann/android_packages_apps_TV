@@ -20,7 +20,6 @@ import android.content.Context;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
-import android.os.Build;
 import androidx.annotation.Nullable;
 import com.android.tv.features.TvFeatures;
 import com.android.tv.ui.api.TunableTvViewPlayingApi;
@@ -34,7 +33,7 @@ public class AudioManagerHelper implements AudioManager.OnAudioFocusChangeListen
     private final Activity mActivity;
     private final TunableTvViewPlayingApi mTvView;
     private final AudioManager mAudioManager;
-    @Nullable private final AudioFocusRequest mFocusRequest;
+    private final AudioFocusRequest mFocusRequest;
 
     private int mAudioFocusStatus = AudioManager.AUDIOFOCUS_NONE;
 
@@ -42,23 +41,19 @@ public class AudioManagerHelper implements AudioManager.OnAudioFocusChangeListen
         mActivity = activity;
         mTvView = tvView;
         mAudioManager = (AudioManager) activity.getSystemService(Context.AUDIO_SERVICE);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            mFocusRequest =
-                    new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
-                            .setAudioAttributes(
-                                    new AudioAttributes.Builder()
-                                            .setContentType(AudioAttributes.CONTENT_TYPE_MOVIE)
-                                            .setUsage(AudioAttributes.USAGE_MEDIA)
-                                            .build())
-                            .setOnAudioFocusChangeListener(this)
-                            // Auto ducking from the system does not mute the TV Input Service.
-                            // Using will pause when ducked allows us to set the stream volume
-                            // even when we are not pausing.
-                            .setWillPauseWhenDucked(true)
-                            .build();
-        } else {
-            mFocusRequest = null;
-        }
+        mFocusRequest =
+                new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+                        .setAudioAttributes(
+                                new AudioAttributes.Builder()
+                                        .setContentType(AudioAttributes.CONTENT_TYPE_MOVIE)
+                                        .setUsage(AudioAttributes.USAGE_MEDIA)
+                                        .build())
+                        .setOnAudioFocusChangeListener(this)
+                        // Auto ducking from the system does not mute the TV Input Service.
+                        // Using will pause when ducked allows us to set the stream volume
+                        // even when we are not pausing.
+                        .setWillPauseWhenDucked(true)
+                        .build();
     }
 
     /**
@@ -83,7 +78,6 @@ public class AudioManagerHelper implements AudioManager.OnAudioFocusChangeListen
                 case AudioManager.AUDIOFOCUS_NONE:
                 case AudioManager.AUDIOFOCUS_LOSS:
                     if (TvFeatures.PICTURE_IN_PICTURE.isEnabled(mActivity)
-                            && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
                             && mActivity.isInPictureInPictureMode()) {
                         mActivity.finish();
                         break;
@@ -112,14 +106,7 @@ public class AudioManagerHelper implements AudioManager.OnAudioFocusChangeListen
      * returned result.
      */
     public void requestAudioFocus() {
-        int result;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            result = mAudioManager.requestAudioFocus(mFocusRequest);
-        } else {
-            result =
-                    mAudioManager.requestAudioFocus(
-                            this, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN);
-        }
+        int result = mAudioManager.requestAudioFocus(mFocusRequest);
         mAudioFocusStatus =
                 (result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED)
                         ? AudioManager.AUDIOFOCUS_GAIN
@@ -130,11 +117,7 @@ public class AudioManagerHelper implements AudioManager.OnAudioFocusChangeListen
     /** Abandons audio focus. */
     public void abandonAudioFocus() {
         mAudioFocusStatus = AudioManager.AUDIOFOCUS_LOSS;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            mAudioManager.abandonAudioFocusRequest(mFocusRequest);
-        } else {
-            mAudioManager.abandonAudioFocus(this);
-        }
+        mAudioManager.abandonAudioFocusRequest(mFocusRequest);
     }
 
     @Override

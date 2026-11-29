@@ -18,10 +18,8 @@ package com.android.tv.common.compat;
 
 import android.content.Context;
 import android.media.tv.TvRecordingClient;
-import android.os.Build.VERSION_CODES;
 import android.os.Bundle;
 import android.os.Handler;
-import androidx.annotation.RequiresApi;
 import android.util.ArrayMap;
 import com.android.tv.common.compat.api.PrivateCommandSender;
 import com.android.tv.common.compat.api.RecordingClientCallbackCompatEvents;
@@ -33,7 +31,6 @@ import com.android.tv.common.compat.internal.RecordingClientCompatProcessor;
  *
  * <p>Extends {@code TvRecordingClient} in a backwards compatible way.
  */
-@RequiresApi(api = VERSION_CODES.N)
 public class TvRecordingClientCompat extends TvRecordingClient
         implements TvRecordingClientCompatCommands, PrivateCommandSender {
 

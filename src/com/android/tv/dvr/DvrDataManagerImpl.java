@@ -16,7 +16,6 @@
 
 package com.android.tv.dvr;
 
-import android.annotation.TargetApi;
 import android.content.ContentResolver;
 import android.content.ContentUris;
 import android.content.Context;
@@ -27,7 +26,6 @@ import android.media.tv.TvInputInfo;
 import android.media.tv.TvInputManager.TvInputCallback;
 import android.net.Uri;
 import android.os.AsyncTask;
-import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import androidx.annotation.MainThread;
@@ -87,7 +85,6 @@ import javax.inject.Singleton;
 
 /** DVR Data manager to handle recordings and schedules. */
 @MainThread
-@TargetApi(Build.VERSION_CODES.N)
 @Singleton
 public class DvrDataManagerImpl extends BaseDvrDataManager {
     private static final String TAG = "DvrDataManagerImpl";

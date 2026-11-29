@@ -16,10 +16,8 @@
 
 package com.android.tv.dvr.ui;
 
-import android.annotation.TargetApi;
 import android.app.DialogFragment;
 import android.content.Context;
-import android.os.Build;
 import android.os.Bundle;
 
 import com.android.tv.MainActivity;
@@ -41,7 +39,6 @@ import androidx.leanback.widget.GuidedAction;
 import androidx.leanback.widget.GuidedActionsStylist;
 
 /** Fragment for DVR recording settings. */
-@TargetApi(Build.VERSION_CODES.N)
 @SuppressWarnings("AndroidApiChecker") // TODO(b/32513850) remove when error prone is updated
 public class DvrRecordingSettingsFragment extends GuidedStepFragment {
     private static final String TAG = "RecordingSettingsFragment";

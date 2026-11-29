@@ -16,14 +16,12 @@
 
 package com.android.tv.dvr.ui;
 
-import android.annotation.TargetApi;
 import android.app.Activity;
 import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.media.tv.TvInputManager;
-import android.os.Build;
 import android.os.Bundle;
 import androidx.annotation.MainThread;
 import androidx.annotation.NonNull;
@@ -65,7 +63,6 @@ import com.android.tv.dvr.ui.DvrHalfSizedDialogFragment.DvrProgramConflictDialog
 import com.android.tv.dvr.ui.DvrHalfSizedDialogFragment.DvrScheduleDialogFragment;
 import com.android.tv.dvr.ui.DvrHalfSizedDialogFragment.DvrSmallSizedStorageErrorDialogFragment;
 import com.android.tv.dvr.ui.DvrHalfSizedDialogFragment.DvrStopRecordingDialogFragment;
-import com.android.tv.dvr.ui.DvrHalfSizedDialogFragment.DvrWriteStoragePermissionRationaleDialogFragment;
 import com.android.tv.dvr.ui.browse.DvrBrowseActivity;
 import com.android.tv.dvr.ui.list.DvrHistoryActivity;
 import com.android.tv.dvr.ui.list.DvrSchedulesActivity;
@@ -84,7 +81,6 @@ import java.util.Set;
 
 /** A helper class for DVR UI. */
 @MainThread
-@TargetApi(Build.VERSION_CODES.N)
 public class DvrUiHelper {
     private static final String TAG = "DvrUiHelper";
 
@@ -241,16 +237,6 @@ public class DvrUiHelper {
         Bundle args = new Bundle();
         args.putParcelable(DvrHalfSizedDialogFragment.KEY_PROGRAM, program.toParcelable());
         showDialogFragment(activity, new DvrAlreadyRecordedDialogFragment(), args, false, true);
-    }
-
-    /** Shows program information dialog. */
-    public static void showWriteStoragePermissionRationaleDialog(Activity activity) {
-        showDialogFragment(
-                activity,
-                new DvrWriteStoragePermissionRationaleDialogFragment(),
-                new Bundle(),
-                false,
-                false);
     }
 
     /**

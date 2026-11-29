@@ -18,11 +18,9 @@ package com.android.tv.dvr.ui.list;
 
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
-import android.annotation.TargetApi;
 import android.app.Activity;
 import android.content.Context;
 import android.content.res.Resources;
-import android.os.Build;
 import androidx.annotation.IntDef;
 import androidx.leanback.widget.RowPresenter;
 import android.text.TextUtils;
@@ -53,7 +51,6 @@ import java.lang.annotation.RetentionPolicy;
 import java.util.List;
 
 /** A RowPresenter for {@link ScheduleRow}. */
-@TargetApi(Build.VERSION_CODES.N)
 class ScheduleRowPresenter extends RowPresenter {
     private static final String TAG = "ScheduleRowPresenter";
 

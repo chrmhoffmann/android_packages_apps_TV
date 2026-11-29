@@ -16,10 +16,8 @@
 
 package com.android.tv.dvr;
 
-import android.annotation.TargetApi;
 import android.content.Context;
 import android.media.tv.TvInputInfo;
-import android.os.Build;
 import androidx.annotation.MainThread;
 import androidx.annotation.NonNull;
 import androidx.annotation.VisibleForTesting;
@@ -50,7 +48,6 @@ import java.util.Set;
 import java.util.concurrent.CopyOnWriteArraySet;
 
 /** A class to manage the schedules. */
-@TargetApi(Build.VERSION_CODES.N)
 @MainThread
 @SuppressWarnings("AndroidApiChecker") // TODO(b/32513850) remove when error prone is updated
 public class DvrScheduleManager {

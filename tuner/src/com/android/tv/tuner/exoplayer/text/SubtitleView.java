@@ -15,7 +15,6 @@
  */
 package com.android.tv.tuner.exoplayer.text;
 
-import android.annotation.TargetApi;
 import android.content.Context;
 import android.content.res.Resources;
 import android.content.res.TypedArray;
@@ -33,7 +32,6 @@ import android.util.AttributeSet;
 import android.util.DisplayMetrics;
 import android.view.View;
 import com.google.android.exoplayer.text.CaptionStyleCompat;
-import com.google.android.exoplayer.util.Util;
 import java.util.ArrayList;
 import java.util.Objects;
 
@@ -217,16 +215,9 @@ public class SubtitleView extends View {
             }
             width += paddingX;
             setMeasuredDimension(width, height);
-        } else if (Util.SDK_INT >= 11) {
-            setTooSmallMeasureDimensionV11();
         } else {
-            setMeasuredDimension(0, 0);
+            setMeasuredDimension(MEASURED_STATE_TOO_SMALL, MEASURED_STATE_TOO_SMALL);
         }
-    }
-
-    @TargetApi(11)
-    private void setTooSmallMeasureDimensionV11() {
-        setMeasuredDimension(MEASURED_STATE_TOO_SMALL, MEASURED_STATE_TOO_SMALL);
     }
 
     @Override

@@ -21,7 +21,6 @@ import static java.lang.Boolean.TRUE;
 import android.content.Context;
 import android.media.tv.TvContract;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import androidx.annotation.StringDef;
 import androidx.annotation.VisibleForTesting;
@@ -66,13 +65,6 @@ public final class TvProviderUtils {
      */
     @WorkerThread
     public static synchronized boolean checkSeriesIdColumn(Context context, Uri uri) {
-        boolean canCreateColumn = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O);
-        canCreateColumn =
-                (canCreateColumn
-                        || PartnerFeatures.TVPROVIDER_ALLOWS_COLUMN_CREATION.isEnabled(context));
-        if (!canCreateColumn) {
-            return false;
-        }
         return (Utils.isRecordedProgramsUri(uri)
                         && checkRecordedProgramTableSeriesIdColumn(context, uri))
                 || (Utils.isProgramsUri(uri) && checkProgramTableSeriesIdColumn(context, uri));
@@ -114,13 +106,6 @@ public final class TvProviderUtils {
      */
     @WorkerThread
     public static synchronized boolean checkStateColumn(Context context, Uri uri) {
-        boolean canCreateColumn = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O);
-        canCreateColumn =
-                (canCreateColumn
-                        || PartnerFeatures.TVPROVIDER_ALLOWS_COLUMN_CREATION.isEnabled(context));
-        if (!canCreateColumn) {
-            return false;
-        }
         return (Utils.isRecordedProgramsUri(uri)
                 && checkRecordedProgramTableStateColumn(context, uri));
     }

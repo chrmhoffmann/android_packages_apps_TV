@@ -16,7 +16,6 @@
 
 package com.android.tv.samples.sampletvinteractiveappservice;
 
-import android.annotation.TargetApi;
 import android.app.Presentation;
 import android.content.Context;
 import android.content.Intent;
@@ -41,7 +40,6 @@ import android.media.tv.interactive.AppLinkInfo;
 import android.media.tv.interactive.TvInteractiveAppManager;
 import android.media.tv.interactive.TvInteractiveAppService;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.ParcelFileDescriptor;
@@ -837,27 +835,18 @@ public class TiasSessionImpl extends TvInteractiveAppService.Session {
                 });
     }
 
-    @TargetApi(34)
     private List<AppLinkInfo> getAppLinkInfoList() {
-        if (Build.VERSION.SDK_INT < 34 || mTvIAppManager == null) {
+        if (mTvIAppManager == null) {
             return new ArrayList<>();
         }
         return mTvIAppManager.getAppLinkInfoList();
     }
 
-    @TargetApi(34)
     private void requestCurrentVideoBoundsWrapper() {
-        if (Build.VERSION.SDK_INT < 34) {
-            return;
-        }
         requestCurrentVideoBounds();
     }
 
-    @TargetApi(34)
     private byte[] getTableByteArray(TableResponse response) {
-        if (Build.VERSION.SDK_INT < 34) {
-            return null;
-        }
         return response.getTableByteArray();
     }
 }

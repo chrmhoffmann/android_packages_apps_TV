@@ -17,13 +17,11 @@
 package com.android.tv.dvr.provider;
 
 import android.annotation.SuppressLint;
-import android.annotation.TargetApi;
 import android.content.ContentUris;
 import android.content.Context;
 import android.database.ContentObserver;
 import android.media.tv.TvContract.Programs;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import androidx.annotation.MainThread;
@@ -66,7 +64,6 @@ import java.util.concurrent.TimeUnit;
  * AsyncDbTask's after the current one finishes to minimize the execution time of one AsyncDbTask.
  */
 @MainThread
-@TargetApi(Build.VERSION_CODES.N)
 public class DvrDbSync {
     private static final String TAG = "DvrDbSync";
     private static final boolean DEBUG = false;

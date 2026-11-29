@@ -17,11 +17,9 @@
 package com.android.tv.dvr.recorder;
 
 import android.annotation.SuppressLint;
-import android.annotation.TargetApi;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.AsyncTask;
-import android.os.Build;
 import androidx.annotation.MainThread;
 import android.text.TextUtils;
 import android.util.ArraySet;
@@ -66,7 +64,6 @@ import java.util.Set;
  * <p>The current implementation assumes that the series recordings are scheduled only for one
  * channel.
  */
-@TargetApi(Build.VERSION_CODES.N)
 public class SeriesRecordingScheduler {
     private static final String TAG = "SeriesRecordingSchd";
     private static final boolean DEBUG = false;

@@ -16,7 +16,6 @@
 
 package com.android.tv;
 
-import android.annotation.TargetApi;
 import android.app.Activity;
 import android.content.ComponentName;
 import android.content.Context;
@@ -28,7 +27,6 @@ import android.media.tv.TvContract.Programs;
 import android.media.tv.TvInputInfo;
 import android.media.tv.TvInputManager;
 import android.media.tv.TvInputManager.TvInputCallback;
-import android.os.Build;
 import android.os.Bundle;
 import androidx.annotation.Nullable;
 import android.text.TextUtils;
@@ -216,12 +214,10 @@ public abstract class TvApplication extends BaseApplication implements TvSinglet
                 mRecordingScheduler = RecordingScheduler.createScheduler(this);
             }
             mEpgFetcher.startRoutineService();
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                ChannelPreviewUpdater.getInstance(this).startRoutineService();
-                if (CommonFeatures.DVR.isEnabled(this)) {
-                    RecordedProgramPreviewUpdater.getInstance(this)
-                            .updatePreviewDataForRecordedPrograms();
-                }
+            ChannelPreviewUpdater.getInstance(this).startRoutineService();
+            if (CommonFeatures.DVR.isEnabled(this)) {
+                RecordedProgramPreviewUpdater.getInstance(this)
+                        .updatePreviewDataForRecordedPrograms();
             }
         }
         Debug.getTimer(Debug.TAG_START_UP_TIMER).log("finish TvApplication.start");
@@ -283,7 +279,6 @@ public abstract class TvApplication extends BaseApplication implements TvSinglet
     }
 
     @Override
-    @TargetApi(Build.VERSION_CODES.N)
     public InputSessionManager getInputSessionManager() {
         if (mInputSessionManager == null) {
             mInputSessionManager = new InputSessionManager(this);
@@ -314,7 +309,6 @@ public abstract class TvApplication extends BaseApplication implements TvSinglet
     }
 
     /** Returns {@link PreviewDataManager}. */
-    @TargetApi(Build.VERSION_CODES.O)
     @Override
     public PreviewDataManager getPreviewDataManager() {
         if (mPreviewDataManager == null) {
@@ -325,14 +319,12 @@ public abstract class TvApplication extends BaseApplication implements TvSinglet
     }
 
     /** Returns {@link DvrDataManager}. */
-    @TargetApi(Build.VERSION_CODES.N)
     @Override
     public DvrDataManager getDvrDataManager() {
         return mDvrDataManager.get();
     }
 
     @Override
-    @TargetApi(Build.VERSION_CODES.N)
     public RecordingStorageStatusManager getRecordingStorageStatusManager() {
         if (mDvrStorageStatusManager == null) {
             mDvrStorageStatusManager = new DvrStorageStatusManager(this);

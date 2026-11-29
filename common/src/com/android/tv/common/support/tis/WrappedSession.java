@@ -15,13 +15,11 @@
  */
 package com.android.tv.common.support.tis;
 
-import android.annotation.TargetApi;
 import android.content.Context;
 import android.media.PlaybackParams;
 import android.media.tv.TvContentRating;
 import android.media.tv.TvInputService.Session;
 import android.net.Uri;
-import android.os.Build;
 import androidx.annotation.FloatRange;
 import androidx.annotation.Nullable;
 import android.view.Surface;
@@ -85,37 +83,31 @@ final class WrappedSession extends Session implements TifSessionCallbacks {
     }
 
     @Override
-    @TargetApi(Build.VERSION_CODES.M)
     public long onTimeShiftGetCurrentPosition() {
         return delegate.onTimeShiftGetCurrentPosition();
     }
 
     @Override
-    @TargetApi(Build.VERSION_CODES.M)
     public long onTimeShiftGetStartPosition() {
         return delegate.onTimeShiftGetStartPosition();
     }
 
     @Override
-    @TargetApi(Build.VERSION_CODES.M)
     public void onTimeShiftPause() {
         delegate.onTimeShiftPause();
     }
 
     @Override
-    @TargetApi(Build.VERSION_CODES.M)
     public void onTimeShiftResume() {
         delegate.onTimeShiftResume();
     }
 
     @Override
-    @TargetApi(Build.VERSION_CODES.M)
     public void onTimeShiftSeekTo(long timeMs) {
         delegate.onTimeShiftSeekTo(timeMs);
     }
 
     @Override
-    @TargetApi(Build.VERSION_CODES.M)
     public void onTimeShiftSetPlaybackParams(PlaybackParams params) {
         delegate.onTimeShiftSetPlaybackParams(params);
     }
@@ -125,7 +117,6 @@ final class WrappedSession extends Session implements TifSessionCallbacks {
     }
 
     @Override
-    @TargetApi(Build.VERSION_CODES.M)
     public void notifyTimeShiftStatusChanged(int status) {
         // TODO(nchalko): why is the required for call from TisSession.onSessionCreated to work
         super.notifyTimeShiftStatusChanged(status);

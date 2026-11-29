@@ -37,7 +37,6 @@ public class DvrSeriesDeletionActivity extends Activity {
     /** Name of series id added to the Intent. */
     public static final String SERIES_RECORDING_ID = "series_recording_id";
 
-    public static final int REQUEST_DELETE = 1;
     public static final long INVALID_SERIES_RECORDING_ID = -1;
 
     private long mSeriesRecordingId = INVALID_SERIES_RECORDING_ID;
@@ -55,30 +54,6 @@ public class DvrSeriesDeletionActivity extends Activity {
             DvrSeriesDeletionFragment deletionFragment = new DvrSeriesDeletionFragment();
             deletionFragment.setArguments(getIntent().getExtras());
             GuidedStepFragment.addAsRoot(this, deletionFragment, R.id.dvr_settings_view_frame);
-        }
-    }
-
-    @Override
-    public void onRequestPermissionsResult(
-            int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
-        switch (requestCode) {
-            case REQUEST_DELETE:
-                // If request is cancelled, the result arrays are empty.
-                if (grantResults.length > 0
-                        && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                    deleteSelectedIds(true);
-                } else {
-                    // NOTE: If TV app ever supports both embedded and separate DVR inputs
-                    // then we should try to do the delete regardless.
-                    Log.i(
-                            TAG,
-                            "Write permission denied, Not trying to delete the files for series "
-                                    + mSeriesRecordingId);
-                    deleteSelectedIds(false);
-                }
-                break;
-            default:
-                super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         }
     }
 

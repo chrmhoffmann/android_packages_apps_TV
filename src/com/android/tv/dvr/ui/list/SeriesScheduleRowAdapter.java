@@ -16,10 +16,8 @@
 
 package com.android.tv.dvr.ui.list;
 
-import android.annotation.TargetApi;
 import android.content.Context;
 import android.media.tv.TvInputInfo;
-import android.os.Build;
 import android.util.ArrayMap;
 import android.util.Log;
 
@@ -43,7 +41,6 @@ import java.util.List;
 import java.util.Map;
 
 /** An adapter for series schedule row. */
-@TargetApi(Build.VERSION_CODES.N)
 class SeriesScheduleRowAdapter extends ScheduleRowAdapter {
     private static final String TAG = "SeriesRowAdapter";
     private static final boolean DEBUG = false;

@@ -16,13 +16,11 @@
 
 package com.android.tv.dvr.provider;
 
-import android.annotation.TargetApi;
 import android.content.Context;
 import android.database.Cursor;
 import android.media.tv.TvContract;
 import android.media.tv.TvContract.Programs;
 import android.net.Uri;
-import android.os.Build;
 import androidx.annotation.Nullable;
 import androidx.annotation.WorkerThread;
 
@@ -46,7 +44,6 @@ import java.util.List;
 import java.util.Set;
 
 /** A wrapper of AsyncProgramQueryTask to load the episodic programs for the series recordings. */
-@TargetApi(Build.VERSION_CODES.N)
 public abstract class EpisodicProgramLoadTask {
     private static final String TAG = "EpisodicProgramLoadTask";
 

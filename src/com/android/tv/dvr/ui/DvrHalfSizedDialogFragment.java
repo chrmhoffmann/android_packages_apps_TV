@@ -191,28 +191,4 @@ public class DvrHalfSizedDialogFragment extends HalfSizedDialogFragment {
             return new DvrAlreadyRecordedFragment();
         }
     }
-
-    /** A dialog fragment for {@link DvrWriteStoragePermissionRationaleFragment}. */
-    public static class DvrWriteStoragePermissionRationaleDialogFragment
-            extends DvrGuidedStepDialogFragment {
-        @Override
-        protected DvrWriteStoragePermissionRationaleFragment onCreateGuidedStepFragment() {
-            return new DvrWriteStoragePermissionRationaleFragment();
-        }
-
-        @Override
-        public void onDismiss(DialogInterface dialog) {
-            Activity activity = getActivity();
-            if (activity instanceof DetailsActivity) {
-                activity.requestPermissions(
-                        new String[] {"android.permission.WRITE_EXTERNAL_STORAGE"},
-                        DetailsActivity.REQUEST_DELETE);
-            } else if (activity instanceof DvrSeriesDeletionActivity) {
-                activity.requestPermissions(
-                        new String[] {"android.permission.WRITE_EXTERNAL_STORAGE"},
-                        DvrSeriesDeletionActivity.REQUEST_DELETE);
-            }
-            super.onDismiss(dialog);
-        }
-    }
 }

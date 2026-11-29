@@ -17,7 +17,6 @@
 package com.android.tv.util;
 
 import android.content.Context;
-import android.os.Build;
 import android.os.LocaleList;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -61,13 +60,9 @@ public class CaptionSettings {
         if (l != null) {
             languageList.add(l.getLanguage());
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            LocaleList locales = LocaleList.getDefault();
-            for (int i = 0; i < locales.size() ; i++) {
-                languageList.add(locales.get(i).getLanguage());
-            }
-        } else {
-            languageList.add(Locale.getDefault().getLanguage());
+        LocaleList locales = LocaleList.getDefault();
+        for (int i = 0; i < locales.size(); i++) {
+            languageList.add(locales.get(i).getLanguage());
         }
         return languageList;
     }

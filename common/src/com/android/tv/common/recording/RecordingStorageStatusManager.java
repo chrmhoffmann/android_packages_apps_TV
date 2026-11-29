@@ -16,13 +16,11 @@
 
 package com.android.tv.common.recording;
 
-import android.annotation.TargetApi;
 import android.content.BroadcastReceiver;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.os.Build;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
@@ -57,7 +55,6 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 
 /** Signals DVR storage status change such as plugging/unplugging. */
-@TargetApi(Build.VERSION_CODES.N)
 @Singleton
 public class RecordingStorageStatusManager {
     private static final String TAG = "RecordingStorageStatusManager";

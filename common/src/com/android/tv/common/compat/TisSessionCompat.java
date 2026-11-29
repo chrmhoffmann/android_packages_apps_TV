@@ -18,9 +18,7 @@ package com.android.tv.common.compat;
 
 import android.content.Context;
 import android.media.tv.TvInputService.Session;
-import android.os.Build.VERSION_CODES;
 import android.os.Bundle;
-import androidx.annotation.RequiresApi;
 import com.android.tv.common.compat.api.SessionCompatCommands;
 import com.android.tv.common.compat.api.SessionCompatEvents;
 import com.android.tv.common.compat.api.SessionEventNotifier;
@@ -31,7 +29,6 @@ import com.android.tv.common.compat.internal.TifSessionCompatProcessor;
  *
  * <p>Extends {@code Session} in a backwards compatible way.
  */
-@RequiresApi(api = VERSION_CODES.LOLLIPOP)
 public abstract class TisSessionCompat extends Session
         implements SessionEventNotifier, SessionCompatCommands, SessionCompatEvents {
 

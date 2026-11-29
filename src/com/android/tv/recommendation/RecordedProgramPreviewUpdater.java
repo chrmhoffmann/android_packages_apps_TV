@@ -17,8 +17,6 @@
 package com.android.tv.recommendation;
 
 import android.content.Context;
-import android.os.Build;
-import androidx.annotation.RequiresApi;
 import android.text.TextUtils;
 import android.util.Log;
 import com.android.tv.TvSingletons;
@@ -32,7 +30,6 @@ import java.util.HashSet;
 import java.util.Set;
 
 /** Class to update the preview data for {@link RecordedProgram} */
-@RequiresApi(Build.VERSION_CODES.O)
 @SuppressWarnings("AndroidApiChecker") // TODO(b/32513850) remove when error prone is updated
 public class RecordedProgramPreviewUpdater {
     private static final String TAG = "RecordedProgramPreviewUpdater";
