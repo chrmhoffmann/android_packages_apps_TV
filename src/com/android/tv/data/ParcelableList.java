@@ -30,7 +30,9 @@ public final class ParcelableList<T extends Parcelable> implements Parcelable {
         int length = in.readInt();
         if (length > 0) {
             for (int i = 0; i < length; ++i) {
-                list.mList.add(in.readParcelable(Thread.currentThread().getContextClassLoader()));
+                list.mList.add(
+                        in.readParcelable(
+                                Thread.currentThread().getContextClassLoader(), Parcelable.class));
             }
         }
         return list;

@@ -17,6 +17,7 @@
 package com.android.tv.recommendation;
 
 import android.app.Notification;
+import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
@@ -82,6 +83,8 @@ public class NotificationService extends Service
             "routine_watch_and_favorite";
 
     private static final String NOTIFY_TAG = "tv_recommendation";
+    private static final String RECOMMENDATION_NOTIFICATION_CHANNEL_ID =
+            "tv_recommendation_channel";
     // TODO: find out proper number of notifications and whether to make it dynamically
     // configurable from system property or etc.
     private static final int NOTIFICATION_COUNT = 3;
@@ -149,6 +152,11 @@ public class NotificationService extends Service
                 getResources().getDimensionPixelOffset(R.dimen.notif_ch_logo_padding_bottom);
 
         mNotificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+        mNotificationManager.createNotificationChannel(
+                new NotificationChannel(
+                        RECOMMENDATION_NOTIFICATION_CHANNEL_ID,
+                        getString(R.string.app_name),
+                        NotificationManager.IMPORTANCE_DEFAULT));
         TvSingletons tvSingletons = TvSingletons.getSingletons(this);
         mTvInputManagerHelper = tvSingletons.getTvInputManagerHelper();
         mHandlerThread = new HandlerThread("tv notification");
@@ -447,14 +455,14 @@ public class NotificationService extends Service
                         : overlayChannelLogo(channelLogo, posterArtBitmap);
         String channelDisplayName = channel.getDisplayName();
         Notification notification =
-                new Notification.Builder(this)
+                new Notification.Builder(this, RECOMMENDATION_NOTIFICATION_CHANNEL_ID)
                         .setContentIntent(notificationIntent)
                         .setContentTitle(program.getTitle())
                         .setContentText(
                                 TextUtils.isEmpty(channelDisplayName)
                                         ? channel.getDisplayNumber()
                                         : channelDisplayName)
-                        .setContentInfo(channelDisplayName)
+                        .setSubText(channelDisplayName)
                         .setAutoCancel(true)
                         .setLargeIcon(largeIconBitmap)
                         .setSmallIcon(R.drawable.ic_launcher_s)

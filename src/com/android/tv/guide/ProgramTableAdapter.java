@@ -26,6 +26,7 @@ import android.graphics.Bitmap;
 import android.media.tv.TvContentRating;
 import android.media.tv.TvInputInfo;
 import android.os.Handler;
+import android.os.Looper;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.RecyclerView;
@@ -86,7 +87,7 @@ class ProgramTableAdapter extends RecyclerView.Adapter<ProgramTableAdapter.Progr
     private final ProgramManager mProgramManager;
     private final AccessibilityManager mAccessibilityManager;
     private final ProgramGuide mProgramGuide;
-    private final Handler mHandler = new Handler();
+    private final Handler mHandler = new Handler(Looper.getMainLooper());
     private final List<ProgramListAdapter> mProgramListAdapters = new ArrayList<>();
     private final RecycledViewPool mRecycledViewPool;
     // views to be be reused when displaying critic scores

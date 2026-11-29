@@ -18,6 +18,7 @@ package com.android.tv.dvr.ui.browse;
 
 import android.content.Context;
 import android.os.Handler;
+import android.os.Looper;
 import com.android.tv.R;
 import com.android.tv.TvSingletons;
 import com.android.tv.dvr.DvrManager;
@@ -33,7 +34,7 @@ class ScheduledRecordingPresenter extends DvrItemPresenter<ScheduledRecording> {
     private final int mProgressBarColor;
 
     private final class ScheduledRecordingViewHolder extends DvrItemViewHolder {
-        private final Handler mHandler = new Handler();
+        private final Handler mHandler = new Handler(Looper.getMainLooper());
         private ScheduledRecording mScheduledRecording;
         private final Runnable mProgressBarUpdater =
                 new Runnable() {
@@ -102,8 +103,7 @@ class ScheduledRecordingPresenter extends DvrItemPresenter<ScheduledRecording> {
         super(context);
         mDvrManager = TvSingletons.getSingletons(mContext).getDvrManager();
         mProgressBarColor =
-                mContext.getResources()
-                        .getColor(R.color.play_controls_recording_icon_color_on_focus);
+                mContext.getColor(R.color.play_controls_recording_icon_color_on_focus);
     }
 
     @Override

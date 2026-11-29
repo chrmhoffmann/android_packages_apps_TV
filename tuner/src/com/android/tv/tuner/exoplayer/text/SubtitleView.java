@@ -241,8 +241,11 @@ public class SubtitleView extends View {
         mHasMeasurements = true;
         mLastMeasuredWidth = maxWidth;
         mLayout =
-                new StaticLayout(
-                        mText, mTextPaint, maxWidth, mAlignment, mSpacingMult, mSpacingAdd, true);
+                StaticLayout.Builder.obtain(mText, 0, mText.length(), mTextPaint, maxWidth)
+                        .setAlignment(mAlignment)
+                        .setLineSpacing(mSpacingAdd, mSpacingMult)
+                        .setIncludePad(true)
+                        .build();
         return true;
     }
 

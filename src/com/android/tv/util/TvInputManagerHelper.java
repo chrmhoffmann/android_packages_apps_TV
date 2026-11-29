@@ -28,6 +28,7 @@ import android.media.tv.TvInputManager;
 import android.media.tv.TvInputManager.TvInputCallback;
 import android.net.Uri;
 import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
 import android.provider.Settings.SettingNotFoundException;
 import androidx.annotation.Nullable;
@@ -290,7 +291,7 @@ public class TvInputManagerHelper {
                 }
             };
 
-    private final Handler mHandler = new Handler();
+    private final Handler mHandler = new Handler(Looper.getMainLooper());
     private boolean mStarted;
     private final HashSet<TvInputCallback> mCallbacks = new HashSet<>();
     private final ContentRatingsManager mContentRatingsManager;

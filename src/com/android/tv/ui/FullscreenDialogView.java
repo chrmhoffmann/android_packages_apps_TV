@@ -20,6 +20,7 @@ import android.animation.TimeInterpolator;
 import android.app.Dialog;
 import android.content.Context;
 import android.os.Handler;
+import android.os.Looper;
 import android.util.AttributeSet;
 import android.util.Log;
 import android.view.View;
@@ -105,7 +106,7 @@ public class FullscreenDialogView extends FrameLayout
         v.initialize(mActivity, mDialog);
         startExitAnimation(
                 () ->
-                        new Handler()
+                        new Handler(Looper.getMainLooper())
                                 .postDelayed(
                                         new Runnable() {
                                             @Override

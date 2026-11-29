@@ -17,6 +17,7 @@
 package com.android.tv.tuner.cc;
 
 import android.os.Handler;
+import android.os.Looper;
 import android.os.Message;
 import android.util.Log;
 import android.view.View;
@@ -90,7 +91,7 @@ public class CaptionTrackRenderer implements Handler.Callback {
             @Provided CaptionWindowLayout.Factory captionWindowLayoutFactory,
             @Provided TunerFlags tunerFlags) {
         mCaptionLayout = captionLayout;
-        mHandler = new Handler(this);
+        mHandler = new Handler(Looper.getMainLooper(), this);
         mCaptionWindowLayoutFactory = captionWindowLayoutFactory;
         mTunerFlags = tunerFlags;
     }

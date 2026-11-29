@@ -97,9 +97,6 @@ class MediaSessionWrapper {
                         return true;
                     }
                 });
-        mMediaSession.setFlags(
-                MediaSession.FLAG_HANDLES_MEDIA_BUTTONS
-                        | MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS);
         mMediaSession.setSessionActivity(pendingIntent);
 
         initMediaController();

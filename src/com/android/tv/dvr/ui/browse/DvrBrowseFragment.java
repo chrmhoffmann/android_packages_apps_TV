@@ -19,6 +19,7 @@ package com.android.tv.dvr.ui.browse;
 import android.content.Context;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.text.TextUtils;
 import androidx.leanback.app.BrowseFragment;
 import androidx.leanback.widget.ArrayObjectAdapter;
@@ -83,7 +84,7 @@ public class DvrBrowseFragment extends BrowseFragment
     private ArrayObjectAdapter mRowsAdapter;
     private ClassPresenterSelector mPresenterSelector;
     private final HashMap<String, RecordedProgram> mSeriesId2LatestProgram = new HashMap<>();
-    private final Handler mHandler = new Handler();
+    private final Handler mHandler = new Handler(Looper.getMainLooper());
     private final OnGlobalFocusChangeListener mOnGlobalFocusChangeListener =
             new OnGlobalFocusChangeListener() {
                 @Override

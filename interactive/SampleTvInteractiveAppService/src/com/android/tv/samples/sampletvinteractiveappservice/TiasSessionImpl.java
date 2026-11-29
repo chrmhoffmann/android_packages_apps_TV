@@ -503,8 +503,9 @@ public class TiasSessionImpl extends TvInteractiveAppService.Session {
         mWidth = 0;
         mHeight = 0;
         WindowManager wm = (WindowManager) mContext.getSystemService(Context.WINDOW_SERVICE);
-        mScreenWidth = wm.getDefaultDisplay().getWidth();
-        mScreenHeight = wm.getDefaultDisplay().getHeight();
+        Rect bounds = wm.getCurrentWindowMetrics().getBounds();
+        mScreenWidth = bounds.width();
+        mScreenHeight = bounds.height();
 
         mViewContainer.addView(sampleView);
     }

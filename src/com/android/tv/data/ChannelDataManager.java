@@ -36,7 +36,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.VisibleForTesting;
 import android.util.ArraySet;
 import android.util.Log;
-import android.util.MutableInt;
 import com.android.tv.common.SoftPreconditions;
 import com.android.tv.common.WeakHandler;
 import com.android.tv.common.dagger.annotations.ApplicationContext;
@@ -296,8 +295,8 @@ public class ChannelDataManager {
      * @param inputId The ID of the input.
      */
     public int getChannelCountForInput(String inputId) {
-        MutableInt count = mData.channelCountMap.get(inputId);
-        return count == null ? 0 : count.value;
+        int[] count = mData.channelCountMap.get(inputId);
+        return count == null ? 0 : count[0];
     }
 
     /**
@@ -508,11 +507,11 @@ public class ChannelDataManager {
     private void addChannel(ChannelData data, Channel channel) {
         data.channels.add(channel);
         String inputId = channel.getInputId();
-        MutableInt count = data.channelCountMap.get(inputId);
+        int[] count = data.channelCountMap.get(inputId);
         if (count == null) {
-            data.channelCountMap.put(inputId, new MutableInt(1));
+            data.channelCountMap.put(inputId, new int[] {1});
         } else {
-            count.value++;
+            count[0]++;
         }
     }
 
@@ -783,7 +782,7 @@ public class ChannelDataManager {
     @MainThread
     private static class ChannelData {
         final Map<Long, ChannelWrapper> channelWrapperMap;
-        final Map<String, MutableInt> channelCountMap;
+        final Map<String, int[]> channelCountMap;
         final List<Channel> channels;
 
         ChannelData() {
@@ -800,7 +799,7 @@ public class ChannelDataManager {
 
         ChannelData(
                 Map<Long, ChannelWrapper> channelWrapperMap,
-                Map<String, MutableInt> channelCountMap,
+                Map<String, int[]> channelCountMap,
                 List<Channel> channels) {
             this.channelWrapperMap = channelWrapperMap;
             this.channelCountMap = channelCountMap;

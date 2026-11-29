@@ -103,8 +103,10 @@ public class InputSetupActionUtils {
         if (extras == null) {
             return null;
         }
-        Intent setupIntent = extras.getParcelable(EXTRA_SETUP_INTENT);
-        return setupIntent != null ? setupIntent : extras.getParcelable(EXTRA_GOOGLE_SETUP_INTENT);
+        Intent setupIntent = extras.getParcelable(EXTRA_SETUP_INTENT, Intent.class);
+        return setupIntent != null
+                ? setupIntent
+                : extras.getParcelable(EXTRA_GOOGLE_SETUP_INTENT, Intent.class);
     }
 
     @Nullable
@@ -113,10 +115,10 @@ public class InputSetupActionUtils {
         if (extras == null) {
             return null;
         }
-        Intent setupIntent = extras.getParcelable(EXTRA_ACTIVITY_AFTER_COMPLETION);
+        Intent setupIntent = extras.getParcelable(EXTRA_ACTIVITY_AFTER_COMPLETION, Intent.class);
         return setupIntent != null
                 ? setupIntent
-                : extras.getParcelable(EXTRA_GOOGLE_ACTIVITY_AFTER_COMPLETION);
+                : extras.getParcelable(EXTRA_GOOGLE_ACTIVITY_AFTER_COMPLETION, Intent.class);
     }
 
     public static boolean hasInputSetupAction(Intent intent) {

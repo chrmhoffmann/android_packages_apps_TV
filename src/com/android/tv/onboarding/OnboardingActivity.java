@@ -135,7 +135,7 @@ public class OnboardingActivity extends SetupActivity {
             if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
                 finish();
                 Intent intentForNextActivity =
-                        getIntent().getParcelableExtra(KEY_INTENT_AFTER_COMPLETION);
+                        getIntent().getParcelableExtra(KEY_INTENT_AFTER_COMPLETION, Intent.class);
                 startActivity(buildIntent(this, intentForNextActivity));
             } else {
                 Toast.makeText(
@@ -149,7 +149,8 @@ public class OnboardingActivity extends SetupActivity {
     }
 
     private void finishActivity() {
-        Intent intentForNextActivity = getIntent().getParcelableExtra(KEY_INTENT_AFTER_COMPLETION);
+        Intent intentForNextActivity =
+                getIntent().getParcelableExtra(KEY_INTENT_AFTER_COMPLETION, Intent.class);
         if (intentForNextActivity != null) {
             startActivity(intentForNextActivity);
         }

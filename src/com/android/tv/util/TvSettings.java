@@ -19,7 +19,7 @@ package com.android.tv.util;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.media.tv.TvTrackInfo;
-import android.preference.PreferenceManager;
+import androidx.preference.PreferenceManager;
 import androidx.annotation.IntDef;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;

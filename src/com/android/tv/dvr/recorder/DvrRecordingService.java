@@ -188,7 +188,7 @@ public class DvrRecordingService extends Service {
 
     @VisibleForTesting
     protected void stopForegroundInternal() {
-        stopForeground(true);
+        stopForeground(STOP_FOREGROUND_REMOVE);
     }
 
     private void createNotificationChannel() {

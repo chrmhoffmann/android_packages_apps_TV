@@ -19,17 +19,16 @@ package com.android.tv.dvr.ui.playback;
 import android.app.Fragment;
 import android.content.Context;
 import android.content.Intent;
-import android.graphics.Point;
-import android.hardware.display.DisplayManager;
+import android.graphics.Rect;
 import android.media.session.PlaybackState;
 import android.media.tv.TvContentRating;
 import android.media.tv.TvInputManager;
 import android.media.tv.TvTrackInfo;
 import android.os.Bundle;
 import android.util.Log;
-import android.view.Display;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
 import android.widget.Toast;
 import androidx.leanback.app.PlaybackFragment;
 import androidx.leanback.app.PlaybackFragmentGlueHost;
@@ -149,12 +148,13 @@ public class DvrPlaybackOverlayFragment extends PlaybackFragment {
         } else if (!handleIntent(getActivity().getIntent(), true)) {
             return;
         }
-        Point size = new Point();
-        ((DisplayManager) getContext().getSystemService(Context.DISPLAY_SERVICE))
-                .getDisplay(Display.DEFAULT_DISPLAY)
-                .getSize(size);
-        mWindowWidth = size.x;
-        mWindowHeight = size.y;
+        Rect bounds =
+                getContext()
+                        .getSystemService(WindowManager.class)
+                        .getCurrentWindowMetrics()
+                        .getBounds();
+        mWindowWidth = bounds.width();
+        mWindowHeight = bounds.height();
         mWindowAspectRatio = mAppliedAspectRatio = (float) mWindowWidth / mWindowHeight;
         setBackgroundType(PlaybackFragment.BG_LIGHT);
         setFadingEnabled(true);
@@ -285,11 +285,6 @@ public class DvrPlaybackOverlayFragment extends PlaybackFragment {
         if (mMediaSessionHelper.getPlaybackState() == PlaybackState.STATE_FAST_FORWARDING
                 || mMediaSessionHelper.getPlaybackState() == PlaybackState.STATE_REWINDING) {
             getActivity().getMediaController().getTransportControls().pause();
-        }
-        if (mMediaSessionHelper.getPlaybackState() == PlaybackState.STATE_NONE) {
-            getActivity().requestVisibleBehind(false);
-        } else {
-            getActivity().requestVisibleBehind(true);
         }
     }
 

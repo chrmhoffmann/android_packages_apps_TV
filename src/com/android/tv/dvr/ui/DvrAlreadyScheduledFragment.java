@@ -55,7 +55,8 @@ public class DvrAlreadyScheduledFragment extends DvrGuidedStepFragment {
     public void onAttach(Context context) {
         AndroidInjection.inject(this);
         super.onAttach(context);
-        mProgram = getArguments().getParcelable(DvrHalfSizedDialogFragment.KEY_PROGRAM);
+        mProgram =
+                getArguments().getParcelable(DvrHalfSizedDialogFragment.KEY_PROGRAM, Program.class);
         DvrManager dvrManager = TvSingletons.getSingletons(context).getDvrManager();
         mDuplicate =
                 dvrManager.getScheduledRecording(

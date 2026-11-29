@@ -96,8 +96,7 @@ public class RecordedProgramPresenter extends DvrItemPresenter<RecordedProgram> 
         mYesterdayString = mContext.getString(R.string.dvr_date_yesterday);
         mDvrWatchedPositionManager =
                 TvSingletons.getSingletons(mContext).getDvrWatchedPositionManager();
-        mProgressBarColor =
-                mContext.getResources().getColor(R.color.play_controls_progress_bar_watched);
+        mProgressBarColor = mContext.getColor(R.color.play_controls_progress_bar_watched);
         mShowEpisodeTitle = showEpisodeTitle;
         mExpandTitleWhenFocused = expandTitleWhenFocused;
     }

@@ -158,7 +158,7 @@ public class TvOptionsRowAdapter extends CustomizableOptionsRowAdapter {
                         .show(new DisplayModeFragment());
                 break;
             case TvOptionsManager.OPTION_SYSTEMWIDE_PIP:
-                getMainActivity().enterPictureInPictureMode();
+                getMainActivity().enterPictureInPicture();
                 break;
             case TvOptionsManager.OPTION_MULTI_AUDIO:
                 getMainActivity()

@@ -109,7 +109,7 @@ public class DetailsActivity extends DaggerActivity
                     detailsFragment = new SeriesRecordingDetailsFragment();
                 }
             } else if (detailsViewType == PROGRAM_VIEW && channelId != -1) {
-                Parcelable program = getIntent().getParcelableExtra(PROGRAM);
+                Parcelable program = getIntent().getParcelableExtra(PROGRAM, Parcelable.class);
                 if (program != null) {
                     args.putLong(CHANNEL_ID, channelId);
                     args.putParcelable(PROGRAM, program);

@@ -150,7 +150,7 @@ public class ProgramDetailsFragment extends DetailsFragment
      *     the detail activity and fragment will be ended.
      */
     private boolean onLoadDetails(Bundle args) {
-        ProgramImpl program = args.getParcelable(DetailsActivity.PROGRAM);
+        ProgramImpl program = args.getParcelable(DetailsActivity.PROGRAM, ProgramImpl.class);
         long channelId = args.getLong(DetailsActivity.CHANNEL_ID);
         String inputId = args.getString(DetailsActivity.INPUT_ID);
         if (program != null && channelId != Channel.INVALID_ID && !TextUtils.isEmpty(inputId)) {
@@ -192,14 +192,14 @@ public class ProgramDetailsFragment extends DetailsFragment
                             ACTION_VIEW_SCHEDULE,
                             res.getString(R.string.dvr_detail_view_schedule),
                             null,
-                            res.getDrawable(getScheduleIconId())));
+                            res.getDrawable(getScheduleIconId(), null)));
             adapter.set(
                     ACTION_CANCEL,
                     new Action(
                             ACTION_CANCEL,
                             res.getString(R.string.dvr_detail_cancel_recording),
                             null,
-                            res.getDrawable(R.drawable.ic_dvr_cancel_32dp)));
+                            res.getDrawable(R.drawable.ic_dvr_cancel_32dp, null)));
         } else if (CommonFeatures.DVR.isEnabled(getActivity())
                 && mDvrManager.isProgramRecordable(mProgram)) {
             adapter.set(
@@ -208,7 +208,7 @@ public class ProgramDetailsFragment extends DetailsFragment
                             ACTION_SCHEDULE_RECORDING,
                             res.getString(R.string.dvr_detail_schedule_recording),
                             null,
-                            res.getDrawable(R.drawable.ic_schedule_32dp)));
+                            res.getDrawable(R.drawable.ic_schedule_32dp, null)));
         }
         return adapter;
     }
@@ -356,9 +356,9 @@ public class ProgramDetailsFragment extends DetailsFragment
                 if ((loadType & LOAD_BACKGROUND_IMAGE) != 0 && !fragment.isDetached()) {
                     loadType &= ~LOAD_BACKGROUND_IMAGE;
                     fragment.mBackgroundHelper.setBackgroundColor(
-                            res.getColor(R.color.dvr_detail_default_background));
+                            res.getColor(R.color.dvr_detail_default_background, null));
                     fragment.mBackgroundHelper.setScrim(
-                            res.getColor(R.color.dvr_detail_default_background_scrim));
+                            res.getColor(R.color.dvr_detail_default_background_scrim, null));
                 }
             } else {
                 drawable = new BitmapDrawable(mContext.getResources(), bitmap);

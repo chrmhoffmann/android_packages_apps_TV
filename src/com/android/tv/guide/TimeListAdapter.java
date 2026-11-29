@@ -55,7 +55,7 @@ class TimeListAdapter extends RecyclerView.Adapter<TimeListAdapter.TimeViewHolde
                             res.getDimensionPixelOffset(
                                     R.dimen.program_guide_table_header_row_overlap));
         }
-        Locale locale = res.getConfiguration().locale;
+        Locale locale = res.getConfiguration().getLocales().get(0);
         mTimePatternSameDay = DateFormat.getBestDateTimePattern(locale, TIME_PATTERN_SAME_DAY);
         mTimePatternDifferentDay =
                 DateFormat.getBestDateTimePattern(locale, TIME_PATTERN_DIFFERENT_DAY);

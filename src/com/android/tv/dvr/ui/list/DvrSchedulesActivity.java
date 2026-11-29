@@ -17,12 +17,13 @@
 package com.android.tv.dvr.ui.list;
 
 import android.app.Activity;
-import android.app.ProgressDialog;
 import android.os.Bundle;
 import androidx.annotation.IntDef;
+import androidx.appcompat.app.AlertDialog;
 
 import com.android.tv.R;
 import com.android.tv.Starter;
+import com.android.tv.common.ui.ProgressDialogHelper;
 import com.android.tv.data.api.Program;
 import com.android.tv.dvr.data.SeriesRecording;
 import com.android.tv.dvr.provider.EpisodicProgramLoadTask;
@@ -75,8 +76,8 @@ public class DvrSchedulesActivity extends Activity {
                 // to reset the BigArguments.
                 showDvrSeriesSchedulesFragment(getIntent().getExtras());
             } else {
-                final ProgressDialog dialog =
-                        ProgressDialog.show(
+                final AlertDialog dialog =
+                        ProgressDialogHelper.show(
                                 this,
                                 null,
                                 getString(R.string.dvr_series_progress_message_reading_programs));
@@ -85,7 +86,8 @@ public class DvrSchedulesActivity extends Activity {
                                 .getExtras()
                                 .getParcelable(
                                         DvrSeriesSchedulesFragment
-                                                .SERIES_SCHEDULES_KEY_SERIES_RECORDING);
+                                                .SERIES_SCHEDULES_KEY_SERIES_RECORDING,
+                                        SeriesRecording.class);
                 // To get programs faster, hold the update of the series schedules.
                 SeriesRecordingScheduler.getInstance(this).pauseUpdate();
                 new EpisodicProgramLoadTask(this, Collections.singletonList(seriesRecording)) {

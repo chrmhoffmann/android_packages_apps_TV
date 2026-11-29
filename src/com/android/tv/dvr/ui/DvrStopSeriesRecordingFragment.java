@@ -46,7 +46,8 @@ public class DvrStopSeriesRecordingFragment extends DvrGuidedStepFragment {
     @Override
     public View onCreateView(
             LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        mSeriesRecording = getArguments().getParcelable(KEY_SERIES_RECORDING);
+        mSeriesRecording =
+                getArguments().getParcelable(KEY_SERIES_RECORDING, SeriesRecording.class);
         return super.onCreateView(inflater, container, savedInstanceState);
     }
 

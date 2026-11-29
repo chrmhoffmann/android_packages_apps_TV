@@ -40,9 +40,11 @@ import com.google.android.exoplayer2.C;
 import com.google.android.exoplayer2.Format;
 import com.google.android.exoplayer2.FormatHolder;
 import com.google.android.exoplayer2.decoder.DecoderInputBuffer;
-import com.google.android.exoplayer2.source.ExtractorMediaSource;
 import com.google.android.exoplayer2.source.MediaPeriod;
 import com.google.android.exoplayer2.source.MediaSource;
+import com.google.android.exoplayer2.source.MediaSource.MediaPeriodId;
+import com.google.android.exoplayer2.source.MediaSourceEventListener;
+import com.google.android.exoplayer2.source.ProgressiveMediaSource;
 import com.google.android.exoplayer2.source.SampleStream;
 import com.google.android.exoplayer2.source.TrackGroupArray;
 import com.google.android.exoplayer2.trackselection.FixedTrackSelection;
@@ -137,14 +139,68 @@ public class ExoPlayerSampleExtractor implements SampleExtractor {
         mId = System.currentTimeMillis();
 
         mSourceReaderThread = sourceReaderThread;
-        mSourceReaderWorker =
-                new SourceReaderWorker(
-                        new ExtractorMediaSource(
-                                uri,
-                                /* dataSourceFactory= */ () -> source,
-                                new ExoPlayerExtractorsFactory(),
-                                new Handler(workerLooper),
-                                /* eventListener= */ error -> mError = error));
+        ProgressiveMediaSource mediaSource =
+                new ProgressiveMediaSource.Factory(
+                                () -> source, new ExoPlayerExtractorsFactory())
+                        .createMediaSource(uri);
+        mediaSource.addEventListener(
+                new Handler(workerLooper),
+                new MediaSourceEventListener() {
+                    @Override
+                    public void onMediaPeriodCreated(int windowIndex, MediaPeriodId mediaPeriodId) {}
+
+                    @Override
+                    public void onMediaPeriodReleased(
+                            int windowIndex, MediaPeriodId mediaPeriodId) {}
+
+                    @Override
+                    public void onLoadStarted(
+                            int windowIndex,
+                            @Nullable MediaPeriodId mediaPeriodId,
+                            LoadEventInfo loadEventInfo,
+                            MediaLoadData mediaLoadData) {}
+
+                    @Override
+                    public void onLoadCompleted(
+                            int windowIndex,
+                            @Nullable MediaPeriodId mediaPeriodId,
+                            LoadEventInfo loadEventInfo,
+                            MediaLoadData mediaLoadData) {}
+
+                    @Override
+                    public void onLoadCanceled(
+                            int windowIndex,
+                            @Nullable MediaPeriodId mediaPeriodId,
+                            LoadEventInfo loadEventInfo,
+                            MediaLoadData mediaLoadData) {}
+
+                    @Override
+                    public void onLoadError(
+                            int windowIndex,
+                            @Nullable MediaPeriodId mediaPeriodId,
+                            LoadEventInfo loadEventInfo,
+                            MediaLoadData mediaLoadData,
+                            IOException error,
+                            boolean wasCanceled) {
+                        mError = error;
+                    }
+
+                    @Override
+                    public void onReadingStarted(int windowIndex, MediaPeriodId mediaPeriodId) {}
+
+                    @Override
+                    public void onUpstreamDiscarded(
+                            int windowIndex,
+                            MediaPeriodId mediaPeriodId,
+                            MediaLoadData mediaLoadData) {}
+
+                    @Override
+                    public void onDownstreamFormatChanged(
+                            int windowIndex,
+                            @Nullable MediaPeriodId mediaPeriodId,
+                            MediaLoadData mediaLoadData) {}
+                });
+        mSourceReaderWorker = new SourceReaderWorker(mediaSource);
         if (isRecording) {
             mSampleBuffer =
                     recordingSampleBufferFactory.create(

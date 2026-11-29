@@ -148,7 +148,10 @@ public abstract class TvApplication extends BaseApplication implements TvSinglet
                     }
                 });
         try {
-            PackageInfo pInfo = getPackageManager().getPackageInfo(getPackageName(), 0);
+            PackageInfo pInfo =
+                    getPackageManager()
+                            .getPackageInfo(
+                                    getPackageName(), PackageManager.PackageInfoFlags.of(0));
             mVersionName = pInfo.versionName;
         } catch (PackageManager.NameNotFoundException e) {
             Log.w(TAG, "Unable to find package '" + getPackageName() + "'.", e);

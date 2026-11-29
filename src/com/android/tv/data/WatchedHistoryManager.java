@@ -107,7 +107,9 @@ public class WatchedHistoryManager {
     WatchedHistoryManager(Context context, int maxHistorySize, Executor executor) {
         mContext = context.getApplicationContext();
         mMaxHistorySize = maxHistorySize;
-        mHandler = new Handler();
+        mHandler =
+                new Handler(
+                        Looper.myLooper() != null ? Looper.myLooper() : Looper.getMainLooper());
         mExecutor = executor;
     }
 

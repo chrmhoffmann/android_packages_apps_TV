@@ -49,7 +49,7 @@ public class DvrPlaybackSideFragment extends GuidedStepFragment {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        mTrackInfos = getArguments().getParcelableArrayList(TRACK_INFOS);
+        mTrackInfos = getArguments().getParcelableArrayList(TRACK_INFOS, TvTrackInfo.class);
         mTrackType = mTrackInfos.get(0).getType();
         mSelectedTrackId = getArguments().getString(SELECTED_TRACK_ID);
         mOverlayFragment =
@@ -63,7 +63,7 @@ public class DvrPlaybackSideFragment extends GuidedStepFragment {
             LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View backgroundView = super.onCreateBackgroundView(inflater, container, savedInstanceState);
         backgroundView.setBackgroundColor(
-                getResources().getColor(R.color.lb_playback_controls_background_light));
+                getResources().getColor(R.color.lb_playback_controls_background_light, null));
         return backgroundView;
     }
 
@@ -129,7 +129,7 @@ public class DvrPlaybackSideFragment extends GuidedStepFragment {
 
     private String getTrackLabel(TvTrackInfo track, int trackIndex) {
         if (track.getLanguage() != null) {
-            return new Locale(track.getLanguage()).getDisplayName();
+            return Locale.forLanguageTag(track.getLanguage()).getDisplayName();
         }
         return track.getType() == TvTrackInfo.TYPE_SUBTITLE
                 ? getString(R.string.closed_caption_unknown_language, trackIndex + 1)

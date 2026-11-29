@@ -62,7 +62,7 @@ public class PlayControlsButton extends FrameLayout {
         mIcon = (ImageView) findViewById(R.id.icon);
         mLabel = (TextView) findViewById(R.id.label);
         mFocusAnimationTimeMs = context.getResources().getInteger(integer.config_shortAnimTime);
-        mIconColor = context.getResources().getColor(R.color.play_controls_icon_color);
+        mIconColor = context.getColor(R.color.play_controls_icon_color);
         mIconFocusedColor = mIconColor;
     }
 

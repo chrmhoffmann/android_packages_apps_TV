@@ -178,7 +178,9 @@ public abstract class DvrConflictFragment extends DvrGuidedStepFragment {
                 LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
             Bundle args = getArguments();
             if (args != null) {
-                mProgram = args.getParcelable(DvrHalfSizedDialogFragment.KEY_PROGRAM);
+                mProgram =
+                        args.getParcelable(
+                                DvrHalfSizedDialogFragment.KEY_PROGRAM, Program.class);
             }
             SoftPreconditions.checkArgument(mProgram != null);
             TvInputInfo input = Utils.getTvInputInfoForProgram(getContext(), mProgram);

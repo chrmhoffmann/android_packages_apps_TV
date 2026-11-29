@@ -18,14 +18,12 @@ package com.android.tv.tuner.layout;
 
 import android.content.Context;
 import android.content.res.TypedArray;
-import android.graphics.Point;
 import android.graphics.Rect;
-import android.hardware.display.DisplayManager;
 import android.util.AttributeSet;
 import android.util.Log;
-import android.view.Display;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
 import com.android.tv.tuner.R;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -57,13 +55,10 @@ public class ScaledLayout extends ViewGroup {
 
     public ScaledLayout(Context context, AttributeSet attrs, int defStyle) {
         super(context, attrs, defStyle);
-        Point size = new Point();
-        DisplayManager displayManager =
-                (DisplayManager) getContext().getSystemService(Context.DISPLAY_SERVICE);
-        Display display = displayManager.getDisplay(Display.DEFAULT_DISPLAY);
-        display.getRealSize(size);
-        mMaxWidth = size.x;
-        mMaxHeight = size.y;
+        WindowManager windowManager = getContext().getSystemService(WindowManager.class);
+        Rect bounds = windowManager.getMaximumWindowMetrics().getBounds();
+        mMaxWidth = bounds.width();
+        mMaxHeight = bounds.height();
     }
 
     /**

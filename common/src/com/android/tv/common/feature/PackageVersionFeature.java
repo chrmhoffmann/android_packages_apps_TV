@@ -39,8 +39,11 @@ public class PackageVersionFeature implements Feature {
     @Override
     public boolean isEnabled(Context context) {
         try {
-            PackageInfo pInfo = context.getPackageManager().getPackageInfo(mPackageName, 0);
-            return pInfo != null && pInfo.versionCode >= mRequiredVersionCode;
+            PackageInfo pInfo =
+                    context.getPackageManager()
+                            .getPackageInfo(
+                                    mPackageName, PackageManager.PackageInfoFlags.of(0));
+            return pInfo != null && pInfo.getLongVersionCode() >= mRequiredVersionCode;
         } catch (PackageManager.NameNotFoundException e) {
             if (DEBUG) Log.d(TAG, "Can't find package '" + mPackageName + "'.", e);
             return false;

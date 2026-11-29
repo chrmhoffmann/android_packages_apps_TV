@@ -25,6 +25,7 @@ import android.media.tv.TvInputInfo;
 import android.os.AsyncTask;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import androidx.annotation.Nullable;
 import android.text.TextUtils;
 import android.util.Log;
@@ -75,7 +76,7 @@ public class DvbTunerSetupActivity extends BaseTunerSetupActivity {
     private FetchLineupTask fetchLineupTask;
     private EpgInput epgInput;
     private String postalCode;
-    private final Handler handler = new Handler();
+    private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable cancelFetchLineupTaskRunnable = this::cancelFetchLineup;
     private String embeddedInputId;
 

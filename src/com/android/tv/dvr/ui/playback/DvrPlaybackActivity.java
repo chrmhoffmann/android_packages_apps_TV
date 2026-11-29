@@ -53,13 +53,6 @@ public class DvrPlaybackActivity extends DaggerActivity implements OnPinCheckedL
     }
 
     @Override
-    public void onVisibleBehindCanceled() {
-        if (DEBUG) Log.d(TAG, "onVisibleBehindCanceled");
-        super.onVisibleBehindCanceled();
-        finish();
-    }
-
-    @Override
     protected void onNewIntent(Intent intent) {
         setIntent(createProgramIntent(intent));
         mOverlayFragment.onNewIntent(createProgramIntent(intent));

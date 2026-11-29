@@ -18,7 +18,7 @@ package com.android.tv.common.util;
 
 import android.content.Context;
 import android.os.AsyncTask;
-import android.preference.PreferenceManager;
+import androidx.preference.PreferenceManager;
 import com.android.tv.common.CommonConstants;
 
 /** Static utilities for {@link android.content.SharedPreferences} */

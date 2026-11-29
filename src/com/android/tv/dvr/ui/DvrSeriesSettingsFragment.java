@@ -97,7 +97,9 @@ public class DvrSeriesSettingsFragment extends GuidedStepFragment
         mShowViewScheduleOptionInDialog =
                 getArguments()
                         .getBoolean(DvrSeriesSettingsActivity.SHOW_VIEW_SCHEDULE_OPTION_IN_DIALOG);
-        mCurrentProgram = getArguments().getParcelable(DvrSeriesSettingsActivity.CURRENT_PROGRAM);
+        mCurrentProgram =
+                getArguments()
+                        .getParcelable(DvrSeriesSettingsActivity.CURRENT_PROGRAM, Program.class);
         mDvrDataManager.addSeriesRecordingListener(this);
         mPrograms =
                 (List<Program>) BigArguments.getArgument(DvrSeriesSettingsActivity.PROGRAM_LIST);

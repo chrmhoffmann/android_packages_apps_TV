@@ -53,7 +53,7 @@ public abstract class WeakHandler<T> extends Handler {
      * @param ref the referent to track
      */
     public WeakHandler(T ref) {
-        mRef = new WeakReference<>(ref);
+        this(Looper.myLooper() != null ? Looper.myLooper() : Looper.getMainLooper(), ref);
     }
 
     /** Calls {@link #handleMessage(Message, Object)} if the WeakReference is not cleared. */

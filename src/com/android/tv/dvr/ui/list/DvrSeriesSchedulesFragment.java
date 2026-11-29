@@ -128,7 +128,9 @@ public class DvrSeriesSchedulesFragment extends BaseDvrSchedulesFragment {
         super.onAttach(context);
         Bundle args = getArguments();
         if (args != null) {
-            mSeriesRecording = args.getParcelable(SERIES_SCHEDULES_KEY_SERIES_RECORDING);
+            mSeriesRecording =
+                    args.getParcelable(
+                            SERIES_SCHEDULES_KEY_SERIES_RECORDING, SeriesRecording.class);
             mPrograms =
                     (List<Program>) BigArguments.getArgument(SERIES_SCHEDULES_KEY_SERIES_PROGRAMS);
             BigArguments.reset();

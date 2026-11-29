@@ -95,7 +95,10 @@ public class RatingSystemsFragment extends SideFragment {
                 if (countries.size() > 1) {
                     // Convert country codes to display names.
                     for (int i = 0; i < countries.size(); ++i) {
-                        countries.set(i, new Locale("", countries.get(i)).getDisplayCountry());
+                        countries.set(
+                                i,
+                                Locale.forLanguageTag("und-" + countries.get(i))
+                                        .getDisplayCountry());
                     }
                     Collections.sort(countries);
                     StringBuilder builder = new StringBuilder();

@@ -21,6 +21,7 @@ import android.media.tv.TvContract;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import androidx.leanback.widget.VerticalGridView;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
@@ -49,7 +50,7 @@ public class ChannelsBlockedFragment extends SideFragment {
     private int mSelectedPosition = INVALID_POSITION;
     private boolean mUpdated;
     private final ContentObserver mProgramUpdateObserver =
-            new ContentObserver(new Handler()) {
+            new ContentObserver(new Handler(Looper.getMainLooper())) {
                 @Override
                 public void onChange(boolean selfChange, Uri uri) {
                     notifyItemsChanged();

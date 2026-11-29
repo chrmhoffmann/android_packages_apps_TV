@@ -72,7 +72,7 @@ public class TvOptionsManager {
                 if (mClosedCaptionsLanguage == null) {
                     return mContext.getString(R.string.closed_caption_option_item_off);
                 }
-                return new Locale(mClosedCaptionsLanguage).getDisplayName();
+                return Locale.forLanguageTag(mClosedCaptionsLanguage).getDisplayName();
             case OPTION_DISPLAY_MODE:
                 return ((MainActivity) mContext)
                                 .getTvViewUiManager()

@@ -54,7 +54,7 @@ public class LicenseDialogFragment extends SafeDismissDialogFragment {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        mLicense = getArguments().getParcelable(LICENSE);
+        mLicense = getArguments().getParcelable(LICENSE, License.class);
         String title = mLicense.getLibraryName();
         mTrackerLabel = getArguments().getString(title + "_license");
         int style =

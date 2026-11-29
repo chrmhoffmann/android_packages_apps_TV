@@ -83,7 +83,8 @@ public class DvrRecordingSettingsFragment extends GuidedStepFragment {
     public void onAttach(Context context) {
         super.onAttach(context);
         mDvrManager = TvSingletons.getSingletons(getContext()).getDvrManager();
-        mProgram = getArguments().getParcelable(DvrRecordingSettingsActivity.PROGRAM);
+        mProgram =
+                getArguments().getParcelable(DvrRecordingSettingsActivity.PROGRAM, Program.class);
         if (mProgram == null) {
             getActivity().finish();
             return;

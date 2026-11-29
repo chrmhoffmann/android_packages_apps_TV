@@ -49,7 +49,7 @@ public class ScheduledRecordingDetailsFragment extends RecordingDetailsFragment 
     public void onResume() {
         super.onResume();
         if (mScheduleAction != null) {
-            mScheduleAction.setIcon(getResources().getDrawable(getScheduleIconId()));
+            mScheduleAction.setIcon(getResources().getDrawable(getScheduleIconId(), null));
         }
     }
 
@@ -64,7 +64,7 @@ public class ScheduledRecordingDetailsFragment extends RecordingDetailsFragment 
                             ACTION_VIEW_SCHEDULE,
                             res.getString(R.string.dvr_detail_view_schedule),
                             null,
-                            res.getDrawable(getScheduleIconId()));
+                            res.getDrawable(getScheduleIconId(), null));
             adapter.set(ACTION_VIEW_SCHEDULE, mScheduleAction);
         }
         adapter.set(
@@ -73,7 +73,7 @@ public class ScheduledRecordingDetailsFragment extends RecordingDetailsFragment 
                         ACTION_CANCEL,
                         res.getString(R.string.dvr_detail_cancel_recording),
                         null,
-                        res.getDrawable(R.drawable.ic_dvr_cancel_32dp)));
+                        res.getDrawable(R.drawable.ic_dvr_cancel_32dp, null)));
         return adapter;
     }
 

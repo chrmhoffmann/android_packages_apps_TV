@@ -1231,7 +1231,8 @@ public class TunerSessionWorkerExoV2 implements
                                     TunerDebug.getAudioPtsUs(),
                                     TunerDebug.getAudioPtsUsRate(),
                                     TunerDebug.getVideoPtsUs(),
-                                    TunerDebug.getVideoPtsUsRate())));
+                                    TunerDebug.getVideoPtsUsRate()),
+                            Html.FROM_HTML_MODE_LEGACY));
         }
         mTunerSessionOverlay.sendUiMessage(TunerSessionOverlay.MSG_UI_HIDE_MESSAGE);
         long currentTime = SystemClock.elapsedRealtime();

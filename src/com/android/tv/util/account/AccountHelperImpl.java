@@ -19,7 +19,7 @@ package com.android.tv.util.account;
 import android.accounts.Account;
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.preference.PreferenceManager;
+import androidx.preference.PreferenceManager;
 import androidx.annotation.Nullable;
 import com.android.tv.common.dagger.annotations.ApplicationContext;
 import javax.inject.Inject;

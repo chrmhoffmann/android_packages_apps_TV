@@ -140,11 +140,9 @@ class DvrPlaybackControlHelper extends PlaybackControlGlue {
                     }
                 };
         presenter.setProgressColor(
-                getContext().getResources().getColor(R.color.play_controls_progress_bar_watched));
+                getContext().getColor(R.color.play_controls_progress_bar_watched));
         presenter.setBackgroundColor(
-                getContext()
-                        .getResources()
-                        .getColor(R.color.play_controls_body_background_enabled));
+                getContext().getColor(R.color.play_controls_body_background_enabled));
         setControlsRowPresenter(presenter);
     }
 

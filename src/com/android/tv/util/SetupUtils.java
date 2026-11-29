@@ -25,7 +25,7 @@ import android.content.pm.PackageManager.NameNotFoundException;
 import android.media.tv.TvContract;
 import android.media.tv.TvInputInfo;
 import android.media.tv.TvInputManager;
-import android.preference.PreferenceManager;
+import androidx.preference.PreferenceManager;
 import androidx.annotation.Nullable;
 import androidx.annotation.UiThread;
 import android.text.TextUtils;
@@ -352,7 +352,8 @@ public class SetupUtils {
                     mContext.getPackageManager()
                             .getPackageInfo(
                                     ComponentName.unflattenFromString(input).getPackageName(),
-                                    PackageManager.GET_ACTIVITIES);
+                                    PackageManager.PackageInfoFlags.of(
+                                            PackageManager.GET_ACTIVITIES));
                     Log.i(TAG, "TV input (" + input + ") is removed but package is not deleted");
                 } catch (NameNotFoundException e) {
                     Log.i(TAG, "TV input (" + input + ") and its package are removed");

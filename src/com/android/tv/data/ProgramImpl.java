@@ -182,7 +182,9 @@ public final class ProgramImpl extends BaseProgramImpl implements Parcelable, Pr
         program.mLongDescription = in.readString();
         program.mVideoWidth = in.readInt();
         program.mVideoHeight = in.readInt();
-        program.mCriticScores = in.readArrayList(Thread.currentThread().getContextClassLoader());
+        program.mCriticScores =
+                in.readArrayList(
+                        Thread.currentThread().getContextClassLoader(), CriticScore.class);
         program.mPosterArtUri = in.readString();
         program.mThumbnailUri = in.readString();
         program.mCanonicalGenreIds = in.createIntArray();

@@ -22,6 +22,7 @@ import android.content.pm.PackageManager;
 import android.location.Address;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import androidx.annotation.NonNull;
 import android.util.Log;
 import androidx.leanback.widget.GuidanceStylist.Guidance;
@@ -67,7 +68,7 @@ public class LocationFragment extends SetupMultiPaneFragment {
     public static class ContentFragment extends SetupGuidedStepFragment
             implements LocationUtils.OnUpdateAddressListener {
         private final List<GuidedAction> mGettingLocationAction = new ArrayList<>();
-        private final Handler mHandler = new Handler();
+        private final Handler mHandler = new Handler(Looper.getMainLooper());
         private final Object mPostalCodeLock = new Object();
 
         private String mPostalCode;

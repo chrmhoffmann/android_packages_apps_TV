@@ -212,7 +212,7 @@ public class ContentRatingSystem {
             if (mCountries == null) {
                 mCountries = new ArrayList<>();
             }
-            mCountries.add(new Locale("", country).getCountry());
+            mCountries.add(Locale.forLanguageTag("und-" + country).getCountry());
         }
 
         public void addRatingBuilder(Rating.Builder ratingBuilder) {
@@ -253,7 +253,8 @@ public class ContentRatingSystem {
             StringBuilder sb = new StringBuilder();
             if (mCountries != null) {
                 if (mCountries.size() == 1) {
-                    sb.append(new Locale("", mCountries.get(0)).getDisplayCountry());
+                    sb.append(
+                            Locale.forLanguageTag("und-" + mCountries.get(0)).getDisplayCountry());
                 } else if (mCountries.size() > 1) {
                     Locale locale = Locale.getDefault();
                     if (mCountries.contains(locale.getCountry())) {

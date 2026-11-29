@@ -22,8 +22,9 @@ import android.database.sqlite.SQLiteException;
 import android.graphics.Bitmap;
 import android.graphics.Bitmap.Config;
 import android.graphics.BitmapFactory;
+import android.graphics.BlendMode;
+import android.graphics.BlendModeColorFilter;
 import android.graphics.Canvas;
-import android.graphics.PorterDuff;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.net.TrafficStats;
@@ -295,13 +296,13 @@ public final class BitmapUtils {
 
     /**
      * Applies a color filter to the {@code drawable}. The color filter is made with the given
-     * {@code color} and {@link android.graphics.PorterDuff.Mode#SRC_ATOP}.
+     * {@code color} and {@link android.graphics.BlendMode#SRC_ATOP}.
      *
      * @see Drawable#setColorFilter
      */
     public static void setColorFilterToDrawable(int color, Drawable drawable) {
         if (drawable != null) {
-            drawable.mutate().setColorFilter(color, PorterDuff.Mode.SRC_ATOP);
+            drawable.mutate().setColorFilter(new BlendModeColorFilter(color, BlendMode.SRC_ATOP));
         }
     }
 }

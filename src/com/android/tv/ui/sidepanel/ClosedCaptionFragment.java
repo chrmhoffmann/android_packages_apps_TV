@@ -129,7 +129,7 @@ public class ClosedCaptionFragment extends SideFragment {
         if (track == null) {
             return getString(R.string.closed_caption_option_item_off);
         } else if (track.getLanguage() != null) {
-            return new Locale(track.getLanguage()).getDisplayName();
+            return Locale.forLanguageTag(track.getLanguage()).getDisplayName();
         }
         return getString(R.string.closed_caption_unknown_language, trackIndex + 1);
     }

@@ -75,7 +75,7 @@ public abstract class AbstractGlobalKeyReceiver extends BroadcastReceiver {
 
     private void handleIntent(Context appContext, Intent intent) {
         if (ACTION_GLOBAL_BUTTON.equals(intent.getAction())) {
-            KeyEvent event = intent.getParcelableExtra(Intent.EXTRA_KEY_EVENT);
+            KeyEvent event = intent.getParcelableExtra(Intent.EXTRA_KEY_EVENT, KeyEvent.class);
             if (DEBUG) Log.d(TAG, "handleIntent: " + event);
             int keyCode = event.getKeyCode();
             int action = event.getAction();

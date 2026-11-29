@@ -68,7 +68,9 @@ public class DvrSchedulesFragment extends BaseDvrSchedulesFragment {
         Bundle args = getArguments();
         ScheduledRecording recording = null;
         if (args != null) {
-            recording = args.getParcelable(SCHEDULES_KEY_SCHEDULED_RECORDING);
+            recording =
+                    args.getParcelable(
+                            SCHEDULES_KEY_SCHEDULED_RECORDING, ScheduledRecording.class);
         }
         final int selectedPostion =
                 getRowsAdapter().indexOf(getRowsAdapter().findRowByScheduledRecording(recording));

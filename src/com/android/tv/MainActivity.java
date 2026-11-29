@@ -20,6 +20,7 @@ import static com.android.tv.common.feature.SystemAppFeature.SYSTEM_APP_FEATURE;
 
 import android.app.Activity;
 import android.app.PendingIntent;
+import android.app.PictureInPictureParams;
 import android.app.SearchManager;
 import android.content.ActivityNotFoundException;
 import android.content.BroadcastReceiver;
@@ -66,7 +67,6 @@ import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.view.Window;
 import android.view.WindowManager;
-import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityManager;
 import android.widget.FrameLayout;
 import android.widget.Toast;
@@ -234,7 +234,6 @@ public class MainActivity extends Activity
     // Tracker screen names.
     public static final String SCREEN_NAME = "Main";
     private static final String SCREEN_PIP = "PIP";
-    private static final String SCREEN_BEHIND_NAME = "Behind";
 
     private static final float REFRESH_RATE_EPSILON = 0.01f;
     private static final HashSet<Integer> BLOCKLIST_KEYCODE_TO_TIS;
@@ -342,7 +341,6 @@ public class MainActivity extends Activity
     private boolean mShowLockedChannelsTemporarily;
     private boolean mBackKeyPressed;
     private boolean mNeedShowBackKeyGuide;
-    private boolean mVisibleBehind;
     private boolean mShowNewSourcesFragment = true;
     private boolean mOtherActivityLaunched;
 
@@ -390,17 +388,10 @@ public class MainActivity extends Activity
                             // lock.
                             mScreenOffIntentReceived = true;
                             markCurrentChannelDuringScreenOff();
-                            stopAll(true);
+                            stopAll();
                             break;
                         case Intent.ACTION_SCREEN_ON:
                             if (DEBUG) Log.d(TAG, "Received ACTION_SCREEN_ON");
-                            if (!mActivityResumed && mVisibleBehind) {
-                                // ACTION_SCREEN_ON is usually called after onResume. But, if media
-                                // is played under launcher with requestVisibleBehind(true),
-                                // onResume will not be called. In this case, we need to resume
-                                // TvView explicitly.
-                                resumeTvIfNeeded();
-                            }
                             break;
                         case TvInputManager.ACTION_PARENTAL_CONTROLS_ENABLED_CHANGED:
                             if (DEBUG) Log.d(TAG, "Received parental control settings change");
@@ -468,7 +459,7 @@ public class MainActivity extends Activity
                     if (mChannelTuner.moveToAdjacentBrowsableChannel(true)) {
                         tune(true);
                     } else {
-                        stopTv("onCurrentChannelUnavailable()", false);
+                        stopTv("onCurrentChannelUnavailable()");
                     }
                 }
 
@@ -897,11 +888,6 @@ public class MainActivity extends Activity
         mOtherActivityLaunched = false;
         mAudioManagerHelper.requestAudioFocus();
 
-        if (mTvView.isPlaying()) {
-            // Every time onResume() is called the activity will be assumed to not have requested
-            // visible behind.
-            requestVisibleBehind(true);
-        }
         Set<String> failedScheduledRecordingInfoSet =
                 Utils.getFailedScheduledRecordingInfoSet(getApplicationContext());
         if (Utils.hasRecordingFailedReason(
@@ -961,16 +947,12 @@ public class MainActivity extends Activity
         mBackKeyPressed = false;
         mShowLockedChannelsTemporarily = false;
         mShouldTuneToTunerChannel = false;
-        if (!mVisibleBehind) {
-            if (mIsInPIPMode) {
-                mTracker.sendScreenView(SCREEN_PIP);
-            } else {
-                mTracker.sendScreenView("");
-                mAudioManagerHelper.abandonAudioFocus();
-                mMediaSessionWrapper.setPlaybackState(false);
-            }
+        if (mIsInPIPMode) {
+            mTracker.sendScreenView(SCREEN_PIP);
         } else {
-            mTracker.sendScreenView(SCREEN_BEHIND_NAME);
+            mTracker.sendScreenView("");
+            mAudioManagerHelper.abandonAudioFocus();
+            mMediaSessionWrapper.setPlaybackState(false);
         }
         super.onPause();
     }
@@ -983,13 +965,6 @@ public class MainActivity extends Activity
     /** Returns true if {@link #onStart} is called and {@link #onStop} is not called yet. */
     public boolean isActivityStarted() {
         return mActivityStarted;
-    }
-
-    @Override
-    public boolean requestVisibleBehind(boolean enable) {
-        boolean state = super.requestVisibleBehind(enable);
-        mVisibleBehind = state;
-        return state;
     }
 
     @Override
@@ -1137,7 +1112,7 @@ public class MainActivity extends Activity
             mInitChannelUri = mChannelTuner.getCurrentChannelUri();
         }
         mActivityStarted = false;
-        stopAll(false);
+        stopAll();
         unregisterReceiver(mBroadcastReceiver);
         mTracker.sendMainStop(mMainDurationTimer.reset());
         super.onStop();
@@ -1156,9 +1131,9 @@ public class MainActivity extends Activity
         }
     }
 
-    private void stopAll(boolean keepVisibleBehind) {
+    private void stopAll() {
         mOverlayManager.hideOverlays(TvOverlayManager.FLAG_HIDE_OVERLAYS_WITHOUT_ANIMATION);
-        stopTv("stopAll()", keepVisibleBehind);
+        stopTv("stopAll()");
         if (mIAppManager != null) {
             mIAppManager.stop();
         }
@@ -1189,11 +1164,7 @@ public class MainActivity extends Activity
 
             mInputIdUnderSetup = input.getId();
             mIsSetupActivityCalledByPopup = calledByPopup;
-            // Call requestVisibleBehind(false) before starting other activity.
-            // In Activity.requestVisibleBehind(false), this activity is scheduled to be stopped
-            // immediately if other activity is about to start. And this activity is scheduled to
-            // to be stopped again after onPause().
-            stopTv("startSetupActivity()", false);
+            stopTv("startSetupActivity()");
             startActivityForResult(intent, REQUEST_CODE_START_SETUP_ACTIVITY);
         } catch (ActivityNotFoundException e) {
             mInputIdUnderSetup = null;
@@ -1671,10 +1642,10 @@ public class MainActivity extends Activity
     }
 
     public void stopTv() {
-        stopTv(null, false);
+        stopTv(null);
     }
 
-    private void stopTv(String logForCaller, boolean keepVisibleBehind) {
+    private void stopTv(String logForCaller) {
         if (logForCaller != null) {
             Log.i(TAG, "stopTv is called at " + logForCaller + ".");
         } else {
@@ -1682,9 +1653,6 @@ public class MainActivity extends Activity
         }
         if (mTvView.isPlaying()) {
             mTvView.stop();
-            if (!keepVisibleBehind) {
-                requestVisibleBehind(false);
-            }
             mAudioManagerHelper.abandonAudioFocus();
             mMediaSessionWrapper.setPlaybackState(false);
         }
@@ -1702,13 +1670,9 @@ public class MainActivity extends Activity
 
     /** Says {@code text} when accessibility is turned on. */
     private void sendAccessibilityText(String text) {
-        if (mAccessibilityManager.isEnabled()) {
-            AccessibilityEvent event = AccessibilityEvent.obtain();
-            event.setClassName(getClass().getName());
-            event.setPackageName(getPackageName());
-            event.setEventType(AccessibilityEvent.TYPE_ANNOUNCEMENT);
-            event.getText().add(text);
-            mAccessibilityManager.sendAccessibilityEvent(event);
+        if (mTvView != null && mAccessibilityManager.isEnabled()) {
+            mTvView.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+            mTvView.setStateDescription(text);
         }
     }
 
@@ -1744,7 +1708,7 @@ public class MainActivity extends Activity
             if (mSetupUtils.isFirstTune()) {
                 if (!mChannelTuner.areAllChannelsLoaded()) {
                     // tune() will be called, once all channels are loaded.
-                    stopTv("tune()", false);
+                    stopTv("tune()");
                     return;
                 }
                 if (mChannelDataManager.getChannelCount() > 0) {
@@ -1835,12 +1799,6 @@ public class MainActivity extends Activity
         if (updateChannelBanner) {
             mOverlayManager.updateChannelBannerAndShowIfNeeded(
                     TvOverlayManager.UPDATE_CHANNEL_BANNER_REASON_TUNE);
-        }
-        if (mActivityResumed) {
-            // requestVisibleBehind should be called after onResume() is called. But, when
-            // launcher is over the TV app and the screen is turned off and on, tune() can
-            // be called during the pause state by mBroadcastReceiver (Intent.ACTION_SCREEN_ON).
-            requestVisibleBehind(true);
         }
         mMediaSessionWrapper.update(mTvView.isBlocked(), getCurrentChannel(), getCurrentProgram());
     }
@@ -2258,7 +2216,7 @@ public class MainActivity extends Activity
                     showPinDialogFragment();
                     return true;
                 case KeyEvent.KEYCODE_WINDOW:
-                    enterPictureInPictureMode();
+                    enterPictureInPicture();
                     return true;
                 case KeyEvent.KEYCODE_ENTER:
                 case KeyEvent.KEYCODE_NUMPAD_ENTER:
@@ -2423,7 +2381,7 @@ public class MainActivity extends Activity
             // onBackPressed().
             if (keyCode == KeyEvent.KEYCODE_BACK) {
                 // It takes long time for TV app to finish, so stop TV first.
-                stopAll(false);
+                stopAll();
                 super.onBackPressed();
                 return true;
             }
@@ -2439,17 +2397,17 @@ public class MainActivity extends Activity
         }
     }
 
-    @Override
-    public void enterPictureInPictureMode() {
+    public void enterPictureInPicture() {
         // We need to hide overlay first, before moving the activity to PIP. If not, UI will
         // be shown during PIP stack resizing, because UI and its animation is stuck during
         // PIP resizing.
         mIsInPIPMode = true;
+        PictureInPictureParams params = new PictureInPictureParams.Builder().build();
         if (mOverlayManager.isOverlayOpened()) {
             mOverlayManager.hideOverlays(TvOverlayManager.FLAG_HIDE_OVERLAYS_WITHOUT_ANIMATION);
-            mHandler.post(MainActivity.super::enterPictureInPictureMode);
+            mHandler.post(() -> enterPictureInPictureMode(params));
         } else {
-            MainActivity.super.enterPictureInPictureMode();
+            enterPictureInPictureMode(params);
         }
     }
 
@@ -2567,23 +2525,8 @@ public class MainActivity extends Activity
     }
 
     @Override
-    public void onVisibleBehindCanceled() {
-        stopTv("onVisibleBehindCanceled()", false);
-        mTracker.sendScreenView("");
-        mAudioManagerHelper.abandonAudioFocus();
-        mMediaSessionWrapper.setPlaybackState(false);
-        mVisibleBehind = false;
-        super.onVisibleBehindCanceled();
-    }
-
-    @Override
     public void startActivityForResult(Intent intent, int requestCode) {
         mOtherActivityLaunched = true;
-        if (intent.getCategories() == null
-                || !intent.getCategories().contains(Intent.CATEGORY_HOME)) {
-            // Workaround b/30150267
-            requestVisibleBehind(false);
-        }
         super.startActivityForResult(intent, requestCode);
     }
 

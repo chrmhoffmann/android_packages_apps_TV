@@ -36,4 +36,6 @@
         <item name="setupCommonGuidanceBackground">@android:color/transparent</item>
         <item name="doneButtonContainerStyle">@style/DoneButtonContainerStyle</item>
     </style>
+
+    <style name="Theme.TV.Material3DialogContext" parent="Theme.Material3.Dark.NoActionBar" />
 </resources>

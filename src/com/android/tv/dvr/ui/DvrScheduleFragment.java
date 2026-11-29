@@ -64,7 +64,8 @@ public class DvrScheduleFragment extends DvrGuidedStepFragment {
     public void onCreate(Bundle savedInstanceState) {
         Bundle args = getArguments();
         if (args != null) {
-            mProgram = args.getParcelable(DvrHalfSizedDialogFragment.KEY_PROGRAM);
+            mProgram =
+                    args.getParcelable(DvrHalfSizedDialogFragment.KEY_PROGRAM, ProgramImpl.class);
             mAddCurrentProgramToSeries = args.getBoolean(KEY_ADD_CURRENT_PROGRAM_TO_SERIES, false);
         }
         DvrManager dvrManager = TvSingletons.getSingletons(getContext()).getDvrManager();

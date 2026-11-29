@@ -152,7 +152,7 @@ public class TvTrackInfoUtils {
         }
         String language = context.getString(R.string.multi_audio_unknown_language);
         if (!TextUtils.isEmpty(track.getLanguage())) {
-            language = new Locale(track.getLanguage()).getDisplayName();
+            language = Locale.forLanguageTag(track.getLanguage()).getDisplayName();
         } else {
             Log.d(TAG, "No language information found for the audio track: " + toString(track));
         }

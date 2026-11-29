@@ -24,7 +24,8 @@ import android.content.SharedPreferences;
 import android.media.tv.TvContentRating;
 import android.os.Bundle;
 import android.os.Handler;
-import android.preference.PreferenceManager;
+import android.os.Looper;
+import androidx.preference.PreferenceManager;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -92,7 +93,7 @@ public class PinDialogFragment extends SafeDismissDialogFragment {
     private String mRatingString;
     private int mWrongPinCount;
     private long mDisablePinUntil;
-    private final Handler mHandler = new Handler();
+    private final Handler mHandler = new Handler(Looper.getMainLooper());
     @Inject TvInputManagerHelper mTvInputManagerHelper;
     @Inject UiFlags mUiFlags;
 

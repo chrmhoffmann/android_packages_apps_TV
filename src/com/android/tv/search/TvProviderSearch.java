@@ -565,7 +565,7 @@ public class TvProviderSearch implements SearchInterface {
     }
 
     private String canonicalizeLabel(CharSequence cs) {
-        Locale locale = mContext.getResources().getConfiguration().locale;
+        Locale locale = mContext.getResources().getConfiguration().getLocales().get(0);
         return cs != null ? cs.toString().replaceAll("[ -]", "").toLowerCase(locale) : null;
     }
 

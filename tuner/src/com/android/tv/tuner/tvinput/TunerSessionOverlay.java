@@ -19,6 +19,7 @@ package com.android.tv.tuner.tvinput;
 import android.content.Context;
 import android.media.tv.TvInputService.Session;
 import android.os.Handler;
+import android.os.Looper;
 import android.os.Message;
 import android.text.Html;
 import android.view.LayoutInflater;
@@ -99,7 +100,7 @@ public final class TunerSessionOverlay implements Handler.Callback {
             Context context,
             @Provided CaptionTrackRenderer.Factory captionTrackRendererFactory) {
         mContext = context;
-        mHandler = new Handler(this);
+        mHandler = new Handler(Looper.getMainLooper(), this);
         LayoutInflater inflater =
                 (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
         mOverlayView = inflater.inflate(R.layout.ut_overlay_view, null);
@@ -164,13 +165,15 @@ public final class TunerSessionOverlay implements Handler.Callback {
                             Html.fromHtml(
                                     StatusTextUtils.getAudioWarningInHTML(
                                             mContext.getString(
-                                                    R.string.ut_surround_sound_disabled))));
+                                                    R.string.ut_surround_sound_disabled)),
+                                    Html.FROM_HTML_MODE_LEGACY));
                 } else {
                     mAudioStatusView.setText(
                             Html.fromHtml(
                                     StatusTextUtils.getAudioWarningInHTML(
                                             mContext.getString(
-                                                    R.string.audio_passthrough_not_supported))));
+                                                    R.string.audio_passthrough_not_supported)),
+                                    Html.FROM_HTML_MODE_LEGACY));
                 }
                 mAudioStatusView.setVisibility(View.VISIBLE);
                 return true;

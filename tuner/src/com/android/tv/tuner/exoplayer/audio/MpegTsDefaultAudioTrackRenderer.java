@@ -407,7 +407,7 @@ public class MpegTsDefaultAudioTrackRenderer extends TrackRenderer implements Me
 
     private void onOutputFormatChanged(android.media.MediaFormat format) {
         if (DEBUG) {
-            Log.d(TAG, "AudioTrack was configured to FORMAT: " + format.toString());
+            Log.d(TAG, "AudioTrack was configured to FORMAT: " + format);
         }
         AUDIO_TRACK.reconfigure(format, 0);
     }

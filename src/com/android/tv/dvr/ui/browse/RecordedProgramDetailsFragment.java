@@ -99,14 +99,14 @@ public class RecordedProgramDetailsFragment extends DvrDetailsFragment
                             ACTION_RESUME_PLAYING,
                             res.getString(R.string.dvr_detail_resume_play),
                             null,
-                            res.getDrawable(R.drawable.lb_ic_play)));
+                            res.getDrawable(R.drawable.lb_ic_play, null)));
             adapter.set(
                     ACTION_PLAY_FROM_BEGINNING,
                     new Action(
                             ACTION_PLAY_FROM_BEGINNING,
                             res.getString(R.string.dvr_detail_play_from_beginning),
                             null,
-                            res.getDrawable(R.drawable.lb_ic_replay)));
+                            res.getDrawable(R.drawable.lb_ic_replay, null)));
         } else {
             adapter.set(
                     ACTION_PLAY_FROM_BEGINNING,
@@ -114,7 +114,7 @@ public class RecordedProgramDetailsFragment extends DvrDetailsFragment
                             ACTION_PLAY_FROM_BEGINNING,
                             res.getString(R.string.dvr_detail_watch),
                             null,
-                            res.getDrawable(R.drawable.lb_ic_play)));
+                            res.getDrawable(R.drawable.lb_ic_play, null)));
         }
         adapter.set(
                 ACTION_DELETE_RECORDING,
@@ -122,7 +122,7 @@ public class RecordedProgramDetailsFragment extends DvrDetailsFragment
                         ACTION_DELETE_RECORDING,
                         res.getString(R.string.dvr_detail_delete),
                         null,
-                        res.getDrawable(R.drawable.ic_delete_32dp)));
+                        res.getDrawable(R.drawable.ic_delete_32dp, null)));
         return adapter;
     }
 

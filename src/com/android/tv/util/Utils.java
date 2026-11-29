@@ -31,7 +31,7 @@ import android.media.tv.TvContract.Programs.Genres;
 import android.media.tv.TvInputInfo;
 import android.net.Uri;
 import android.os.Looper;
-import android.preference.PreferenceManager;
+import androidx.preference.PreferenceManager;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 import androidx.annotation.WorkerThread;
@@ -591,7 +591,8 @@ public class Utils {
         }
         try {
             return TextUtils.equals(
-                    new Locale(lang1).getISO3Language(), new Locale(lang2).getISO3Language());
+                    Locale.forLanguageTag(lang1).getISO3Language(),
+                    Locale.forLanguageTag(lang2).getISO3Language());
         } catch (Exception ignored) {
         }
         return false;
@@ -599,7 +600,10 @@ public class Utils {
 
     public static boolean isIntentAvailable(Context context, Intent intent) {
         return context.getPackageManager()
-                        .queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
+                        .queryIntentActivities(
+                                intent,
+                                PackageManager.ResolveInfoFlags.of(
+                                        PackageManager.MATCH_DEFAULT_ONLY))
                         .size()
                 > 0;
     }
@@ -709,7 +713,7 @@ public class Utils {
 
     /** Returns a localized version of the text resource specified by resourceId. */
     public static CharSequence getTextForLocale(Context context, Locale locale, int resourceId) {
-        if (locale.equals(context.getResources().getConfiguration().locale)) {
+        if (locale.equals(context.getResources().getConfiguration().getLocales().get(0))) {
             return context.getText(resourceId);
         }
         Configuration config = new Configuration(context.getResources().getConfiguration());

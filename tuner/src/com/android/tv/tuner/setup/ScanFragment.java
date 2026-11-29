@@ -18,12 +18,12 @@ package com.android.tv.tuner.setup;
 
 import android.animation.LayoutTransition;
 import android.app.Activity;
-import android.app.ProgressDialog;
 import android.content.Context;
 import android.os.AsyncTask;
 import android.os.Bundle;
 import android.os.ConditionVariable;
 import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -34,7 +34,9 @@ import android.widget.Button;
 import android.widget.ListView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import androidx.appcompat.app.AlertDialog;
 import com.android.tv.common.SoftPreconditions;
+import com.android.tv.common.ui.ProgressDialogHelper;
 import com.android.tv.common.ui.setup.SetupFragment;
 import com.android.tv.tuner.R;
 import com.android.tv.tuner.api.ScanChannel;
@@ -202,7 +204,7 @@ public class ScanFragment extends SetupFragment {
             mChannelScanTask.cancelScan(cancel);
 
             // Notifies a user of waiting to finish the scanning process.
-            new Handler()
+            new Handler(Looper.getMainLooper())
                     .postDelayed(
                             () -> {
                                 if (mChannelScanTask != null) {
@@ -286,7 +288,7 @@ public class ScanFragment extends SetupFragment {
         private final List<ScanChannel> mScanChannelList = new ArrayList<>();
         private boolean mIsCanceled;
         private boolean mIsFinished;
-        private ProgressDialog mFinishingProgressDialog;
+        private AlertDialog mFinishingProgressDialog;
         private CountDownLatch mLatch;
 
         public ChannelScanTask(int channelMapId) {
@@ -308,7 +310,7 @@ public class ScanFragment extends SetupFragment {
             }
             mFileTsStreamer = SCAN_LOCAL_STREAMS ? new FileTsStreamer(this, mActivity) : null;
             mConditionStopped = new ConditionVariable();
-            mChannelDataManager.setChannelScanListener(this, new Handler());
+            mChannelDataManager.setChannelScanListener(this, new Handler(Looper.getMainLooper()));
         }
 
         private void maybeSetChannelListVisible() {
@@ -522,8 +524,8 @@ public class ScanFragment extends SetupFragment {
             // Show a progress dialog to wait for the scanning process if it's not done yet.
             if (!mIsFinished && mFinishingProgressDialog == null) {
                 mFinishingProgressDialog =
-                        ProgressDialog.show(
-                                mActivity, "", getString(R.string.ut_setup_cancel), true, false);
+                        ProgressDialogHelper.show(
+                                mActivity, "", getString(R.string.ut_setup_cancel));
             }
         }
 

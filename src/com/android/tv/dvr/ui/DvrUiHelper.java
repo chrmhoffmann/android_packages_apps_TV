@@ -17,7 +17,6 @@
 package com.android.tv.dvr.ui;
 
 import android.app.Activity;
-import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -26,6 +25,7 @@ import android.os.Bundle;
 import androidx.annotation.MainThread;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.app.ActivityOptionsCompat;
 import android.text.Html;
 import android.text.Spannable;
@@ -42,6 +42,7 @@ import com.android.tv.R;
 import com.android.tv.TvSingletons;
 import com.android.tv.common.SoftPreconditions;
 import com.android.tv.common.recording.RecordingStorageStatusManager;
+import com.android.tv.common.ui.ProgressDialogHelper;
 import com.android.tv.common.util.CommonUtils;
 import com.android.tv.data.api.BaseProgram;
 import com.android.tv.data.api.Channel;
@@ -84,7 +85,7 @@ import java.util.Set;
 public class DvrUiHelper {
     private static final String TAG = "DvrUiHelper";
 
-    private static ProgressDialog sProgressDialog = null;
+    private static AlertDialog sProgressDialog = null;
 
     /**
      * Checks if the storage status is good for recording and shows error messages if needed.
@@ -493,12 +494,11 @@ public class DvrUiHelper {
                             .setLoadScheduledEpisode(true)
                             .setIgnoreChannelOption(true);
             sProgressDialog =
-                    ProgressDialog.show(
+                    ProgressDialogHelper.show(
                             context,
                             null,
                             context.getString(
                                     R.string.dvr_series_progress_message_reading_programs),
-                            true,
                             true,
                             new DialogInterface.OnCancelListener() {
                                 @Override
@@ -701,7 +701,8 @@ public class DvrUiHelper {
                                     context.getString(
                                             R.string.program_title_with_episode_number_no_season,
                                             title,
-                                            episodeNumber));
+                                            episodeNumber),
+                                    Html.FROM_HTML_MODE_LEGACY);
             builder = SpannableStringBuilder.valueOf(temp);
         } else {
             builder =
@@ -711,7 +712,8 @@ public class DvrUiHelper {
                                             R.string.program_title_with_episode_number,
                                             title,
                                             seasonNumber,
-                                            episodeNumber)));
+                                            episodeNumber),
+                                    Html.FROM_HTML_MODE_LEGACY));
         }
         Object[] spans = builder.getSpans(0, builder.length(), Object.class);
         if (spans.length > 0) {

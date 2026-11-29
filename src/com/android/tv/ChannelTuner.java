@@ -20,6 +20,7 @@ import android.media.tv.TvContract;
 import android.media.tv.TvInputInfo;
 import android.net.Uri;
 import android.os.Handler;
+import android.os.Looper;
 import androidx.annotation.MainThread;
 import androidx.annotation.Nullable;
 import android.util.ArraySet;
@@ -52,7 +53,7 @@ public class ChannelTuner {
     // is changed to mCurrentChannel(Id).
     private final Map<Long, Integer> mChannelIndexMap = new HashMap<>();
 
-    private final Handler mHandler = new Handler();
+    private final Handler mHandler = new Handler(Looper.getMainLooper());
     private final ChannelDataManager mChannelDataManager;
     private final Set<Listener> mListeners = new ArraySet<>();
     @Nullable private Channel mCurrentChannel;

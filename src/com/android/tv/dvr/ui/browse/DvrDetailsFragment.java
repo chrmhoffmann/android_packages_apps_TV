@@ -293,9 +293,9 @@ abstract class DvrDetailsFragment extends DetailsFragment {
                 if ((loadType & LOAD_BACKGROUND_IMAGE) != 0 && !fragment.isDetached()) {
                     loadType &= ~LOAD_BACKGROUND_IMAGE;
                     fragment.mBackgroundHelper.setBackgroundColor(
-                            res.getColor(R.color.dvr_detail_default_background));
+                            res.getColor(R.color.dvr_detail_default_background, null));
                     fragment.mBackgroundHelper.setScrim(
-                            res.getColor(R.color.dvr_detail_default_background_scrim));
+                            res.getColor(R.color.dvr_detail_default_background_scrim, null));
                 }
             } else {
                 drawable = new BitmapDrawable(mContext.getResources(), bitmap);

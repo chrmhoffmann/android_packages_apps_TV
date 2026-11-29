@@ -24,7 +24,8 @@ import android.content.Context;
 import android.content.pm.PackageManager;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
-import android.graphics.PorterDuff;
+import android.graphics.BlendMode;
+import android.graphics.BlendModeColorFilter;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.media.PlaybackParams;
@@ -1477,7 +1478,9 @@ public class TunableTvView extends FrameLayout implements StreamInfo, TunableTvV
                 Drawable drawablePosterArt = new BitmapDrawable(view.getResources(), posterArt);
                 drawablePosterArt
                         .mutate()
-                        .setColorFilter(mTuningImageColorFilter, PorterDuff.Mode.SRC_OVER);
+                        .setColorFilter(
+                                new BlendModeColorFilter(
+                                        mTuningImageColorFilter, BlendMode.SRC_OVER));
                 view.setBackgroundImage(drawablePosterArt);
             }
         };

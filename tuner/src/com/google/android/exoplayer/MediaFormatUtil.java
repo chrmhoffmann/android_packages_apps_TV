@@ -81,7 +81,6 @@ public class MediaFormatUtil {
                         MediaFormat.NO_VALUE,
                         null // colorValue
                         );
-        mediaFormat.setFrameworkFormatV16(format);
         return mediaFormat;
     }
 

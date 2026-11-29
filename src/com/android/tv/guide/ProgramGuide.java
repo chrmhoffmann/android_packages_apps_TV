@@ -25,20 +25,22 @@ import android.animation.PropertyValuesHolder;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Resources;
-import android.graphics.Point;
+import android.graphics.Rect;
 import android.os.Handler;
 import android.os.Message;
 import android.os.SystemClock;
-import android.preference.PreferenceManager;
+import androidx.preference.PreferenceManager;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.recyclerview.widget.RecyclerView.RecycledViewPool;
 import android.util.Log;
 import android.view.View;
 import android.view.View.MeasureSpec;
 import android.view.ViewGroup;
 import android.view.ViewGroup.LayoutParams;
 import android.view.ViewTreeObserver;
+import android.view.WindowManager;
 import android.view.accessibility.AccessibilityManager;
 import android.view.accessibility.AccessibilityManager.AccessibilityStateChangeListener;
 
@@ -208,10 +210,10 @@ public class ProgramGuide
         mWidthPerHour = res.getDimensionPixelSize(R.dimen.program_guide_table_width_per_hour);
         GuideUtils.setWidthPerHour(mWidthPerHour);
 
-        Point displaySize = new Point();
-        mActivity.getWindowManager().getDefaultDisplay().getSize(displaySize);
+        Rect displayBounds =
+                mActivity.getWindowManager().getCurrentWindowMetrics().getBounds();
         int gridWidth =
-                displaySize.x
+                displayBounds.width()
                         - res.getDimensionPixelOffset(R.dimen.program_guide_table_margin_start)
                         - res.getDimensionPixelSize(
                                 R.dimen.program_guide_table_header_column_width);

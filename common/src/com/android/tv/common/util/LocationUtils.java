@@ -22,7 +22,6 @@ import android.location.Geocoder;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
-import android.os.Bundle;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import android.text.TextUtils;
@@ -135,7 +134,8 @@ public class LocationUtils {
         }
         End_AOSP_Comment_Out */
         if (TextUtils.isEmpty(sCountry)) {
-            sCountry = context.getResources().getConfiguration().locale.getCountry();
+            sCountry =
+                    context.getResources().getConfiguration().getLocales().get(0).getCountry();
         }
         return sCountry;
     }
@@ -146,36 +146,48 @@ public class LocationUtils {
             return;
         }
         Geocoder geocoder = new Geocoder(sApplicationContext, Locale.getDefault());
-        try {
-            List<Address> addresses =
-                    geocoder.getFromLocation(location.getLatitude(), location.getLongitude(), 1);
-            if (addresses != null && !addresses.isEmpty()) {
-                sAddress = addresses.get(0);
-                if (DEBUG) Log.d(TAG, "Got " + sAddress);
-                try {
-                    PostalCodeUtils.updatePostalCode(sApplicationContext);
-                } catch (Exception e) {
-                    // Do nothing
-                }
-                Set<OnUpdateAddressListener> listenersToRemove = new HashSet<>();
-                synchronized (sOnUpdateAddressListeners) {
-                    for (OnUpdateAddressListener listener : sOnUpdateAddressListeners) {
-                        if (listener.onUpdateAddress(sAddress)) {
-                            listenersToRemove.add(listener);
+        geocoder.getFromLocation(
+                location.getLatitude(),
+                location.getLongitude(),
+                1,
+                new Geocoder.GeocodeListener() {
+                    @Override
+                    public void onGeocode(List<Address> addresses) {
+                        if (addresses != null && !addresses.isEmpty()) {
+                            sAddress = addresses.get(0);
+                            if (DEBUG) Log.d(TAG, "Got " + sAddress);
+                            try {
+                                PostalCodeUtils.updatePostalCode(sApplicationContext);
+                            } catch (Exception e) {
+                                // Do nothing
+                            }
+                            Set<OnUpdateAddressListener> listenersToRemove = new HashSet<>();
+                            synchronized (sOnUpdateAddressListeners) {
+                                for (OnUpdateAddressListener listener :
+                                        sOnUpdateAddressListeners) {
+                                    if (listener.onUpdateAddress(sAddress)) {
+                                        listenersToRemove.add(listener);
+                                    }
+                                }
+                                for (OnUpdateAddressListener listener : listenersToRemove) {
+                                    removeOnUpdateAddressListener(listener);
+                                }
+                            }
+                        } else {
+                            if (DEBUG) Log.d(TAG, "No address returned");
                         }
+                        sError = null;
                     }
-                    for (OnUpdateAddressListener listener : listenersToRemove) {
-                        removeOnUpdateAddressListener(listener);
+
+                    @Override
+                    public void onError(@Nullable String errorMessage) {
+                        IOException error =
+                                new IOException(
+                                        errorMessage != null ? errorMessage : "Geocoding failed");
+                        Log.w(TAG, "Error in updating address", error);
+                        sError = error;
                     }
-                }
-            } else {
-                if (DEBUG) Log.d(TAG, "No address returned");
-            }
-            sError = null;
-        } catch (IOException e) {
-            Log.w(TAG, "Error in updating address", e);
-            sError = e;
-        }
+                });
     }
 
     private LocationUtils() {}
@@ -187,9 +199,6 @@ public class LocationUtils {
                     public void onLocationChanged(Location location) {
                         updateAddress(location);
                     }
-
-                    @Override
-                    public void onStatusChanged(String provider, int status, Bundle extras) {}
 
                     @Override
                     public void onProviderEnabled(String provider) {}

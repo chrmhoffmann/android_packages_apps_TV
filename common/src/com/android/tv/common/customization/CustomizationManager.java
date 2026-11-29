@@ -205,9 +205,10 @@ public class CustomizationManager {
             List<ResolveInfo> activities =
                     pm.queryIntentActivities(
                             customOptionIntent,
-                            PackageManager.GET_RECEIVERS
-                                    | PackageManager.GET_RESOLVED_FILTER
-                                    | PackageManager.GET_META_DATA);
+                            PackageManager.ResolveInfoFlags.of(
+                                    PackageManager.GET_RECEIVERS
+                                            | PackageManager.GET_RESOLVED_FILTER
+                                            | PackageManager.GET_META_DATA));
             for (ResolveInfo info : activities) {
                 String packageName = info.activityInfo.packageName;
                 if (!TextUtils.equals(packageName, sCustomizationPackage)) {
