@@ -16,7 +16,7 @@
 package com.android.tv.tuner.api;
 
 import android.content.Context;
-import android.support.annotation.WorkerThread;
+import androidx.annotation.WorkerThread;
 import android.util.Pair;
 
 /** Factory for {@link Tuner}. */

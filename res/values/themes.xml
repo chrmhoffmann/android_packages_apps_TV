@@ -16,7 +16,12 @@
   -->
 
 <resources>
-    <style name="Theme.TV" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
+    <style name="Theme.TV" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:windowFullscreen">true</item>
+        <item name="colorPrimary">@color/primary_color</item>
+        <item name="colorSecondary">@color/accent_color</item>
+        <item name="colorSurface">@color/common_tv_background</item>
+        <item name="colorControlActivated">@color/control_activated_color</item>
         <item name="android:colorAccent">@color/accent_color</item>
         <item name="android:colorControlActivated">@color/control_activated_color</item>
         <item name="android:colorPrimary">@color/primary_color</item>
@@ -55,11 +60,19 @@
         <item name="android:windowAnimationStyle">@style/TV.HalfSizedDialogAnim</item>
     </style>
 
-    <style name="Theme.SelectInputActivity" parent="@android:style/Theme.Material.NoActionBar">
+    <style name="Theme.SelectInputActivity" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/primary_color</item>
+        <item name="colorSecondary">@color/accent_color</item>
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowAnimationStyle">@style/Animation.SelectInputActivity</item>
         <item name="android:backgroundDimEnabled">true</item>
+    </style>
+
+    <style name="ThemeOverlay.TV.MaterialAlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorPrimary">@color/primary_color</item>
+        <item name="colorSecondary">@color/accent_color</item>
+        <item name="colorSurface">@color/side_panel_background</item>
     </style>
 
     <style name="Theme.TV.GuidedStep" parent="Theme.Setup.GuidedStep">

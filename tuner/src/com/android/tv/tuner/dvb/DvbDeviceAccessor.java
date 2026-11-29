@@ -19,9 +19,9 @@ package com.android.tv.tuner.dvb;
 import android.content.Context;
 import android.media.tv.TvInputManager;
 import android.os.ParcelFileDescriptor;
-import android.support.annotation.IntDef;
-import android.support.annotation.NonNull;
-import android.support.annotation.Nullable;
+import androidx.annotation.IntDef;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import android.util.Log;
 
 import com.android.tv.common.recording.RecordingCapability;

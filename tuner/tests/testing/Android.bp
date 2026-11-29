@@ -26,7 +26,7 @@ android_library {
         "src/**/I*.aidl",
     ],
     static_libs: [
-        "android-support-annotations",
+        "androidx.annotation_annotation",
         "androidx.test.runner",
         "tv-guava-android-jar",
         "mockito-robolectric-prebuilt",

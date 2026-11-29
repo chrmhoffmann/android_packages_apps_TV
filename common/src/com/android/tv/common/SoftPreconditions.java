@@ -17,7 +17,7 @@
 package com.android.tv.common;
 
 import android.content.Context;
-import android.support.annotation.Nullable;
+import androidx.annotation.Nullable;
 import android.text.TextUtils;
 import android.util.Log;
 import com.android.tv.common.feature.Feature;

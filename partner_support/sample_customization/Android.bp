@@ -10,7 +10,6 @@ android_app {
     },
     // Overlay view related functionality requires system APIs.
     sdk_version: "system_current",
-    min_sdk_version: "23",
     // Required for customization
     privileged: true,
 }

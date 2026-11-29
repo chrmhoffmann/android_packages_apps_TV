@@ -19,9 +19,9 @@ package com.android.tv.util;
 import android.content.Context;
 import android.os.Build;
 import android.os.LocaleList;
-import android.support.annotation.NonNull;
-import android.support.annotation.Nullable;
-import android.support.annotation.Size;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.annotation.Size;
 import android.view.accessibility.CaptioningManager;
 
 import java.util.ArrayList;

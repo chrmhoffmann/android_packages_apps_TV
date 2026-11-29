@@ -19,7 +19,7 @@ package com.android.tv.tuner.exoplayer2.buffer;
 import android.content.Context;
 import android.os.AsyncTask;
 import android.provider.Settings;
-import android.support.annotation.NonNull;
+import androidx.annotation.NonNull;
 import android.util.Pair;
 import com.android.tv.common.SoftPreconditions;
 import java.io.File;

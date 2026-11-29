@@ -24,10 +24,14 @@ android_app {
     srcs: ["src/**/*.java"],
 
     sdk_version: "system_current",
-    min_sdk_version: "23", // M
 
     resource_dirs: [
         "res",
+    ],
+
+    libs: [
+        // Temporary compile-only dep for dagger-android-2.23 DaggerActivity bytecode until Phase 5
+        "android-support-annotations",
     ],
 
     static_libs: [

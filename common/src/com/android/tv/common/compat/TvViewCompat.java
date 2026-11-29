@@ -20,7 +20,7 @@ import android.content.Context;
 import android.media.tv.TvView;
 import android.os.Build.VERSION_CODES;
 import android.os.Bundle;
-import android.support.annotation.RequiresApi;
+import androidx.annotation.RequiresApi;
 import android.util.ArrayMap;
 import android.util.AttributeSet;
 import com.android.tv.common.compat.api.PrivateCommandSender;

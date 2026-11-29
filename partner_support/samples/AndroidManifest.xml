@@ -21,7 +21,6 @@
 
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.INTERNET"/>
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <!-- TODO: READ_EPG_DATA and WRITE_EPG_DATA need to be removed, once we fully
                  migrate all test environment from LMP to MNC, because the permissions
@@ -29,14 +28,12 @@
     <uses-permission android:name="com.android.providers.tv.permission.READ_EPG_DATA"/>
     <uses-permission android:name="com.android.providers.tv.permission.WRITE_EPG_DATA"/>
     <uses-permission android:name="com.android.tv.permission.RECEIVE_INPUT_EVENT"/>
-    <uses-sdk android:targetSdkVersion="29"
-         android:minSdkVersion="23"/>
     <!--TODO(b/68949299): remove tool hint when we have smaller dependency targets-->
     <application android:label="@string/partner_support_sample_tv_input"
          tools:replace="android:label,icon,theme,appComponentFactory"
          android:icon="@mipmap/ic_launcher"
-         android:theme="@android:style/Theme.Holo.Light.NoActionBar"
-         android:appComponentFactory="android.support.v4.app.CoreComponentFactory">
+         android:theme="@style/Theme.Leanback"
+         android:appComponentFactory="androidx.core.app.CoreComponentFactory">
         <activity android:name=".SampleTvInputSetupActivity"
              android:theme="@style/Theme.Leanback.GuidedStep"
              android:exported="true">

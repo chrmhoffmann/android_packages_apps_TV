@@ -32,6 +32,8 @@ android_library {
     resource_dirs: ["res"],
 
     libs: [
+        "androidx.annotation_annotation",
+        // Temporary compile-only dep for dagger-android-2.23 DaggerActivity bytecode until Phase 5
         "android-support-annotations",
         "tv-auto-value-jar",
         "tv-auto-factory-jar",
@@ -41,11 +43,15 @@ android_library {
     ],
 
     static_libs: [
-        "androidx.legacy_legacy-support-core-ui",
+        "androidx.activity_activity",
         "androidx.appcompat_appcompat",
-        "androidx.preference_preference",
+        "androidx.core_core",
+        "androidx.fragment_fragment",
         "androidx.leanback_leanback",
+        "androidx.loader_loader",
+        "androidx.preference_preference",
         "androidx.tvprovider_tvprovider",
+        "com.google.android.material_material",
         "tv-guava-android-jar",
         "tv-guava-failureaccess-jar",
         "jsr330",
@@ -61,11 +67,6 @@ android_library {
         "tv-lib-dagger-android-processor",
         "tv-lib-dagger-compiler",
     ],
-
-    min_sdk_version: "23",
-    lint: {
-        baseline_filename: "lint-baseline.xml",
-    },
 
     // TODO(b/77284273): generate build config after dagger supports libraries
     //include $(LOCAL_PATH)/buildconfig.mk

@@ -17,6 +17,5 @@
 
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.android.tv.ratings" xmlns:tools="http://schemas.android.com/tools">
-    <uses-sdk android:targetSdkVersion="28" android:minSdkVersion="23"/>
     <application />
 </manifest>

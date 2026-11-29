@@ -24,10 +24,8 @@
     <uses-feature android:name="android.software.leanback" android:required="true" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
-    <uses-sdk android:targetSdkVersion="29" android:minSdkVersion="23"/>
-
     <application android:label="Partner Customization"
-            android:theme="@android:style/Theme.Holo.Light.NoActionBar"
+            android:theme="@android:style/Theme.Material.NoActionBar"
         android:icon="@mipmap/ic_launcher"
         >
 

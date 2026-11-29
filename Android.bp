@@ -51,7 +51,6 @@ java_defaults {
     product_specific: true,
 
     sdk_version: "system_current",
-    min_sdk_version: "23", // M
 
     resource_dirs: [
         "res",
@@ -61,19 +60,27 @@ java_defaults {
 
     required: ["com.android.tv.xml"],
 
-    libs: ["tv-guava-android-jar"],
+    libs: [
+        "tv-guava-android-jar",
+        // Temporary compile-only dep for dagger-android-2.23 DaggerActivity/DaggerContentProvider bytecode until Phase 5
+        "android-support-annotations",
+    ],
 
     static_libs: [
         "androidx-constraintlayout_constraintlayout",
-        "android-support-annotations",
-        "android-support-compat",
-        "android-support-v7-recyclerview",
-        "androidx.legacy_legacy-support-core-ui",
+        "androidx.activity_activity",
+        "androidx.annotation_annotation",
+        "androidx.appcompat_appcompat",
+        "androidx.core_core",
+        "androidx.fragment_fragment",
         "androidx.leanback_leanback",
         "androidx.leanback_leanback-preference",
+        "androidx.loader_loader",
         "androidx.palette_palette",
         "androidx.preference_preference",
+        "androidx.recyclerview_recyclerview",
         "androidx.tvprovider_tvprovider",
+        "com.google.android.material_material",
         "jsr330",
         "live-channels-partner-support",
         "live-tv-tuner-proto",
@@ -121,18 +128,12 @@ android_app {
     name: "LiveTv",
     defaults: ["LiveTv_defaults"],
     additional_manifests: ["AndroidManifest_all_inputs.xml"],
-    lint: {
-        baseline_filename: "lint-baseline.xml",
-    },
 }
 
 android_app {
     name: "LiveTvNonPassthrough",
     defaults: ["LiveTv_defaults"],
     additional_manifests: ["AndroidManifest_non_passthrough.xml"],
-    lint: {
-        baseline_filename: "lint-baseline.xml",
-    },
 }
 
 prebuilt_etc {

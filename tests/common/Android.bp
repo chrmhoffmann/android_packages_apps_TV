@@ -28,7 +28,7 @@ android_library {
     ],
 
     static_libs: [
-        "android-support-annotations",
+        "androidx.annotation_annotation",
         "androidx.test.runner",
         "androidx.test.rules",
         "tv-guava-android-jar",

@@ -33,7 +33,7 @@ android_robolectric_test {
     static_libs: [
         "tv-lib-dagger",
         "tv-lib-truth",
-        "android-support-annotations",
+        "androidx.annotation_annotation",
         "androidx.leanback_leanback",
         "androidx.test.core",
         "androidx.test.ext.truth",

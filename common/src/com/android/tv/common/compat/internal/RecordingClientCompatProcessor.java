@@ -15,7 +15,7 @@
  */
 package com.android.tv.common.compat.internal;
 
-import android.support.annotation.Nullable;
+import androidx.annotation.Nullable;
 import android.util.Log;
 import com.android.tv.common.compat.api.PrivateCommandSender;
 import com.android.tv.common.compat.api.RecordingClientCallbackCompatEvents;

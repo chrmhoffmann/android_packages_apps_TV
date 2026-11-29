@@ -23,11 +23,10 @@ android_library {
     srcs: ["src/**/*.java"],
 
     sdk_version: "system_current",
-    min_sdk_version: "23",
 
     resource_dirs: ["res"],
 
-    static_libs: ["android-support-annotations"],
+    static_libs: ["androidx.annotation_annotation"],
 
     libs: ["tv-auto-value-jar"],
 

@@ -20,7 +20,7 @@ import android.content.Context;
 import android.media.tv.TvInputService.Session;
 import android.os.Build.VERSION_CODES;
 import android.os.Bundle;
-import android.support.annotation.RequiresApi;
+import androidx.annotation.RequiresApi;
 import com.android.tv.common.compat.api.SessionCompatCommands;
 import com.android.tv.common.compat.api.SessionCompatEvents;
 import com.android.tv.common.compat.api.SessionEventNotifier;

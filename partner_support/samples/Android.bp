@@ -19,7 +19,6 @@ android_app {
     },
     // Overlay view related functionality requires system APIs.
     sdk_version: "system_current",
-    min_sdk_version: "23", // M
 
     // Required for com.android.tv.permission.RECEIVE_INPUT_EVENT
     privileged: true,

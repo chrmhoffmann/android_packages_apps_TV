@@ -31,13 +31,17 @@ android_app {
     product_specific: true,
 
     sdk_version: "system_current",
-    min_sdk_version: "23", // M
 
     resource_dirs: [
         "res",
     ],
 
     required: ["com.android.tv.dvbtuner.xml"],
+
+    libs: [
+        // Temporary compile-only dep for dagger-android-2.23 DaggerActivity bytecode until Phase 5
+        "android-support-annotations",
+    ],
 
     static_libs: [
         "live-tv-tuner",
