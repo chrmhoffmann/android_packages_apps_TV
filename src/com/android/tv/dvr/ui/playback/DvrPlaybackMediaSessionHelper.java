@@ -25,11 +25,11 @@ import android.media.session.MediaController;
 import android.media.session.MediaSession;
 import android.media.session.PlaybackState;
 import android.media.tv.TvContract;
-import android.os.AsyncTask;
 import androidx.annotation.Nullable;
 import android.text.TextUtils;
 import com.android.tv.R;
 import com.android.tv.TvSingletons;
+import com.android.tv.common.util.BackgroundTask;
 import com.android.tv.data.ChannelDataManager;
 import com.android.tv.data.api.Channel;
 import com.android.tv.dvr.DvrWatchedPositionManager;
@@ -259,7 +259,7 @@ class DvrPlaybackMediaSessionHelper {
                 builder.putBitmap(MediaMetadata.METADATA_KEY_ART, posterArt);
                 mMediaSession.setMetadata(builder.build());
             } else {
-                new AsyncTask<Void, Void, Bitmap>() {
+                new BackgroundTask<Void, Void, Bitmap>() {
                     @Override
                     protected Bitmap doInBackground(Void... arg0) {
                         return BitmapFactory.decodeResource(mActivity.getResources(), imageResId);

@@ -26,7 +26,6 @@ import android.database.ContentObserver;
 import android.media.tv.TvContract;
 import android.media.tv.TvContract.Channels;
 import android.media.tv.TvInputManager.TvInputCallback;
-import android.os.AsyncTask;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Message;
@@ -39,6 +38,7 @@ import android.util.Log;
 import com.android.tv.common.SoftPreconditions;
 import com.android.tv.common.WeakHandler;
 import com.android.tv.common.dagger.annotations.ApplicationContext;
+import com.android.tv.common.util.BackgroundTask;
 import com.android.tv.common.util.PermissionUtils;
 import com.android.tv.common.util.SharedPreferencesUtils;
 import com.android.tv.data.api.Channel;
@@ -595,7 +595,7 @@ public class ChannelDataManager {
         }
     }
 
-    private class CheckChannelLogoExistTask extends AsyncTask<Void, Void, Boolean> {
+    private class CheckChannelLogoExistTask extends BackgroundTask<Void, Void, Boolean> {
         private final Channel mChannel;
 
         CheckChannelLogoExistTask(Channel channel) {
@@ -664,7 +664,7 @@ public class ChannelDataManager {
                 ChannelWrapper channelWrapper;
                 if (newlyAdded) {
                     new CheckChannelLogoExistTask(channel)
-                            .executeOnExecutor(AsyncTask.SERIAL_EXECUTOR);
+                            .executeOnExecutor(BackgroundTask.SERIAL_EXECUTOR);
                     channelWrapper = new ChannelWrapper(channel);
                     data.channelWrapperMap.put(channel.getId(), channelWrapper);
                     if (!channelWrapper.mInputRemoved) {

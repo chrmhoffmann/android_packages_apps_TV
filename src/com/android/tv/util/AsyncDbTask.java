@@ -22,7 +22,6 @@ import android.database.Cursor;
 import android.media.tv.TvContract;
 import android.media.tv.TvContract.Programs;
 import android.net.Uri;
-import android.os.AsyncTask;
 import androidx.annotation.MainThread;
 import androidx.annotation.Nullable;
 import androidx.annotation.WorkerThread;
@@ -32,6 +31,7 @@ import android.util.Range;
 import com.android.tv.TvSingletons;
 import com.android.tv.common.BuildConfig;
 import com.android.tv.common.SoftPreconditions;
+import com.android.tv.common.util.BackgroundTask;
 import com.android.tv.data.ChannelImpl;
 import com.android.tv.data.ProgramImpl;
 import com.android.tv.data.api.Channel;
@@ -48,14 +48,14 @@ import java.util.concurrent.Executor;
 import javax.inject.Qualifier;
 
 /**
- * {@link AsyncTask} that defaults to executing on its own single threaded Executor Service.
+ * {@link BackgroundTask} that defaults to executing on its own single threaded Executor Service.
  *
  * @param <Params> the type of the parameters sent to the task upon execution.
  * @param <Progress> the type of the progress units published during the background computation.
  * @param <Result> the type of the result of the background computation.
  */
 public abstract class AsyncDbTask<Params, Progress, Result>
-        extends AsyncTask<Params, Progress, Result> {
+        extends BackgroundTask<Params, Progress, Result> {
     private static final String TAG = "AsyncDbTask";
     private static final boolean DEBUG = false;
 

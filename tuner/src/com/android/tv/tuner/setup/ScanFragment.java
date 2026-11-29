@@ -19,7 +19,6 @@ package com.android.tv.tuner.setup;
 import android.animation.LayoutTransition;
 import android.app.Activity;
 import android.content.Context;
-import android.os.AsyncTask;
 import android.os.Bundle;
 import android.os.ConditionVariable;
 import android.os.Handler;
@@ -38,6 +37,7 @@ import androidx.appcompat.app.AlertDialog;
 import com.android.tv.common.SoftPreconditions;
 import com.android.tv.common.ui.ProgressDialogHelper;
 import com.android.tv.common.ui.setup.SetupFragment;
+import com.android.tv.common.util.BackgroundTask;
 import com.android.tv.tuner.R;
 import com.android.tv.tuner.api.ScanChannel;
 import com.android.tv.tuner.api.Tuner;
@@ -274,7 +274,7 @@ public class ScanFragment extends SetupFragment {
         }
     }
 
-    private class ChannelScanTask extends AsyncTask<Void, Integer, Void>
+    private class ChannelScanTask extends BackgroundTask<Void, Integer, Void>
             implements EventDetector.EventListener, ChannelDataManager.ChannelHandlingDoneListener {
         private static final int MAX_PROGRESS = 100;
 

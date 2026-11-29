@@ -23,11 +23,11 @@ import android.content.SharedPreferences;
 import android.graphics.Bitmap.CompressFormat;
 import android.media.tv.TvContract;
 import android.net.Uri;
-import android.os.AsyncTask;
 import android.os.RemoteException;
 import androidx.annotation.MainThread;
 import android.text.TextUtils;
 import android.util.Log;
+import com.android.tv.common.util.BackgroundTask;
 import com.android.tv.common.util.PermissionUtils;
 import com.android.tv.common.util.SharedPreferencesUtils;
 import com.android.tv.data.api.Channel;
@@ -76,7 +76,7 @@ public class ChannelLogoFetcher {
 
     private ChannelLogoFetcher() {}
 
-    private static final class FetchLogoTask extends AsyncTask<Void, Void, Void> {
+    private static final class FetchLogoTask extends BackgroundTask<Void, Void, Void> {
         private final Context mContext;
         private final List<Channel> mChannels;
 

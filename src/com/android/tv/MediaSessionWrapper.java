@@ -28,12 +28,13 @@ import android.media.session.MediaSession;
 import android.media.session.PlaybackState;
 import android.media.tv.TvContract;
 import android.media.tv.TvInputInfo;
-import android.os.AsyncTask;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 import android.text.TextUtils;
 import android.util.Log;
+
+import com.android.tv.common.util.BackgroundTask;
 
 import com.android.tv.data.api.Channel;
 import com.android.tv.data.api.Program;
@@ -208,7 +209,7 @@ class MediaSessionWrapper {
     }
 
     private void updateMediaMetadata(final String title, final Bitmap posterArt) {
-        new AsyncTask<Void, Void, Void>() {
+        new BackgroundTask<Void, Void, Void>() {
             @Override
             protected Void doInBackground(Void... arg0) {
                 MediaMetadata.Builder builder = new MediaMetadata.Builder();
@@ -223,7 +224,7 @@ class MediaSessionWrapper {
     }
 
     private void updateMediaMetadata(final String title, final int imageResId) {
-        new AsyncTask<Void, Void, Void>() {
+        new BackgroundTask<Void, Void, Void>() {
             @Override
             protected Void doInBackground(Void... arg0) {
                 MediaMetadata.Builder builder = new MediaMetadata.Builder();

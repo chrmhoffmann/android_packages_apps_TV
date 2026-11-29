@@ -27,7 +27,6 @@ import android.content.pm.PackageManager;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.os.AsyncTask;
 import android.os.Bundle;
 import androidx.annotation.MainThread;
 import androidx.annotation.VisibleForTesting;
@@ -42,6 +41,7 @@ import com.android.tv.common.ui.setup.SetupActivity;
 import com.android.tv.common.ui.setup.SetupFragment;
 import com.android.tv.common.ui.setup.SetupMultiPaneFragment;
 import com.android.tv.common.util.AutoCloseableUtils;
+import com.android.tv.common.util.BackgroundTask;
 import com.android.tv.common.util.PostalCodeUtils;
 import com.android.tv.tuner.R;
 import com.android.tv.tuner.api.Tuner;
@@ -106,7 +106,9 @@ public abstract class BaseTunerSetupActivity extends SetupActivity {
         executeGetTunerTypeAndCountAsyncTask();
         mTunerHalCreator =
                 new TunerHalCreator(
-                        getApplicationContext(), AsyncTask.THREAD_POOL_EXECUTOR, mTunerFactory);
+                        getApplicationContext(),
+                        BackgroundTask.THREAD_POOL_EXECUTOR,
+                        mTunerFactory);
         try {
             // Updating postal code takes time, therefore we called it here for "warm-up".
             mPreviousPostalCode = PostalCodeUtils.getLastPostalCode(this);
@@ -462,7 +464,7 @@ public abstract class BaseTunerSetupActivity extends SetupActivity {
         @WorkerThread
         Tuner getOrCreate() {
             if (mGenerateTunerHalTask != null
-                    && mGenerateTunerHalTask.getStatus() != AsyncTask.Status.FINISHED) {
+                    && mGenerateTunerHalTask.getStatus() != BackgroundTask.Status.FINISHED) {
                 try {
                     return mGenerateTunerHalTask.get();
                 } catch (Exception e) {
@@ -501,7 +503,7 @@ public abstract class BaseTunerSetupActivity extends SetupActivity {
             return mTunerFactory.createInstance(mContext);
         }
 
-        class GenerateTunerHalTask extends AsyncTask<Void, Void, Tuner> {
+        class GenerateTunerHalTask extends BackgroundTask<Void, Void, Tuner> {
             @Override
             protected Tuner doInBackground(Void... args) {
                 return createInstance();

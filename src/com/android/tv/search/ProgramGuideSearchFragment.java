@@ -19,7 +19,6 @@ package com.android.tv.search;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.drawable.BitmapDrawable;
-import android.os.AsyncTask;
 import android.os.Bundle;
 import androidx.leanback.app.SearchFragment;
 import androidx.leanback.widget.ArrayObjectAdapter;
@@ -40,6 +39,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import com.android.tv.MainActivity;
 import com.android.tv.R;
+import com.android.tv.common.util.BackgroundTask;
 import com.android.tv.common.util.PermissionUtils;
 import com.android.tv.util.images.ImageLoader;
 import java.util.List;
@@ -196,7 +196,8 @@ public class ProgramGuideSearchFragment extends SearchFragment {
         mSearchTask.execute();
     }
 
-    private class SearchTask extends AsyncTask<Void, Void, List<LocalSearchProvider.SearchResult>> {
+    private class SearchTask
+            extends BackgroundTask<Void, Void, List<LocalSearchProvider.SearchResult>> {
         private final String mQuery;
 
         public SearchTask(String query) {

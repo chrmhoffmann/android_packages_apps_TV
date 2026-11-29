@@ -25,7 +25,6 @@ import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.media.tv.TvContract;
 import android.net.Uri;
-import android.os.AsyncTask;
 import androidx.annotation.IntDef;
 import androidx.annotation.MainThread;
 import android.util.Log;
@@ -35,6 +34,7 @@ import androidx.tvprovider.media.tv.ChannelLogoUtils;
 import androidx.tvprovider.media.tv.PreviewProgram;
 
 import com.android.tv.R;
+import com.android.tv.common.util.BackgroundTask;
 import com.android.tv.common.util.PermissionUtils;
 import com.android.tv.util.images.ImageLoader;
 
@@ -206,7 +206,7 @@ public class PreviewDataManager {
         void onPreviewChannelCreationResult(long createdPreviewChannelId);
     }
 
-    private final class QueryPreviewDataTask extends AsyncTask<Void, Void, PreviewData> {
+    private final class QueryPreviewDataTask extends BackgroundTask<Void, Void, PreviewData> {
         private final String PARAM_PREVIEW = "preview";
         private final String mChannelSelection = TvContract.Channels.COLUMN_PACKAGE_NAME + "=?";
 
@@ -301,7 +301,7 @@ public class PreviewDataManager {
         }
     }
 
-    private final class CreatePreviewChannelTask extends AsyncTask<Void, Void, Long> {
+    private final class CreatePreviewChannelTask extends BackgroundTask<Void, Void, Long> {
         private final long mPreviewChannelType;
         private Set<OnPreviewChannelCreationResultListener>
                 mOnPreviewChannelCreationResultListeners = new CopyOnWriteArraySet<>();
@@ -370,7 +370,7 @@ public class PreviewDataManager {
      * Updates the whole data which belongs to the package in preview programs table for a specific
      * preview channel with a set of {@link PreviewProgramContent}.
      */
-    private final class UpdatePreviewProgramTask extends AsyncTask<Void, Void, Void> {
+    private final class UpdatePreviewProgramTask extends BackgroundTask<Void, Void, Void> {
         private long mPreviewChannelId;
         private Set<PreviewProgramContent> mPrograms;
         private Map<Long, Long> mCurrentProgramId2PreviewProgramId;

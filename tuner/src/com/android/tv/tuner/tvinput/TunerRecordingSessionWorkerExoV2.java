@@ -27,7 +27,6 @@ import android.media.tv.TvContract;
 import android.media.tv.TvContract.RecordedPrograms;
 import android.media.tv.TvInputManager;
 import android.net.Uri;
-import android.os.AsyncTask;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.HandlerThread;
@@ -44,6 +43,7 @@ import com.android.tv.common.BaseApplication;
 import com.android.tv.common.data.RecordedProgramState;
 import com.android.tv.common.recording.RecordingCapability;
 import com.android.tv.common.recording.RecordingStorageStatusManager;
+import com.android.tv.common.util.BackgroundTask;
 import com.android.tv.common.util.CommonUtils;
 import com.android.tv.tuner.data.PsipData;
 import com.android.tv.tuner.data.PsipData.EitItem;
@@ -763,7 +763,7 @@ public class TunerRecordingSessionWorkerExoV2
         return projectionList.toArray(new String[0]);
     }
 
-    private static class DeleteRecordingTask extends AsyncTask<File, Void, Void> {
+    private static class DeleteRecordingTask extends BackgroundTask<File, Void, Void> {
 
         @Override
         public Void doInBackground(File... files) {

@@ -22,7 +22,6 @@ import android.app.job.JobScheduler;
 import android.app.job.JobService;
 import android.content.ComponentName;
 import android.content.Context;
-import android.os.AsyncTask;
 import android.text.TextUtils;
 import android.util.Log;
 
@@ -30,6 +29,7 @@ import androidx.tvprovider.media.tv.TvContractCompat;
 
 import com.android.tv.Starter;
 import com.android.tv.TvSingletons;
+import com.android.tv.common.util.BackgroundTask;
 import com.android.tv.data.PreviewDataManager;
 import com.android.tv.data.PreviewProgramContent;
 import com.android.tv.data.api.Channel;
@@ -165,7 +165,7 @@ public class ChannelPreviewUpdater {
     }
 
     private void updatePreviewDataForChannels() {
-        new AsyncTask<Void, Void, Set<Program>>() {
+        new BackgroundTask<Void, Void, Set<Program>>() {
             @Override
             protected Set<Program> doInBackground(Void... params) {
                 Set<Program> programs = new HashSet<>();

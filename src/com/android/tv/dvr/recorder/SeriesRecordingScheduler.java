@@ -19,7 +19,6 @@ package com.android.tv.dvr.recorder;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.os.AsyncTask;
 import androidx.annotation.MainThread;
 import android.text.TextUtils;
 import android.util.ArraySet;
@@ -28,6 +27,7 @@ import android.util.LongSparseArray;
 
 import com.android.tv.TvSingletons;
 import com.android.tv.common.SoftPreconditions;
+import com.android.tv.common.util.BackgroundTask;
 import com.android.tv.common.util.CollectionUtils;
 import com.android.tv.common.util.SharedPreferencesUtils;
 import com.android.tv.data.api.Program;
@@ -527,7 +527,7 @@ public class SeriesRecordingScheduler {
         }
     }
 
-    private class FetchSeriesInfoTask extends AsyncTask<Void, Void, SeriesInfo> {
+    private class FetchSeriesInfoTask extends BackgroundTask<Void, Void, SeriesInfo> {
         private final SeriesRecording mSeriesRecording;
         private final Lazy<EpgReader> mEpgReaderProvider;
 

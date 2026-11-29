@@ -19,7 +19,6 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.SharedPreferences.Editor;
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener;
-import android.os.AsyncTask;
 import android.os.Handler;
 import android.os.Looper;
 import androidx.annotation.MainThread;
@@ -27,6 +26,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.VisibleForTesting;
 import androidx.annotation.WorkerThread;
 import android.util.Log;
+import com.android.tv.common.util.BackgroundTask;
 import com.android.tv.common.util.SharedPreferencesUtils;
 import com.android.tv.data.api.Channel;
 import java.util.ArrayList;
@@ -100,7 +100,7 @@ public class WatchedHistoryManager {
     private final Executor mExecutor;
 
     public WatchedHistoryManager(Context context) {
-        this(context, MAX_HISTORY_SIZE, AsyncTask.THREAD_POOL_EXECUTOR);
+        this(context, MAX_HISTORY_SIZE, BackgroundTask.THREAD_POOL_EXECUTOR);
     }
 
     @VisibleForTesting
@@ -120,7 +120,7 @@ public class WatchedHistoryManager {
         }
         mStarted = true;
         if (Looper.myLooper() == Looper.getMainLooper()) {
-            new AsyncTask<Void, Void, Void>() {
+            new BackgroundTask<Void, Void, Void>() {
                 @Override
                 protected Void doInBackground(Void... params) {
                     loadWatchedHistory();

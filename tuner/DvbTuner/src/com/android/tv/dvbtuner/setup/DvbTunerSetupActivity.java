@@ -22,7 +22,6 @@ import android.content.ContentValues;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.media.tv.TvInputInfo;
-import android.os.AsyncTask;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -35,6 +34,7 @@ import com.android.tv.common.feature.CommonFeatures;
 import com.android.tv.common.singletons.HasSingletons;
 import com.android.tv.common.ui.setup.SetupFragment;
 import com.android.tv.common.ui.setup.SetupMultiPaneFragment;
+import com.android.tv.common.util.BackgroundTask;
 import com.android.tv.common.util.PostalCodeUtils;
 import com.android.tv.dvbtuner.R;
 import com.android.tv.dvbtuner.util.DvbConstants;
@@ -93,12 +93,13 @@ public class DvbTunerSetupActivity extends BaseTunerSetupActivity {
         embeddedInputId =
                 HasSingletons.get(TunerSingletons.class, getApplicationContext())
                         .getEmbeddedTunerInputId();
-        new QueryEpgInputTask(embeddedInputId).executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR);
+        new QueryEpgInputTask(embeddedInputId)
+                .executeOnExecutor(BackgroundTask.THREAD_POOL_EXECUTOR);
     }
 
     @Override
     protected void executeGetTunerTypeAndCountAsyncTask() {
-        new AsyncTask<Void, Void, Integer>() {
+        new BackgroundTask<Void, Void, Integer>() {
             @Override
             protected Integer doInBackground(Void... arg0) {
                 return mTunerFactory.getTunerTypeAndCount(DvbTunerSetupActivity.this).first;
@@ -117,7 +118,7 @@ public class DvbTunerSetupActivity extends BaseTunerSetupActivity {
                     }
                 }
             }
-        }.executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR);
+        }.executeOnExecutor(BackgroundTask.THREAD_POOL_EXECUTOR);
     }
 
     @Override
@@ -253,7 +254,7 @@ public class DvbTunerSetupActivity extends BaseTunerSetupActivity {
                 switch (actionId) {
                     case SetupMultiPaneFragment.ACTION_DONE:
                         new InsertOrModifyEpgInputTask(selectedLineup, embeddedInputId)
-                                .executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR);
+                                .executeOnExecutor(BackgroundTask.THREAD_POOL_EXECUTOR);
                         break;
                     default:
                         // scan again
@@ -359,8 +360,8 @@ public class DvbTunerSetupActivity extends BaseTunerSetupActivity {
         if (fetchLineupTask == null) {
             return;
         }
-        AsyncTask.Status status = fetchLineupTask.getStatus();
-        if (status == AsyncTask.Status.RUNNING || status == AsyncTask.Status.PENDING) {
+        BackgroundTask.Status status = fetchLineupTask.getStatus();
+        if (status == BackgroundTask.Status.RUNNING || status == BackgroundTask.Status.PENDING) {
             fetchLineupTask.cancel(true);
             fetchLineupTask = null;
             if (currentLineupFragment != null) {
@@ -381,10 +382,10 @@ public class DvbTunerSetupActivity extends BaseTunerSetupActivity {
         }
         handler.removeCallbacksAndMessages(null);
         fetchLineupTask = new FetchLineupTask(getContentResolver(), postalCode);
-        fetchLineupTask.executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR);
+        fetchLineupTask.executeOnExecutor(BackgroundTask.THREAD_POOL_EXECUTOR);
     }
 
-    private class FetchLineupTask extends AsyncTask<Void, Void, List<Lineup>> {
+    private class FetchLineupTask extends BackgroundTask<Void, Void, List<Lineup>> {
         private final ContentResolver contentResolver;
         private final String postalCode;
 
@@ -424,7 +425,7 @@ public class DvbTunerSetupActivity extends BaseTunerSetupActivity {
         }
     }
 
-    private class InsertOrModifyEpgInputTask extends AsyncTask<Void, Void, Void> {
+    private class InsertOrModifyEpgInputTask extends BackgroundTask<Void, Void, Void> {
         private final Lineup lineup;
         private final String inputId;
 
@@ -484,7 +485,7 @@ public class DvbTunerSetupActivity extends BaseTunerSetupActivity {
         abstract DvbTunerSetupActivity contributeDvbTunerSetupActivityInjector();
     }
 
-    private class QueryEpgInputTask extends AsyncTask<Void, Void, EpgInput> {
+    private class QueryEpgInputTask extends BackgroundTask<Void, Void, EpgInput> {
         private final String inputId;
 
         QueryEpgInputTask(String inputId) {

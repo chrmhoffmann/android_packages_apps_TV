@@ -18,11 +18,11 @@ package com.android.tv.util;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.os.AsyncTask;
 import android.os.Handler;
 import androidx.annotation.WorkerThread;
 import android.util.Log;
 import com.android.tv.common.SoftPreconditions;
+import com.android.tv.common.util.BackgroundTask;
 import com.android.tv.common.util.SharedPreferencesUtils;
 import java.util.Date;
 
@@ -64,7 +64,7 @@ public final class RecurringRunner {
         if (resetNextRunTime) {
             resetNextRunTime();
         }
-        new AsyncTask<Void, Void, Long>() {
+        new BackgroundTask<Void, Void, Long>() {
             @Override
             protected Long doInBackground(Void... params) {
                 return getNextRunTime();
@@ -74,7 +74,7 @@ public final class RecurringRunner {
             protected void onPostExecute(Long nextRunTime) {
                 postAt(nextRunTime);
             }
-        }.executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR);
+        }.executeOnExecutor(BackgroundTask.THREAD_POOL_EXECUTOR);
     }
 
     public void start() {

@@ -21,7 +21,6 @@ import android.graphics.Bitmap;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.media.tv.TvInputInfo;
-import android.os.AsyncTask;
 import android.os.Handler;
 import android.os.Looper;
 import androidx.annotation.Nullable;
@@ -34,6 +33,7 @@ import androidx.tvprovider.media.tv.TvContractCompat.PreviewPrograms;
 
 import com.android.tv.R;
 import com.android.tv.common.concurrent.NamedThreadFactory;
+import com.android.tv.common.util.BackgroundTask;
 import com.android.tv.util.images.BitmapUtils.ScaledBitmapInfo;
 
 import java.lang.ref.WeakReference;
@@ -71,7 +71,8 @@ public final class ImageLoader {
     /**
      * An private {@link Executor} that can be used to execute tasks in parallel.
      *
-     * <p>{@code IMAGE_THREAD_POOL_EXECUTOR} setting are copied from {@link AsyncTask} Since we do a
+     * <p>{@code IMAGE_THREAD_POOL_EXECUTOR} setting are copied from {@link BackgroundTask} Since we
+     * do a
      * lot of concurrent image loading we can exhaust a thread pool. ImageLoader catches the error,
      * and just leaves the image blank. However other tasks will fail and crash the application.
      *
@@ -135,7 +136,7 @@ public final class ImageLoader {
     /**
      * Preload a bitmap image into the cache.
      *
-     * <p>Not to make heavy CPU load, AsyncTask.SERIAL_EXECUTOR is used for the image loading.
+     * <p>Not to make heavy CPU load, BackgroundTask.SERIAL_EXECUTOR is used for the image loading.
      *
      * <p>This method is thread safe.
      */
@@ -143,7 +144,8 @@ public final class ImageLoader {
             Context context, final String uriString, final int maxWidth, final int maxHeight) {
         if (DEBUG) Log.d(TAG, "prefetchBitmap() " + uriString);
         if (Looper.getMainLooper() == Looper.myLooper()) {
-            doLoadBitmap(context, uriString, maxWidth, maxHeight, null, AsyncTask.SERIAL_EXECUTOR);
+            doLoadBitmap(
+                    context, uriString, maxWidth, maxHeight, null, BackgroundTask.SERIAL_EXECUTOR);
         } else {
             final Context appContext = context.getApplicationContext();
             getMainHandler()
@@ -155,7 +157,7 @@ public final class ImageLoader {
                                             maxWidth,
                                             maxHeight,
                                             null,
-                                            AsyncTask.SERIAL_EXECUTOR));
+                                            BackgroundTask.SERIAL_EXECUTOR));
         }
     }
 
@@ -272,7 +274,8 @@ public final class ImageLoader {
      *
      * <p>Implement {@link #doGetBitmapInBackground} to do the actual loading.
      */
-    public abstract static class LoadBitmapTask<T> extends AsyncTask<Void, Void, ScaledBitmapInfo> {
+    public abstract static class LoadBitmapTask<T>
+            extends BackgroundTask<Void, Void, ScaledBitmapInfo> {
         protected final Context mAppContext;
         protected final int mMaxWidth;
         protected final int mMaxHeight;

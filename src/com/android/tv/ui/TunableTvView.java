@@ -39,7 +39,6 @@ import android.media.tv.TvView.OnUnhandledInputEventListener;
 import android.media.tv.interactive.TvInteractiveAppView;
 import android.net.ConnectivityManager;
 import android.net.Uri;
-import android.os.AsyncTask;
 import android.os.Bundle;
 import androidx.annotation.IntDef;
 import androidx.annotation.NonNull;
@@ -59,6 +58,7 @@ import android.widget.ImageView;
 
 import com.android.tv.InputSessionManager;
 import com.android.tv.InputSessionManager.TvViewSession;
+import com.android.tv.common.util.BackgroundTask;
 import com.android.tv.R;
 import com.android.tv.TvSingletons;
 import com.android.tv.analytics.Tracker;
@@ -1492,7 +1492,7 @@ public class TunableTvView extends FrameLayout implements StreamInfo, TunableTvV
         public abstract void onScreenBlockingChanged(boolean blocked);
     }
 
-    private class InternetCheckTask extends AsyncTask<Void, Void, Boolean> {
+    private class InternetCheckTask extends BackgroundTask<Void, Void, Boolean> {
         @Override
         protected Boolean doInBackground(Void... params) {
             return NetworkUtils.isNetworkAvailable(mConnectivityManager);

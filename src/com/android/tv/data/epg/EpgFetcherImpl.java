@@ -26,7 +26,6 @@ import android.database.Cursor;
 import android.media.tv.TvContract;
 import android.media.tv.TvInputInfo;
 import android.net.TrafficStats;
-import android.os.AsyncTask;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.Looper;
@@ -44,6 +43,7 @@ import com.android.tv.common.BuildConfig;
 import com.android.tv.common.SoftPreconditions;
 import com.android.tv.common.buildtype.HasBuildType;
 import com.android.tv.common.dagger.annotations.ApplicationContext;
+import com.android.tv.common.util.BackgroundTask;
 import com.android.tv.common.util.Clock;
 import com.android.tv.common.util.CommonUtils;
 import com.android.tv.common.util.LocationUtils;
@@ -85,9 +85,10 @@ import javax.inject.Inject;
 /**
  * The service class to fetch EPG routinely or on-demand during channel scanning
  *
- * <p>Since the default executor of {@link AsyncTask} is {@link AsyncTask#SERIAL_EXECUTOR}, only one
- * task can run at a time. Because fetching EPG takes long time, the fetching task shouldn't run on
- * the serial executor. Instead, it should run on the {@link AsyncTask#THREAD_POOL_EXECUTOR}.
+ * <p>Since the default executor of {@link BackgroundTask} is {@link BackgroundTask#SERIAL_EXECUTOR},
+ * only one task can run at a time. Because fetching EPG takes long time, the fetching task
+ * shouldn't run on the serial executor. Instead, it should run on the {@link
+ * BackgroundTask#THREAD_POOL_EXECUTOR}.
  */
 public class EpgFetcherImpl implements EpgFetcher {
     private static final String TAG = "EpgFetcherImpl";
@@ -234,7 +235,7 @@ public class EpgFetcherImpl implements EpgFetcher {
             // Do not run EpgFetcher in test.
             return;
         }
-        new AsyncTask<Void, Void, Long>() {
+        new BackgroundTask<Void, Void, Long>() {
             @Override
             protected Long doInBackground(Void... args) {
                 return EpgFetchHelper.getLastEpgUpdatedTimestamp(mContext);
@@ -248,7 +249,7 @@ public class EpgFetcherImpl implements EpgFetcher {
                     fetchImmediately();
                 }
             }
-        }.executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR);
+        }.executeOnExecutor(BackgroundTask.THREAD_POOL_EXECUTOR);
     }
 
     @Override
@@ -322,7 +323,7 @@ public class EpgFetcherImpl implements EpgFetcher {
         SoftPreconditions.checkState(mChannelDataManager.isDbLoadFinished());
         if (!CommonUtils.isRunningInTest() && checkFetchPrerequisite()) {
             mFetchTask = createFetchTask(service, params);
-            mFetchTask.executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR);
+            mFetchTask.executeOnExecutor(BackgroundTask.THREAD_POOL_EXECUTOR);
             return true;
         }
         return false;
@@ -528,7 +529,7 @@ public class EpgFetcherImpl implements EpgFetcher {
     }
 
     @VisibleForTesting
-    class FetchAsyncTask extends AsyncTask<Void, Void, Integer> {
+    class FetchAsyncTask extends BackgroundTask<Void, Void, Integer> {
         private final JobService mService;
         private final JobParameters mParams;
         private Set<Channel> mCurrentChannels;

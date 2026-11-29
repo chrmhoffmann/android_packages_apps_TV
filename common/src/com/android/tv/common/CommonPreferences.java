@@ -23,7 +23,6 @@ import android.content.pm.PackageManager;
 import android.content.pm.ProviderInfo;
 import android.database.ContentObserver;
 import android.database.Cursor;
-import android.os.AsyncTask;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -34,6 +33,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import android.util.Log;
 import com.android.tv.common.CommonPreferenceProvider.Preferences;
+import com.android.tv.common.util.BackgroundTask;
 import com.android.tv.common.util.CommonUtils;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -117,7 +117,7 @@ public class CommonPreferences {
             context.getContentResolver()
                     .registerContentObserver(Preferences.CONTENT_URI, true, sContentObserver);
         } else {
-            new AsyncTask<Void, Void, Void>() {
+            new BackgroundTask<Void, Void, Void>() {
                 @Override
                 protected Void doInBackground(Void... params) {
                     getSharedPreferences(context);
@@ -176,7 +176,7 @@ public class CommonPreferences {
     @MainThread
     public static void loadPreferences(Context context) {
         if (sLoadPreferencesTask != null
-                && sLoadPreferencesTask.getStatus() != AsyncTask.Status.FINISHED) {
+                && sLoadPreferencesTask.getStatus() != BackgroundTask.Status.FINISHED) {
             sLoadPreferencesTask.cancel(true);
         }
         sLoadPreferencesTask = new LoadPreferencesTask(context);
@@ -382,7 +382,7 @@ public class CommonPreferences {
 
     private static void savePreference(
             final Context context, final String key, final String value) {
-        new AsyncTask<Void, Void, Void>() {
+        new BackgroundTask<Void, Void, Void>() {
             @Override
             protected Void doInBackground(Void... params) {
                 ContentResolver resolver = context.getContentResolver();
@@ -400,7 +400,7 @@ public class CommonPreferences {
         }.execute();
     }
 
-    private static class LoadPreferencesTask extends AsyncTask<Void, Void, Bundle> {
+    private static class LoadPreferencesTask extends BackgroundTask<Void, Void, Bundle> {
         private final Context mContext;
 
         private LoadPreferencesTask(Context context) {

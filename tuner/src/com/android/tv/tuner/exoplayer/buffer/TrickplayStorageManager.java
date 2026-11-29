@@ -17,11 +17,11 @@
 package com.android.tv.tuner.exoplayer.buffer;
 
 import android.content.Context;
-import android.os.AsyncTask;
 import android.provider.Settings;
 import androidx.annotation.NonNull;
 import android.util.Pair;
 import com.android.tv.common.SoftPreconditions;
+import com.android.tv.common.util.BackgroundTask;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
@@ -41,7 +41,7 @@ public class TrickplayStorageManager implements BufferManager.StorageManager {
     private static final int DEFAULT_THRESHOLD_PERCENTAGE = 10;
     private static final long DEFAULT_THRESHOLD_MAX_BYTES = 500L * 1024 * 1024;
 
-    private static AsyncTask<Void, Void, Void> sLastCacheCleanUpTask;
+    private static BackgroundTask<Void, Void, Void> sLastCacheCleanUpTask;
     private static File sBufferDir;
     private static long sStorageBufferBytes;
 
@@ -81,7 +81,7 @@ public class TrickplayStorageManager implements BufferManager.StorageManager {
             sLastCacheCleanUpTask.cancel(true);
         }
         sLastCacheCleanUpTask =
-                new AsyncTask<Void, Void, Void>() {
+                new BackgroundTask<Void, Void, Void>() {
                     @Override
                     protected Void doInBackground(Void... params) {
                         if (isCancelled()) {
@@ -103,7 +103,7 @@ public class TrickplayStorageManager implements BufferManager.StorageManager {
                         return null;
                     }
                 };
-        sLastCacheCleanUpTask.executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR);
+        sLastCacheCleanUpTask.executeOnExecutor(BackgroundTask.THREAD_POOL_EXECUTOR);
     }
 
     @Override

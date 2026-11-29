@@ -23,10 +23,10 @@ import android.content.Context;
 import android.database.Cursor;
 import android.media.tv.TvContract;
 import android.net.Uri;
-import android.os.AsyncTask;
 import android.util.Log;
 import com.android.tv.common.BaseApplication;
 import com.android.tv.common.recording.RecordingStorageStatusManager;
+import com.android.tv.common.util.BackgroundTask;
 import com.android.tv.common.util.CommonUtils;
 import java.io.File;
 import java.io.IOException;
@@ -57,7 +57,7 @@ public class TunerStorageCleanUpService extends JobService {
 
     @Override
     public boolean onStartJob(JobParameters params) {
-        mTask.executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR, params);
+        mTask.executeOnExecutor(BackgroundTask.THREAD_POOL_EXECUTOR, params);
         return true;
     }
 
@@ -70,7 +70,8 @@ public class TunerStorageCleanUpService extends JobService {
      * Cleans up recorded program files which are not referenced from database. Cleaning up will be
      * done periodically.
      */
-    public static class CleanUpStorageTask extends AsyncTask<JobParameters, Void, JobParameters[]> {
+    public static class CleanUpStorageTask
+            extends BackgroundTask<JobParameters, Void, JobParameters[]> {
         private static final String[] mProjection = {
             TvContract.RecordedPrograms.COLUMN_PACKAGE_NAME,
             TvContract.RecordedPrograms.COLUMN_RECORDING_DATA_URI

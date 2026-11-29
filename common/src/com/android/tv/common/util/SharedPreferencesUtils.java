@@ -17,7 +17,6 @@
 package com.android.tv.common.util;
 
 import android.content.Context;
-import android.os.AsyncTask;
 import androidx.preference.PreferenceManager;
 import com.android.tv.common.CommonConstants;
 
@@ -52,7 +51,7 @@ public final class SharedPreferencesUtils {
     public static synchronized void initialize(final Context context, final Runnable postTask) {
         if (!sInitializeCalled) {
             sInitializeCalled = true;
-            new AsyncTask<Void, Void, Void>() {
+            new BackgroundTask<Void, Void, Void>() {
                 @Override
                 protected Void doInBackground(Void... params) {
                     PreferenceManager.getDefaultSharedPreferences(context);

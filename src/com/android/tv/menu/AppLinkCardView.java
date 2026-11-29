@@ -24,7 +24,6 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
-import android.os.AsyncTask;
 import androidx.annotation.Nullable;
 import android.text.TextUtils;
 import android.util.AttributeSet;
@@ -35,6 +34,7 @@ import android.widget.TextView;
 import androidx.palette.graphics.Palette;
 import com.android.tv.MainActivity;
 import com.android.tv.R;
+import com.android.tv.common.util.BackgroundTask;
 import com.android.tv.data.api.Channel;
 import com.android.tv.util.TvInputManagerHelper;
 import com.android.tv.util.images.BitmapUtils;
@@ -126,7 +126,7 @@ public class AppLinkCardView extends BaseCardView<ChannelsRowItem> {
                     if (appLabel != null) {
                         mAppInfoView.setText(appLabel);
                     } else {
-                        new AsyncTask<Void, Void, CharSequence>() {
+                        new BackgroundTask<Void, Void, CharSequence>() {
                             private final String mLoadTvInputId = mChannel.getInputId();
 
                             @Override
@@ -147,7 +147,7 @@ public class AppLinkCardView extends BaseCardView<ChannelsRowItem> {
                                 }
                                 mAppInfoView.setText(appLabel);
                             }
-                        }.executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR);
+                        }.executeOnExecutor(BackgroundTask.THREAD_POOL_EXECUTOR);
                     }
                     if (!TextUtils.isEmpty(mChannel.getAppLinkIconUri())) {
                         mChannel.loadBitmap(
@@ -166,7 +166,7 @@ public class AppLinkCardView extends BaseCardView<ChannelsRowItem> {
                             appIcon.setBounds(0, 0, mIconWidth, mIconHeight);
                             mAppInfoView.setCompoundDrawablesRelative(appIcon, null, null, null);
                         } else {
-                            new AsyncTask<Void, Void, Drawable>() {
+                            new BackgroundTask<Void, Void, Drawable>() {
                                 private final String mLoadTvInputId = mChannel.getInputId();
 
                                 @Override
@@ -187,7 +187,7 @@ public class AppLinkCardView extends BaseCardView<ChannelsRowItem> {
                                     mAppInfoView.setCompoundDrawablesRelative(
                                             appIcon, null, null, null);
                                 }
-                            }.executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR);
+                            }.executeOnExecutor(BackgroundTask.THREAD_POOL_EXECUTOR);
                         }
                     }
                     break;
@@ -201,7 +201,7 @@ public class AppLinkCardView extends BaseCardView<ChannelsRowItem> {
                                                 R.string.channels_item_app_link_app_launcher,
                                                 appLabel));
                     } else {
-                        new AsyncTask<Void, Void, CharSequence>() {
+                        new BackgroundTask<Void, Void, CharSequence>() {
                             private final String mLoadTvInputId = mChannel.getInputId();
 
                             @Override
@@ -227,7 +227,7 @@ public class AppLinkCardView extends BaseCardView<ChannelsRowItem> {
                                                                 .channels_item_app_link_app_launcher,
                                                         appLabel));
                             }
-                        }.executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR);
+                        }.executeOnExecutor(BackgroundTask.THREAD_POOL_EXECUTOR);
                     }
                     mAppInfoView.setVisibility(GONE);
                     break;
@@ -318,7 +318,7 @@ public class AppLinkCardView extends BaseCardView<ChannelsRowItem> {
     // 1) Provided poster art image, 2) Activity banner, 3) Activity icon, 4) Application banner,
     // 5) Application icon, and 6) default image.
     private void setCardImageWithBanner(ApplicationInfo appInfo) {
-        new AsyncTask<Void, Void, Drawable>() {
+        new BackgroundTask<Void, Void, Drawable>() {
             private String mLoadTvInputId = mChannel.getInputId();
 
             @Override
@@ -348,7 +348,7 @@ public class AppLinkCardView extends BaseCardView<ChannelsRowItem> {
                     setCardImageWithApplicationInfoBanner(appInfo);
                 }
             }
-        }.executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR);
+        }.executeOnExecutor(BackgroundTask.THREAD_POOL_EXECUTOR);
     }
 
     private void setCardImageWithApplicationInfoBanner(ApplicationInfo appInfo) {
@@ -357,7 +357,7 @@ public class AppLinkCardView extends BaseCardView<ChannelsRowItem> {
         if (appBanner != null) {
             setCardImageWithBannerInternal(appBanner);
         } else {
-            new AsyncTask<Void, Void, Drawable>() {
+            new BackgroundTask<Void, Void, Drawable>() {
                 private final String mLoadTvInputId = mChannel.getInputId();
 
                 @Override
@@ -383,7 +383,7 @@ public class AppLinkCardView extends BaseCardView<ChannelsRowItem> {
                     }
                     setCardImageWithBannerInternal(banner);
                 }
-            }.executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR);
+            }.executeOnExecutor(BackgroundTask.THREAD_POOL_EXECUTOR);
         }
     }
 
@@ -406,19 +406,22 @@ public class AppLinkCardView extends BaseCardView<ChannelsRowItem> {
     }
 
     private void extractAndSetMetaViewBackgroundColor(Bitmap bitmap) {
-        new Palette.Builder(bitmap)
-                .generate(
-                        new Palette.PaletteAsyncListener() {
-                            @Override
-                            public void onGenerated(Palette palette) {
-                                mMetaViewHolder.setBackgroundColor(
-                                        palette.getDarkVibrantColor(
-                                                getResources()
-                                                        .getColor(
-                                                                R.color
-                                                                        .channel_card_meta_background,
-                                                                null)));
-                            }
-                        });
+        new BackgroundTask<Void, Void, Palette>() {
+            @Override
+            protected Palette doInBackground(Void... params) {
+                return new Palette.Builder(bitmap).generate();
+            }
+
+            @Override
+            protected void onPostExecute(Palette palette) {
+                if (palette == null) {
+                    return;
+                }
+                mMetaViewHolder.setBackgroundColor(
+                        palette.getDarkVibrantColor(
+                                getResources()
+                                        .getColor(R.color.channel_card_meta_background, null)));
+            }
+        }.executeOnExecutor(BackgroundTask.THREAD_POOL_EXECUTOR);
     }
 }

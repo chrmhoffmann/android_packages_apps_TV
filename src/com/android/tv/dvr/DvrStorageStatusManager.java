@@ -22,13 +22,13 @@ import android.content.OperationApplicationException;
 import android.database.Cursor;
 import android.media.tv.TvInputInfo;
 import android.net.Uri;
-import android.os.AsyncTask;
 import android.os.RemoteException;
 import androidx.annotation.Nullable;
 import android.util.Log;
 import androidx.tvprovider.media.tv.TvContractCompat;
 import com.android.tv.TvSingletons;
 import com.android.tv.common.recording.RecordingStorageStatusManager;
+import com.android.tv.common.util.BackgroundTask;
 import com.android.tv.common.util.CommonUtils;
 import com.android.tv.util.TvInputManagerHelper;
 import java.io.File;
@@ -60,10 +60,10 @@ public class DvrStorageStatusManager extends RecordingStorageStatusManager {
             mCleanUpDbTask.cancel(true);
         }
         mCleanUpDbTask = new CleanUpDbTask();
-        mCleanUpDbTask.executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR);
+        mCleanUpDbTask.executeOnExecutor(BackgroundTask.THREAD_POOL_EXECUTOR);
     }
 
-    private class CleanUpDbTask extends AsyncTask<Void, Void, Boolean> {
+    private class CleanUpDbTask extends BackgroundTask<Void, Void, Boolean> {
         private final ContentResolver mContentResolver;
 
         private CleanUpDbTask() {

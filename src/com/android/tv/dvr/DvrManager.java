@@ -24,7 +24,6 @@ import android.content.OperationApplicationException;
 import android.media.tv.TvContract;
 import android.media.tv.TvInputInfo;
 import android.net.Uri;
-import android.os.AsyncTask;
 import android.os.Handler;
 import android.os.RemoteException;
 import androidx.annotation.AnyThread;
@@ -39,6 +38,7 @@ import android.util.Range;
 import com.android.tv.TvSingletons;
 import com.android.tv.common.SoftPreconditions;
 import com.android.tv.common.feature.CommonFeatures;
+import com.android.tv.common.util.BackgroundTask;
 import com.android.tv.common.util.CommonUtils;
 import com.android.tv.data.api.Channel;
 import com.android.tv.data.api.Program;
@@ -529,13 +529,13 @@ public class DvrManager {
             @Override
             protected void onPostExecute(Integer deletedCounts) {
                 if (deletedCounts > 0 && deleteFile) {
-                    new AsyncTask<Void, Void, Void>() {
+                    new BackgroundTask<Void, Void, Void>() {
                         @Override
                         protected Void doInBackground(Void... params) {
                             removeRecordedData(recordedProgram.getDataUri());
                             return null;
                         }
-                    }.executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR);
+                    }.executeOnExecutor(BackgroundTask.THREAD_POOL_EXECUTOR);
                 }
             }
         }.executeOnDbThread();
@@ -567,7 +567,7 @@ public class DvrManager {
             @Override
             protected void onPostExecute(Boolean success) {
                 if (success && deleteFiles) {
-                    new AsyncTask<Void, Void, Void>() {
+                    new BackgroundTask<Void, Void, Void>() {
                         @Override
                         protected Void doInBackground(Void... params) {
                             for (Uri dataUri : dataUris) {
@@ -575,7 +575,7 @@ public class DvrManager {
                             }
                             return null;
                         }
-                    }.executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR);
+                    }.executeOnExecutor(BackgroundTask.THREAD_POOL_EXECUTOR);
                 }
             }
         }.executeOnDbThread();

@@ -25,7 +25,6 @@ import android.media.tv.TvContract.RecordedPrograms;
 import android.media.tv.TvInputInfo;
 import android.media.tv.TvInputManager.TvInputCallback;
 import android.net.Uri;
-import android.os.AsyncTask;
 import android.os.Handler;
 import android.os.Looper;
 import androidx.annotation.MainThread;
@@ -41,6 +40,7 @@ import com.android.tv.common.SoftPreconditions;
 import com.android.tv.common.dagger.annotations.ApplicationContext;
 import com.android.tv.common.recording.RecordingStorageStatusManager;
 import com.android.tv.common.recording.RecordingStorageStatusManager.OnStorageMountChangedListener;
+import com.android.tv.common.util.BackgroundTask;
 import com.android.tv.common.util.Clock;
 import com.android.tv.common.util.CommonUtils;
 import com.android.tv.dvr.data.IdGenerator;
@@ -126,7 +126,7 @@ public class DvrDataManagerImpl extends BaseDvrDataManager {
 
     private boolean mDvrLoadFinished;
     private boolean mRecordedProgramLoadFinished;
-    private final Set<AsyncTask> mPendingTasks = new ArraySet<>();
+    private final Set<BackgroundTask> mPendingTasks = new ArraySet<>();
     private final Set<Future> mPendingDvrFuture = new ArraySet<>();
     // TODO(b/79207567) make sure Future is not stopped at writing.
     private final Set<Future> mNoStopFuture = new ArraySet<>();
@@ -376,9 +376,9 @@ public class DvrDataManagerImpl extends BaseDvrDataManager {
         }
         ContentResolver cr = mContext.getContentResolver();
         cr.unregisterContentObserver(mContentObserver);
-        Iterator<AsyncTask> i = mPendingTasks.iterator();
+        Iterator<BackgroundTask> i = mPendingTasks.iterator();
         while (i.hasNext()) {
-            AsyncTask task = i.next();
+            BackgroundTask task = i.next();
             i.remove();
             task.cancel(true);
         }

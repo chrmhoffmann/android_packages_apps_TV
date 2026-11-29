@@ -168,7 +168,7 @@ public abstract class EpisodicProgramLoadTask {
     /**
      * Cancels the task.
      *
-     * @see android.os.AsyncTask#cancel
+     * @see com.android.tv.common.util.BackgroundTask#cancel
      */
     public void cancel(boolean mayInterruptIfRunning) {
         if (mProgramQueryTask != null) {

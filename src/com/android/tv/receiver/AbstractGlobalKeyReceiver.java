@@ -19,13 +19,13 @@ package com.android.tv.receiver;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
-import android.os.AsyncTask;
 import android.provider.Settings;
 import android.util.Log;
 import android.view.KeyEvent;
 import com.android.tv.Starter;
 import com.android.tv.TvApplication;
 import com.android.tv.TvSingletons;
+import com.android.tv.common.util.BackgroundTask;
 
 /** Handles global keys. */
 public abstract class AbstractGlobalKeyReceiver extends BroadcastReceiver {
@@ -51,7 +51,7 @@ public abstract class AbstractGlobalKeyReceiver extends BroadcastReceiver {
         if (sUserSetupComplete) {
             handleIntent(appContext, intent);
         } else {
-            new AsyncTask<Void, Void, Boolean>() {
+            new BackgroundTask<Void, Void, Boolean>() {
                 @Override
                 protected Boolean doInBackground(Void... params) {
                     return Settings.Secure.getInt(
