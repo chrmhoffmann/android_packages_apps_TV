@@ -25,12 +25,13 @@ import android.os.Bundle;
 import androidx.annotation.Nullable;
 import android.text.TextUtils;
 
-import androidx.leanback.app.DetailsFragment;
+import androidx.leanback.app.DetailsSupportFragment;
 import androidx.leanback.widget.Action;
 import androidx.leanback.widget.ArrayObjectAdapter;
 import androidx.leanback.widget.ClassPresenterSelector;
 import androidx.leanback.widget.DetailsOverviewRow;
-import androidx.leanback.widget.DetailsOverviewRowPresenter;
+import androidx.leanback.widget.FullWidthDetailsOverviewRowPresenter;
+import androidx.leanback.widget.FullWidthDetailsOverviewSharedElementHelper;
 import androidx.leanback.widget.OnActionClickedListener;
 import androidx.leanback.widget.PresenterSelector;
 import androidx.leanback.widget.SparseArrayObjectAdapter;
@@ -53,11 +54,11 @@ import com.android.tv.dvr.ui.browse.DetailsContentPresenter;
 import com.android.tv.dvr.ui.browse.DetailsViewBackgroundHelper;
 import com.android.tv.util.images.ImageLoader;
 
+import com.android.tv.common.dagger.SupportFragmentInjection;
 import javax.inject.Inject;
-import dagger.android.AndroidInjection;
 
 /** A fragment shows the details of a Program */
-public class ProgramDetailsFragment extends DetailsFragment
+public class ProgramDetailsFragment extends DetailsSupportFragment
         implements DvrDataManager.ScheduledRecordingListener,
                 DvrScheduleManager.OnConflictStateChangeListener {
     private static final int LOAD_LOGO_IMAGE = 1;
@@ -88,7 +89,7 @@ public class ProgramDetailsFragment extends DetailsFragment
 
     @Override
     public void onAttach(Context context) {
-        AndroidInjection.inject(this);
+        SupportFragmentInjection.inject(this);
         super.onAttach(context);
     }
 
@@ -111,12 +112,17 @@ public class ProgramDetailsFragment extends DetailsFragment
     }
 
     private void setupAdapter() {
-        DetailsOverviewRowPresenter rowPresenter =
-                new DetailsOverviewRowPresenter(new DetailsContentPresenter(getActivity()));
+        FullWidthDetailsOverviewRowPresenter rowPresenter =
+                new FullWidthDetailsOverviewRowPresenter(
+                        new DetailsContentPresenter(getActivity()));
         rowPresenter.setBackgroundColor(
                 getResources().getColor(R.color.common_tv_background, null));
-        rowPresenter.setSharedElementEnterTransition(
+        FullWidthDetailsOverviewSharedElementHelper sharedElementHelper =
+                new FullWidthDetailsOverviewSharedElementHelper();
+        sharedElementHelper.setSharedElementEnterTransition(
                 getActivity(), DetailsActivity.SHARED_ELEMENT_NAME);
+        rowPresenter.setListener(sharedElementHelper);
+        rowPresenter.setParticipatingEntranceTransition(true);
         rowPresenter.setOnActionClickedListener(onCreateOnActionClickedListener());
         mRowsAdapter = new ArrayObjectAdapter(onCreatePresenterSelector(rowPresenter));
         setAdapter(mRowsAdapter);
@@ -132,7 +138,7 @@ public class ProgramDetailsFragment extends DetailsFragment
 
     /** Creates and returns presenter selector will be used by rows adaptor. */
     protected PresenterSelector onCreatePresenterSelector(
-            DetailsOverviewRowPresenter rowPresenter) {
+            FullWidthDetailsOverviewRowPresenter rowPresenter) {
         ClassPresenterSelector presenterSelector = new ClassPresenterSelector();
         presenterSelector.addClassPresenter(DetailsOverviewRow.class, rowPresenter);
         return presenterSelector;
@@ -357,8 +363,6 @@ public class ProgramDetailsFragment extends DetailsFragment
                     loadType &= ~LOAD_BACKGROUND_IMAGE;
                     fragment.mBackgroundHelper.setBackgroundColor(
                             res.getColor(R.color.dvr_detail_default_background, null));
-                    fragment.mBackgroundHelper.setScrim(
-                            res.getColor(R.color.dvr_detail_default_background_scrim, null));
                 }
             } else {
                 drawable = new BitmapDrawable(mContext.getResources(), bitmap);

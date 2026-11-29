@@ -21,7 +21,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
-import androidx.leanback.app.DetailsFragment;
+import androidx.leanback.app.DetailsSupportFragment;
 import androidx.leanback.widget.ClassPresenterSelector;
 import com.android.tv.R;
 import com.android.tv.TvSingletons;
@@ -32,7 +32,7 @@ import com.android.tv.dvr.ui.list.SchedulesHeaderRowPresenter.DateHeaderRowPrese
 import com.android.tv.common.flags.UiFlags;
 
 /** A fragment to show the DVR history. */
-public class DvrHistoryFragment extends DetailsFragment
+public class DvrHistoryFragment extends DetailsSupportFragment
         implements DvrDataManager.ScheduledRecordingListener,
                 DvrDataManager.RecordedProgramListener {
 

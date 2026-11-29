@@ -33,7 +33,9 @@
 
     </FrameLayout>
 
-    <fragment android:id="@+id/dvr_playback_controls_fragment"
+    <!-- FragmentContainerView, not <fragment>: the fragment looks up dvr_tv_view and block_screen
+         in onViewCreated, which a <fragment> tag runs before this layout is attached. -->
+    <androidx.fragment.app.FragmentContainerView android:id="@+id/dvr_playback_controls_fragment"
         android:name="com.android.tv.dvr.ui.playback.DvrPlaybackOverlayFragment"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />

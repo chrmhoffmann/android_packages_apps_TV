@@ -16,9 +16,9 @@
 
 package com.android.tv.common.ui.setup;
 
-import android.app.Fragment;
 import android.os.Bundle;
 import androidx.annotation.IntDef;
+import androidx.fragment.app.Fragment;
 import android.transition.Transition;
 import android.transition.Transition.TransitionListener;
 import android.view.Gravity;
@@ -125,18 +125,18 @@ public abstract class SetupFragment extends Fragment {
     }
 
     @Override
-    public void setEnterTransition(Transition transition) {
+    public void setEnterTransition(Object transition) {
         super.setEnterTransition(transition);
-        if (transition != null) {
-            transition.addListener(mTransitionListener);
+        if (transition instanceof Transition) {
+            ((Transition) transition).addListener(mTransitionListener);
         }
     }
 
     @Override
-    public void setReenterTransition(Transition transition) {
+    public void setReenterTransition(Object transition) {
         super.setReenterTransition(transition);
-        if (transition != null) {
-            transition.addListener(mTransitionListener);
+        if (transition instanceof Transition) {
+            ((Transition) transition).addListener(mTransitionListener);
         }
     }
 
@@ -187,25 +187,25 @@ public abstract class SetupFragment extends Fragment {
     /** Changes the move distance of the transitions to short distance. */
     public void setShortDistance(@FragmentTransitionType int mask) {
         if ((mask & FRAGMENT_ENTER_TRANSITION) != 0) {
-            Transition transition = getEnterTransition();
+            Object transition = getEnterTransition();
             if (transition instanceof FadeAndShortSlide) {
                 SetupAnimationHelper.setShortDistance((FadeAndShortSlide) transition);
             }
         }
         if ((mask & FRAGMENT_EXIT_TRANSITION) != 0) {
-            Transition transition = getExitTransition();
+            Object transition = getExitTransition();
             if (transition instanceof FadeAndShortSlide) {
                 SetupAnimationHelper.setShortDistance((FadeAndShortSlide) transition);
             }
         }
         if ((mask & FRAGMENT_REENTER_TRANSITION) != 0) {
-            Transition transition = getReenterTransition();
+            Object transition = getReenterTransition();
             if (transition instanceof FadeAndShortSlide) {
                 SetupAnimationHelper.setShortDistance((FadeAndShortSlide) transition);
             }
         }
         if ((mask & FRAGMENT_RETURN_TRANSITION) != 0) {
-            Transition transition = getReturnTransition();
+            Object transition = getReturnTransition();
             if (transition instanceof FadeAndShortSlide) {
                 SetupAnimationHelper.setShortDistance((FadeAndShortSlide) transition);
             }

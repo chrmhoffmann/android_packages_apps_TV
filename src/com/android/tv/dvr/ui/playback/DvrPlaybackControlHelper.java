@@ -18,7 +18,6 @@ package com.android.tv.dvr.ui.playback;
 
 import android.app.Activity;
 import android.content.Context;
-import android.graphics.drawable.Drawable;
 import android.media.MediaMetadata;
 import android.media.session.MediaController;
 import android.media.session.MediaController.TransportControls;
@@ -26,15 +25,21 @@ import android.media.session.PlaybackState;
 import android.media.tv.TvTrackInfo;
 import android.os.Bundle;
 import androidx.annotation.Nullable;
-import androidx.leanback.media.PlaybackControlGlue;
+import androidx.leanback.media.PlaybackBaseControlGlue;
+import androidx.leanback.media.PlayerAdapter;
 import androidx.leanback.widget.AbstractDetailsDescriptionPresenter;
 import androidx.leanback.widget.Action;
 import androidx.leanback.widget.ArrayObjectAdapter;
 import androidx.leanback.widget.PlaybackControlsRow;
 import androidx.leanback.widget.PlaybackControlsRow.ClosedCaptioningAction;
+import androidx.leanback.widget.PlaybackControlsRow.FastForwardAction;
 import androidx.leanback.widget.PlaybackControlsRow.MultiAction;
+import androidx.leanback.widget.PlaybackControlsRow.PlayPauseAction;
+import androidx.leanback.widget.PlaybackControlsRow.RewindAction;
 import androidx.leanback.widget.PlaybackControlsRowPresenter;
+import androidx.leanback.widget.PlaybackRowPresenter;
 import androidx.leanback.widget.RowPresenter;
+import android.graphics.drawable.Drawable;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.KeyEvent;
@@ -49,7 +54,7 @@ import java.util.ArrayList;
  * command to the media controller. It also helps to update playback states displayed in the
  * fragment according to information the media session provides.
  */
-class DvrPlaybackControlHelper extends PlaybackControlGlue {
+class DvrPlaybackControlHelper extends PlaybackBaseControlGlue<PlayerAdapter> {
     private static final String TAG = "DvrPlaybackControlHelpr";
     private static final boolean DEBUG = false;
 
@@ -58,7 +63,6 @@ class DvrPlaybackControlHelper extends PlaybackControlGlue {
 
     private int mPlaybackState = PlaybackState.STATE_NONE;
     private int mPlaybackSpeedLevel;
-    private int mPlaybackSpeedId;
     private long mProgramStartTimeMs = INVALID_TIME;
     private boolean mEnableBuffering = false;
     private boolean mReadyToControl;
@@ -66,8 +70,10 @@ class DvrPlaybackControlHelper extends PlaybackControlGlue {
     private final DvrPlaybackOverlayFragment mFragment;
     private final MediaController mMediaController;
     private final MediaController.Callback mMediaControllerCallback = new MediaControllerCallback();
-    private final TransportControls mTransportControls;
     private final int mExtraPaddingTopForNoDescription;
+    private final RewindAction mRewindAction;
+    private final PlayPauseAction mPlayPauseAction;
+    private final FastForwardAction mFastForwardAction;
     private final MultiAction mClosedCaptioningAction;
     private final MultiAction mMultiAudioAction;
     private ArrayObjectAdapter mSecondaryActionsAdapter;
@@ -75,21 +81,26 @@ class DvrPlaybackControlHelper extends PlaybackControlGlue {
     @Nullable private View mPlayPauseButton;
 
     DvrPlaybackControlHelper(Activity activity, DvrPlaybackOverlayFragment overlayFragment) {
-        super(activity, new int[TimeShiftUtils.MAX_SPEED_LEVEL + 1]);
+        super(
+                activity,
+                new MediaControllerAdapter(
+                        activity.getMediaController(), overlayFragment.getProgramStartTimeMs()));
         mFragment = overlayFragment;
         mMediaController = activity.getMediaController();
         mMediaController.registerCallback(mMediaControllerCallback);
-        mTransportControls = mMediaController.getTransportControls();
         mExtraPaddingTopForNoDescription =
                 activity.getResources()
                         .getDimensionPixelOffset(R.dimen.dvr_playback_controls_extra_padding_top);
+        mRewindAction = new RewindAction(activity, TimeShiftUtils.MAX_SPEED_LEVEL);
+        mPlayPauseAction = new PlayPauseAction(activity);
+        mFastForwardAction = new FastForwardAction(activity, TimeShiftUtils.MAX_SPEED_LEVEL);
         mClosedCaptioningAction = new ClosedCaptioningAction(activity);
         mMultiAudioAction = new MultiAudioAction(activity);
         mProgramStartTimeMs = overlayFragment.getProgramStartTimeMs();
         if (mProgramStartTimeMs != INVALID_TIME) {
             mEnableBuffering = true;
         }
-        createControlsRowPresenter();
+        setPlaybackRowPresenter(onCreateRowPresenter());
     }
 
     void createControlsRow() {
@@ -99,17 +110,25 @@ class DvrPlaybackControlHelper extends PlaybackControlGlue {
                 (ArrayObjectAdapter) mPlaybackControlsRow.getSecondaryActionsAdapter();
     }
 
-    private void createControlsRowPresenter() {
+    @Override
+    protected void onCreatePrimaryActions(ArrayObjectAdapter primaryActionsAdapter) {
+        primaryActionsAdapter.add(mRewindAction);
+        primaryActionsAdapter.add(mPlayPauseAction);
+        primaryActionsAdapter.add(mFastForwardAction);
+    }
+
+    @Override
+    protected PlaybackRowPresenter onCreateRowPresenter() {
         AbstractDetailsDescriptionPresenter detailsPresenter =
                 new AbstractDetailsDescriptionPresenter() {
                     @Override
                     protected void onBindDescription(
                             AbstractDetailsDescriptionPresenter.ViewHolder viewHolder,
                             Object object) {
-                        PlaybackControlGlue glue = (PlaybackControlGlue) object;
-                        if (glue.hasValidMedia()) {
-                            viewHolder.getTitle().setText(glue.getMediaTitle());
-                            viewHolder.getSubtitle().setText(glue.getMediaSubtitle());
+                        PlaybackBaseControlGlue<?> glue = (PlaybackBaseControlGlue<?>) object;
+                        if (glue.isPrepared()) {
+                            viewHolder.getTitle().setText(glue.getTitle());
+                            viewHolder.getSubtitle().setText(glue.getSubtitle());
                         } else {
                             viewHolder.getTitle().setText("");
                             viewHolder.getSubtitle().setText("");
@@ -143,106 +162,94 @@ class DvrPlaybackControlHelper extends PlaybackControlGlue {
                 getContext().getColor(R.color.play_controls_progress_bar_watched));
         presenter.setBackgroundColor(
                 getContext().getColor(R.color.play_controls_body_background_enabled));
-        setControlsRowPresenter(presenter);
+        return presenter;
     }
 
     @Override
     public void onActionClicked(Action action) {
-        if (mReadyToControl) {
-            int trackType;
-            if (action.getId() == mClosedCaptioningAction.getId()) {
-                trackType = TvTrackInfo.TYPE_SUBTITLE;
-            } else if (action.getId() == AUDIO_ACTION_ID) {
-                trackType = TvTrackInfo.TYPE_AUDIO;
+        if (!mReadyToControl) {
+            return;
+        }
+        int trackType;
+        if (action.getId() == mClosedCaptioningAction.getId()) {
+            trackType = TvTrackInfo.TYPE_SUBTITLE;
+        } else if (action.getId() == AUDIO_ACTION_ID) {
+            trackType = TvTrackInfo.TYPE_AUDIO;
+        } else if (action == mPlayPauseAction) {
+            if (mPlaybackState == PlaybackState.STATE_PLAYING) {
+                pause();
             } else {
-                super.onActionClicked(action);
-                return;
+                play();
             }
-            ArrayList<TvTrackInfo> trackInfos = mFragment.getTracks(trackType);
-            if (!trackInfos.isEmpty()) {
-                showSideFragment(trackInfos, mFragment.getSelectedTrackId(trackType));
-            }
+            return;
+        } else if (action == mFastForwardAction) {
+            getPlayerAdapter().fastForward();
+            return;
+        } else if (action == mRewindAction) {
+            getPlayerAdapter().rewind();
+            return;
+        } else {
+            return;
+        }
+        ArrayList<TvTrackInfo> trackInfos = mFragment.getTracks(trackType);
+        if (!trackInfos.isEmpty()) {
+            showSideFragment(trackInfos, mFragment.getSelectedTrackId(trackType));
         }
     }
 
     @Override
     public boolean onKey(View v, int keyCode, KeyEvent event) {
-        return mReadyToControl && super.onKey(v, keyCode, event);
-    }
-
-    @Override
-    public boolean hasValidMedia() {
-        PlaybackState playbackState = mMediaController.getPlaybackState();
-        return playbackState != null;
-    }
-
-    @Override
-    public boolean isMediaPlaying() {
-        PlaybackState playbackState = mMediaController.getPlaybackState();
-        if (playbackState == null) {
+        if (!mReadyToControl) {
             return false;
         }
-        int state = playbackState.getState();
-        return state != PlaybackState.STATE_NONE
-                && state != PlaybackState.STATE_CONNECTING
-                && state != PlaybackState.STATE_PAUSED;
-    }
-
-    /** Returns the ID of the media under playback. */
-    public String getMediaId() {
-        MediaMetadata mediaMetadata = mMediaController.getMetadata();
-        return mediaMetadata == null
-                ? null
-                : mediaMetadata.getString(MediaMetadata.METADATA_KEY_MEDIA_ID);
-    }
-
-    @Override
-    public CharSequence getMediaTitle() {
-        MediaMetadata mediaMetadata = mMediaController.getMetadata();
-        return mediaMetadata == null
-                ? ""
-                : mediaMetadata.getString(MediaMetadata.METADATA_KEY_TITLE);
-    }
-
-    @Override
-    public CharSequence getMediaSubtitle() {
-        MediaMetadata mediaMetadata = mMediaController.getMetadata();
-        return mediaMetadata == null
-                ? ""
-                : mediaMetadata.getString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE);
-    }
-
-    @Override
-    public int getMediaDuration() {
-        MediaMetadata mediaMetadata = mMediaController.getMetadata();
-        return mediaMetadata == null
-                ? 0
-                : (int) mediaMetadata.getLong(MediaMetadata.METADATA_KEY_DURATION);
-    }
-
-    @Override
-    public Drawable getMediaArt() {
-        // Do not show the poster art on control row.
-        return null;
+        switch (keyCode) {
+            case KeyEvent.KEYCODE_BACK:
+            case KeyEvent.KEYCODE_ESCAPE:
+            case KeyEvent.KEYCODE_DPAD_UP:
+            case KeyEvent.KEYCODE_DPAD_DOWN:
+            case KeyEvent.KEYCODE_DPAD_LEFT:
+            case KeyEvent.KEYCODE_DPAD_RIGHT:
+                if (mPlaybackState == PlaybackState.STATE_FAST_FORWARDING
+                        || mPlaybackState == PlaybackState.STATE_REWINDING) {
+                    play();
+                    return keyCode == KeyEvent.KEYCODE_BACK
+                            || keyCode == KeyEvent.KEYCODE_ESCAPE;
+                }
+                return false;
+            default:
+                break;
+        }
+        if (event.getAction() != KeyEvent.ACTION_DOWN || event.isCanceled()) {
+            return false;
+        }
+        switch (keyCode) {
+            case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE:
+                if (mPlaybackState == PlaybackState.STATE_PLAYING) {
+                    pause();
+                } else {
+                    play();
+                }
+                return true;
+            case KeyEvent.KEYCODE_MEDIA_PLAY:
+                play();
+                return true;
+            case KeyEvent.KEYCODE_MEDIA_PAUSE:
+                pause();
+                return true;
+            case KeyEvent.KEYCODE_MEDIA_FAST_FORWARD:
+                getPlayerAdapter().fastForward();
+                return true;
+            case KeyEvent.KEYCODE_MEDIA_REWIND:
+                getPlayerAdapter().rewind();
+                return true;
+            default:
+                return false;
+        }
     }
 
     @Override
     public long getSupportedActions() {
         return ACTION_PLAY_PAUSE | ACTION_FAST_FORWARD | ACTION_REWIND;
-    }
-
-    @Override
-    public int getCurrentSpeedId() {
-        return mPlaybackSpeedId;
-    }
-
-    @Override
-    public int getCurrentPosition() {
-        PlaybackState playbackState = mMediaController.getPlaybackState();
-        if (playbackState == null) {
-            return 0;
-        }
-        return (int) playbackState.getPosition();
     }
 
     /** Unregister media controller's callback. */
@@ -291,29 +298,9 @@ class DvrPlaybackControlHelper extends PlaybackControlGlue {
         return mSecondaryActionsAdapter.size() != 0;
     }
 
-    @Override
-    public void play(int speedId) {
-        if (getCurrentSpeedId() == speedId) {
-            return;
-        }
-        if (speedId == PLAYBACK_SPEED_NORMAL) {
-            mTransportControls.play();
-        } else if (speedId <= -PLAYBACK_SPEED_FAST_L0) {
-            mTransportControls.rewind();
-        } else if (speedId >= PLAYBACK_SPEED_FAST_L0) {
-            mTransportControls.fastForward();
-        }
-    }
-
-    @Override
-    public void pause() {
-        mTransportControls.pause();
-    }
-
-    @Override
-    public void updateProgress() {
-        if (mEnableBuffering) {
-            super.updateProgress();
+    void updateProgress() {
+        if (mEnableBuffering && mPlaybackControlsRow != null) {
+            super.onUpdateProgress();
             long bufferedTimeMs = System.currentTimeMillis() - mProgramStartTimeMs;
             mPlaybackControlsRow.setBufferedPosition(bufferedTimeMs);
         }
@@ -322,12 +309,19 @@ class DvrPlaybackControlHelper extends PlaybackControlGlue {
     /** Notifies closed caption being enabled/disabled to update related UI. */
     void onSubtitleTrackStateChanged(boolean enabled) {
         mClosedCaptioningAction.setIndex(
-                enabled ? ClosedCaptioningAction.ON : ClosedCaptioningAction.OFF);
+                enabled ? ClosedCaptioningAction.INDEX_ON : ClosedCaptioningAction.INDEX_OFF);
+    }
+
+    private void setControlsOverlayAutoHide(boolean enabled) {
+        setControlsOverlayAutoHideEnabled(enabled);
+        if (getHost() != null) {
+            getHost().setControlsOverlayAutoHideEnabled(enabled);
+        }
     }
 
     private void onStateChanged(int state, long positionMs, int speedLevel) {
         if (DEBUG) Log.d(TAG, "onStateChanged");
-        getControlsRow().setCurrentTime((int) positionMs);
+        getControlsRow().setCurrentPosition(positionMs);
         if (state == mPlaybackState && mPlaybackSpeedLevel == speedLevel) {
             // Only position is changed, no need to update controls row
             return;
@@ -336,39 +330,53 @@ class DvrPlaybackControlHelper extends PlaybackControlGlue {
         // The only usage of them is to confirm if the state is changed or not.
         mPlaybackState = state;
         mPlaybackSpeedLevel = speedLevel;
+        int ffIndex = 0;
+        int rewindIndex = 0;
         switch (state) {
             case PlaybackState.STATE_PLAYING:
-                mPlaybackSpeedId = PLAYBACK_SPEED_NORMAL;
-                setFadingEnabled(true);
+                mPlayPauseAction.setIndex(PlayPauseAction.INDEX_PAUSE);
+                setControlsOverlayAutoHide(true);
                 mReadyToControl = true;
                 break;
             case PlaybackState.STATE_PAUSED:
-                mPlaybackSpeedId = PLAYBACK_SPEED_PAUSED;
-                setFadingEnabled(true);
+                mPlayPauseAction.setIndex(PlayPauseAction.INDEX_PLAY);
+                setControlsOverlayAutoHide(true);
                 mReadyToControl = true;
                 break;
             case PlaybackState.STATE_FAST_FORWARDING:
-                mPlaybackSpeedId = PLAYBACK_SPEED_FAST_L0 + speedLevel;
-                setFadingEnabled(false);
+                mPlayPauseAction.setIndex(PlayPauseAction.INDEX_PLAY);
+                ffIndex = Math.max(0, Math.min(1 + speedLevel, mFastForwardAction.getActionCount() - 1));
+                setControlsOverlayAutoHide(false);
                 mReadyToControl = true;
                 break;
             case PlaybackState.STATE_REWINDING:
-                mPlaybackSpeedId = -PLAYBACK_SPEED_FAST_L0 - speedLevel;
-                setFadingEnabled(false);
+                mPlayPauseAction.setIndex(PlayPauseAction.INDEX_PLAY);
+                rewindIndex = Math.max(0, Math.min(1 + speedLevel, mRewindAction.getActionCount() - 1));
+                setControlsOverlayAutoHide(false);
                 mReadyToControl = true;
                 break;
             case PlaybackState.STATE_CONNECTING:
-                setFadingEnabled(false);
+                mPlayPauseAction.setIndex(PlayPauseAction.INDEX_PLAY);
+                setControlsOverlayAutoHide(false);
                 mReadyToControl = false;
                 break;
             case PlaybackState.STATE_NONE:
+                mPlayPauseAction.setIndex(PlayPauseAction.INDEX_PLAY);
                 mReadyToControl = false;
                 break;
             default:
-                setFadingEnabled(true);
+                mPlayPauseAction.setIndex(PlayPauseAction.INDEX_PLAY);
+                setControlsOverlayAutoHide(true);
                 break;
         }
-        onStateChanged();
+        mFastForwardAction.setIndex(ffIndex);
+        mRewindAction.setIndex(rewindIndex);
+        ArrayObjectAdapter primaryAdapter =
+                (ArrayObjectAdapter) getControlsRow().getPrimaryActionsAdapter();
+        if (primaryAdapter != null) {
+            primaryAdapter.notifyArrayItemRangeChanged(0, primaryAdapter.size());
+        }
+        onPlayStateChanged();
     }
 
     private void showSideFragment(ArrayList<TvTrackInfo> trackInfos, String selectedTrackId) {
@@ -378,7 +386,7 @@ class DvrPlaybackControlHelper extends PlaybackControlGlue {
         DvrPlaybackSideFragment sideFragment = new DvrPlaybackSideFragment();
         sideFragment.setArguments(args);
         mFragment
-                .getFragmentManager()
+                .getParentFragmentManager()
                 .beginTransaction()
                 .hide(mFragment)
                 .replace(R.id.dvr_playback_side_fragment, sideFragment)
@@ -395,7 +403,89 @@ class DvrPlaybackControlHelper extends PlaybackControlGlue {
 
         @Override
         public void onMetadataChanged(MediaMetadata metadata) {
-            DvrPlaybackControlHelper.this.onMetadataChanged();
+            String title =
+                    metadata == null ? "" : metadata.getString(MediaMetadata.METADATA_KEY_TITLE);
+            String subtitle =
+                    metadata == null
+                            ? ""
+                            : metadata.getString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE);
+            setTitle(title != null ? title : "");
+            setSubtitle(subtitle != null ? subtitle : "");
+        }
+    }
+
+    private static class MediaControllerAdapter extends PlayerAdapter {
+        private final MediaController mMediaController;
+        private final TransportControls mTransportControls;
+        private final long mProgramStartTimeMs;
+        private final boolean mEnableBuffering;
+
+        MediaControllerAdapter(MediaController mediaController, long programStartTimeMs) {
+            mMediaController = mediaController;
+            mTransportControls = mediaController.getTransportControls();
+            mProgramStartTimeMs = programStartTimeMs;
+            mEnableBuffering = programStartTimeMs != INVALID_TIME;
+        }
+
+        @Override
+        public boolean isPrepared() {
+            return mMediaController.getPlaybackState() != null;
+        }
+
+        @Override
+        public boolean isPlaying() {
+            PlaybackState playbackState = mMediaController.getPlaybackState();
+            if (playbackState == null) {
+                return false;
+            }
+            int state = playbackState.getState();
+            return state != PlaybackState.STATE_NONE
+                    && state != PlaybackState.STATE_CONNECTING
+                    && state != PlaybackState.STATE_PAUSED;
+        }
+
+        @Override
+        public void play() {
+            mTransportControls.play();
+        }
+
+        @Override
+        public void pause() {
+            mTransportControls.pause();
+        }
+
+        @Override
+        public void fastForward() {
+            mTransportControls.fastForward();
+        }
+
+        @Override
+        public void rewind() {
+            mTransportControls.rewind();
+        }
+
+        @Override
+        public long getDuration() {
+            MediaMetadata mediaMetadata = mMediaController.getMetadata();
+            return mediaMetadata == null
+                    ? 0
+                    : mediaMetadata.getLong(MediaMetadata.METADATA_KEY_DURATION);
+        }
+
+        @Override
+        public long getCurrentPosition() {
+            PlaybackState playbackState = mMediaController.getPlaybackState();
+            return playbackState == null ? 0 : playbackState.getPosition();
+        }
+
+        @Override
+        public long getBufferedPosition() {
+            return mEnableBuffering ? System.currentTimeMillis() - mProgramStartTimeMs : 0;
+        }
+
+        @Override
+        public long getSupportedActions() {
+            return ACTION_PLAY_PAUSE | ACTION_FAST_FORWARD | ACTION_REWIND;
         }
     }
 

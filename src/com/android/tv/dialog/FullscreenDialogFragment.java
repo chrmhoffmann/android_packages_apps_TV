@@ -17,12 +17,14 @@
 package com.android.tv.dialog;
 
 import android.app.Dialog;
-import android.app.DialogFragment;
 import android.content.Context;
 import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.View;
+import androidx.activity.ComponentDialog;
+import androidx.activity.OnBackPressedCallback;
+import androidx.fragment.app.DialogFragment;
 import com.android.tv.MainActivity;
 import com.android.tv.R;
 
@@ -74,9 +76,18 @@ public class FullscreenDialogFragment extends SafeDismissDialogFragment {
         return mTrackerLabel;
     }
 
-    private class FullscreenDialog extends Dialog {
+    private class FullscreenDialog extends ComponentDialog {
         public FullscreenDialog(Context context, int theme) {
             super(context, theme);
+            getOnBackPressedDispatcher()
+                    .addCallback(
+                            this,
+                            new OnBackPressedCallback(true) {
+                                @Override
+                                public void handleOnBackPressed() {
+                                    mDialogView.onBackPressed();
+                                }
+                            });
         }
 
         @Override
@@ -89,11 +100,6 @@ public class FullscreenDialogFragment extends SafeDismissDialogFragment {
         public boolean dispatchKeyEvent(KeyEvent event) {
             boolean handled = super.dispatchKeyEvent(event);
             return handled || ((View) mDialogView).dispatchKeyEvent(event);
-        }
-
-        @Override
-        public void onBackPressed() {
-            mDialogView.onBackPressed();
         }
     }
 

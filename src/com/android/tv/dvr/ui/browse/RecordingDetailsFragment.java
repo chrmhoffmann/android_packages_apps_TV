@@ -17,12 +17,12 @@
 package com.android.tv.dvr.ui.browse;
 
 import android.os.Bundle;
-import androidx.leanback.app.DetailsFragment;
+import androidx.leanback.app.DetailsSupportFragment;
 import com.android.tv.TvSingletons;
 import com.android.tv.dvr.data.ScheduledRecording;
 import com.android.tv.ui.DetailsActivity;
 
-/** {@link DetailsFragment} for recordings in DVR. */
+/** {@link DetailsSupportFragment} for recordings in DVR. */
 abstract class RecordingDetailsFragment extends DvrDetailsFragment {
     private ScheduledRecording mRecording;
 

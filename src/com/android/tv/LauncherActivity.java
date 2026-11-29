@@ -52,6 +52,11 @@ public class LauncherActivity extends Activity {
                 createIntent(baseActivity, intentToLaunch, false), REQUEST_CODE_DEFAULT);
     }
 
+    /** Creates a safe wrapper intent that routes launch via {@link LauncherActivity}. */
+    public static Intent createSafeStartIntent(Context context, Intent intentToLaunch) {
+        return createIntent(context, intentToLaunch, false);
+    }
+
     private static Intent createIntent(
             Context context, Intent intentToLaunch, boolean requestResult) {
         Intent intent = new Intent(context, LauncherActivity.class);

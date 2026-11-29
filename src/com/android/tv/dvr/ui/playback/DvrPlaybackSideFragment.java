@@ -19,7 +19,7 @@ package com.android.tv.dvr.ui.playback;
 import android.media.tv.TvTrackInfo;
 import android.os.Bundle;
 import androidx.annotation.NonNull;
-import androidx.leanback.app.GuidedStepFragment;
+import androidx.leanback.app.GuidedStepSupportFragment;
 import androidx.leanback.widget.GuidedAction;
 import android.text.TextUtils;
 import android.transition.Transition;
@@ -32,7 +32,7 @@ import java.util.List;
 import java.util.Locale;
 
 /** Fragment for DVR playback closed-caption/multi-audio settings. */
-public class DvrPlaybackSideFragment extends GuidedStepFragment {
+public class DvrPlaybackSideFragment extends GuidedStepSupportFragment {
     /** The tag for passing track infos to side fragments. */
     public static final String TRACK_INFOS = "dvr_key_track_infos";
     /** The tag for passing selected track's ID to side fragments. */
@@ -54,7 +54,8 @@ public class DvrPlaybackSideFragment extends GuidedStepFragment {
         mSelectedTrackId = getArguments().getString(SELECTED_TRACK_ID);
         mOverlayFragment =
                 ((DvrPlaybackOverlayFragment)
-                        getFragmentManager().findFragmentById(R.id.dvr_playback_controls_fragment));
+                        getParentFragmentManager()
+                                .findFragmentById(R.id.dvr_playback_controls_fragment));
         super.onCreate(savedInstanceState);
     }
 
@@ -106,7 +107,7 @@ public class DvrPlaybackSideFragment extends GuidedStepFragment {
         int actionId = (int) action.getId();
         mSelectedTrack = actionId < 0 ? null : mTrackInfos.get(actionId);
         TvSettings.setDvrPlaybackTrackSettings(getContext(), mTrackType, mSelectedTrack);
-        getFragmentManager().popBackStack();
+        getParentFragmentManager().popBackStack();
     }
 
     @Override
@@ -115,7 +116,7 @@ public class DvrPlaybackSideFragment extends GuidedStepFragment {
         // Workaround: when overlay fragment is faded out, any focus will lost due to overlay
         // fragment's implementation. So we disable overlay fragment's fading here to prevent
         // losing focus while users are interacting with the side fragment.
-        mOverlayFragment.setFadingEnabled(false);
+        mOverlayFragment.setControlsOverlayAutoHideEnabled(false);
     }
 
     @Override
@@ -123,7 +124,7 @@ public class DvrPlaybackSideFragment extends GuidedStepFragment {
         super.onStop();
         // We disable fading of overlay fragment to prevent side fragment from losing focus,
         // therefore we should resume it here.
-        mOverlayFragment.setFadingEnabled(true);
+        mOverlayFragment.setControlsOverlayAutoHideEnabled(true);
         mOverlayFragment.selectTrack(mTrackType, mSelectedTrack);
     }
 
@@ -141,9 +142,9 @@ public class DvrPlaybackSideFragment extends GuidedStepFragment {
         super.onProvideFragmentTransitions();
         // Excludes the background scrim from transition to prevent the blinking caused by
         // hiding the overlay fragment and sliding in the side fragment at the same time.
-        Transition t = getEnterTransition();
-        if (t != null) {
-            t.excludeTarget(R.id.guidedstep_background, true);
+        Object t = getEnterTransition();
+        if (t instanceof Transition) {
+            ((Transition) t).excludeTarget(R.id.guidedstep_background, true);
         }
     }
 }

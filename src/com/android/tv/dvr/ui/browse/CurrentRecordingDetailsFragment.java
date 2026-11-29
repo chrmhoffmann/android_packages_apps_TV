@@ -26,6 +26,7 @@ import androidx.leanback.widget.SparseArrayObjectAdapter;
 
 import com.android.tv.R;
 import com.android.tv.TvSingletons;
+import com.android.tv.common.dagger.SupportFragmentInjection;
 import com.android.tv.dialog.HalfSizedDialogFragment;
 import com.android.tv.dvr.DvrDataManager;
 import com.android.tv.dvr.DvrManager;
@@ -34,8 +35,6 @@ import com.android.tv.dvr.data.RecordedProgram;
 import com.android.tv.dvr.data.ScheduledRecording;
 import com.android.tv.dvr.ui.DvrStopRecordingFragment;
 import com.android.tv.dvr.ui.DvrUiHelper;
-
-import dagger.android.AndroidInjection;
 
 import javax.inject.Inject;
 
@@ -79,7 +78,7 @@ public class CurrentRecordingDetailsFragment extends RecordingDetailsFragment {
 
     @Override
     public void onAttach(Context context) {
-        AndroidInjection.inject(this);
+        SupportFragmentInjection.inject(this);
         super.onAttach(context);
         mDvrDataManger = TvSingletons.getSingletons(context).getDvrDataManager();
         mDvrDataManger.addScheduledRecordingListener(mScheduledRecordingListener);

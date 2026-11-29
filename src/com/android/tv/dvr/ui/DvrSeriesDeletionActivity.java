@@ -16,11 +16,11 @@
 
 package com.android.tv.dvr.ui;
 
-import android.app.Activity;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import androidx.annotation.NonNull;
-import androidx.leanback.app.GuidedStepFragment;
+import androidx.fragment.app.FragmentActivity;
+import androidx.leanback.app.GuidedStepSupportFragment;
 import android.util.Log;
 import android.widget.Toast;
 import com.android.tv.R;
@@ -31,7 +31,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Activity to show details view in DVR. */
-public class DvrSeriesDeletionActivity extends Activity {
+public class DvrSeriesDeletionActivity extends FragmentActivity {
     private static final String TAG = "DvrSeriesDeletionActivity";
 
     /** Name of series id added to the Intent. */
@@ -53,7 +53,8 @@ public class DvrSeriesDeletionActivity extends Activity {
                     getIntent().getLongExtra(SERIES_RECORDING_ID, INVALID_SERIES_RECORDING_ID);
             DvrSeriesDeletionFragment deletionFragment = new DvrSeriesDeletionFragment();
             deletionFragment.setArguments(getIntent().getExtras());
-            GuidedStepFragment.addAsRoot(this, deletionFragment, R.id.dvr_settings_view_frame);
+            GuidedStepSupportFragment.addAsRoot(
+                    this, deletionFragment, R.id.dvr_settings_view_frame);
         }
     }
 

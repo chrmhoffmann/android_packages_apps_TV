@@ -24,15 +24,14 @@ import android.os.Bundle;
 import android.util.Log;
 import com.android.tv.R;
 import com.android.tv.Starter;
+import com.android.tv.common.dagger.DaggerFragmentActivity;
 import com.android.tv.dialog.PinDialogFragment.OnPinCheckedListener;
 import com.android.tv.dvr.data.RecordedProgram;
 import com.android.tv.util.Utils;
-import dagger.android.AndroidInjection;
 import dagger.android.ContributesAndroidInjector;
-import dagger.android.DaggerActivity;
 
 /** Activity to play a {@link RecordedProgram}. */
-public class DvrPlaybackActivity extends DaggerActivity implements OnPinCheckedListener {
+public class DvrPlaybackActivity extends DaggerFragmentActivity implements OnPinCheckedListener {
     private static final String TAG = "DvrPlaybackActivity";
     private static final boolean DEBUG = false;
 
@@ -41,7 +40,6 @@ public class DvrPlaybackActivity extends DaggerActivity implements OnPinCheckedL
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        AndroidInjection.inject(this);
         Starter.start(this);
         if (DEBUG) Log.d(TAG, "onCreate");
         super.onCreate(savedInstanceState);
@@ -49,7 +47,8 @@ public class DvrPlaybackActivity extends DaggerActivity implements OnPinCheckedL
         setContentView(R.layout.activity_dvr_playback);
         mOverlayFragment =
                 (DvrPlaybackOverlayFragment)
-                        getFragmentManager().findFragmentById(R.id.dvr_playback_controls_fragment);
+                        getSupportFragmentManager()
+                                .findFragmentById(R.id.dvr_playback_controls_fragment);
     }
 
     @Override

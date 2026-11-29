@@ -19,12 +19,12 @@ package com.android.tv.ui.sidepanel;
 import android.animation.Animator;
 import android.animation.AnimatorInflater;
 import android.animation.AnimatorListenerAdapter;
-import android.app.Activity;
-import android.app.FragmentManager;
-import android.app.FragmentTransaction;
 import android.view.View;
 import android.view.ViewTreeObserver;
 import android.view.accessibility.AccessibilityManager.AccessibilityStateChangeListener;
+import androidx.fragment.app.FragmentActivity;
+import androidx.fragment.app.FragmentManager;
+import androidx.fragment.app.FragmentTransaction;
 import com.android.tv.R;
 import com.android.tv.ui.hideable.AutoHideScheduler;
 
@@ -32,7 +32,7 @@ import com.android.tv.ui.hideable.AutoHideScheduler;
 public class SideFragmentManager implements AccessibilityStateChangeListener {
     private static final String FIRST_BACKSTACK_RECORD_NAME = "0";
 
-    private final Activity mActivity;
+    private final FragmentActivity mActivity;
     private final FragmentManager mFragmentManager;
     private final Runnable mPreShowRunnable;
     private final Runnable mPostHideRunnable;
@@ -50,9 +50,9 @@ public class SideFragmentManager implements AccessibilityStateChangeListener {
     private final long mShowDurationMillis;
 
     public SideFragmentManager(
-            Activity activity, Runnable preShowRunnable, Runnable postHideRunnable) {
+            FragmentActivity activity, Runnable preShowRunnable, Runnable postHideRunnable) {
         mActivity = activity;
-        mFragmentManager = mActivity.getFragmentManager();
+        mFragmentManager = mActivity.getSupportFragmentManager();
         mPreShowRunnable = preShowRunnable;
         mPostHideRunnable = postHideRunnable;
 

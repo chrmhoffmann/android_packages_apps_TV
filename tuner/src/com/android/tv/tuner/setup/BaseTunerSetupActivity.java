@@ -16,11 +16,11 @@
 
 package com.android.tv.tuner.setup;
 
-import android.app.Fragment;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
+import androidx.fragment.app.Fragment;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -254,7 +254,7 @@ public abstract class BaseTunerSetupActivity extends SetupActivity {
             case ScanFragment.ACTION_CATEGORY:
                 switch (actionId) {
                     case ScanFragment.ACTION_CANCEL:
-                        getFragmentManager().popBackStack();
+                        getSupportFragmentManager().popBackStack();
                         return true;
                     case ScanFragment.ACTION_FINISH:
                         mTunerHalCreator.clear();

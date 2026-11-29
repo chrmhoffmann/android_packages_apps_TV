@@ -16,7 +16,7 @@
 
 package com.android.tv.ui.sidepanel.parentalcontrols;
 
-import android.app.Activity;
+import android.content.Context;
 import android.graphics.drawable.Drawable;
 import android.media.tv.TvContentRating;
 import android.os.Bundle;
@@ -28,6 +28,7 @@ import android.widget.ImageView;
 
 import com.android.tv.MainActivity;
 import com.android.tv.R;
+import com.android.tv.common.dagger.SupportFragmentInjection;
 import com.android.tv.dialog.WebDialogFragment;
 import com.android.tv.license.LicenseUtils;
 import com.android.tv.parental.ContentRatingSystem;
@@ -42,8 +43,6 @@ import com.android.tv.util.TvSettings;
 import com.android.tv.util.TvSettings.ContentRatingLevel;
 
 import com.google.common.collect.ImmutableList;
-
-import dagger.android.AndroidInjection;
 
 import com.android.tv.common.flags.LegacyFlags;
 
@@ -171,9 +170,9 @@ public class RatingsFragment extends SideFragment {
     }
 
     @Override
-    public void onAttach(Activity activity) {
-        AndroidInjection.inject(this);
-        super.onAttach(activity);
+    public void onAttach(Context context) {
+        SupportFragmentInjection.inject(this);
+        super.onAttach(context);
         if (mLegacyFlags.enableUnratedContentSettings()) {
             mBlockUnratedItem =
                     new CheckBoxItem(

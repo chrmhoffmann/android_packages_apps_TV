@@ -16,7 +16,6 @@
 
 package com.android.tv.dvr.ui;
 
-import android.app.DialogFragment;
 import android.content.Context;
 import android.os.Bundle;
 
@@ -33,14 +32,15 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
-import androidx.leanback.app.GuidedStepFragment;
+import androidx.fragment.app.DialogFragment;
+import androidx.leanback.app.GuidedStepSupportFragment;
 import androidx.leanback.widget.GuidanceStylist.Guidance;
 import androidx.leanback.widget.GuidedAction;
 import androidx.leanback.widget.GuidedActionsStylist;
 
 /** Fragment for DVR recording settings. */
 @SuppressWarnings("AndroidApiChecker") // TODO(b/32513850) remove when error prone is updated
-public class DvrRecordingSettingsFragment extends GuidedStepFragment {
+public class DvrRecordingSettingsFragment extends GuidedStepSupportFragment {
     private static final String TAG = "RecordingSettingsFragment";
 
     private static final long ACTION_ID_START_EARLY = 100;
@@ -170,12 +170,12 @@ public class DvrRecordingSettingsFragment extends GuidedStepFragment {
                         customizedProgram.getStartTimeUtcMillis(),
                         customizedProgram.getEndTimeUtcMillis());
                 dismissDialog();
-                finishGuidedStepFragments();
+                finishGuidedStepSupportFragments();
             } else {
                 DvrUiHelper.showScheduleConflictDialog(getActivity(), customizedProgram);
             }
         } else if (actionId == GuidedAction.ACTION_ID_CANCEL) {
-            finishGuidedStepFragments();
+            finishGuidedStepSupportFragments();
         }
     }
 

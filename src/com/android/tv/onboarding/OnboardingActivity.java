@@ -16,7 +16,6 @@
 
 package com.android.tv.onboarding;
 
-import android.app.Fragment;
 import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.Context;
@@ -24,7 +23,10 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.media.tv.TvInputInfo;
 import android.os.Bundle;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
+import androidx.fragment.app.Fragment;
 import android.util.Log;
 import android.widget.Toast;
 
@@ -55,7 +57,9 @@ public class OnboardingActivity extends SetupActivity {
 
     private static final int SHOW_RIPPLE_DURATION_MS = 266;
 
-    private static final int REQUEST_CODE_START_SETUP_ACTIVITY = 1;
+    private final ActivityResultLauncher<Intent> mSetupActivityLauncher =
+            registerForActivityResult(
+                    new ActivityResultContracts.StartActivityForResult(), result -> {});
 
     @Inject ChannelDataManager mChannelDataManager;
     private TvInputManagerHelper mInputManager;
@@ -213,7 +217,7 @@ public class OnboardingActivity extends SetupActivity {
                                 // permission for writing EPG data.
                                 SetupUtils.grantEpgPermission(
                                         this, input.getServiceInfo().packageName);
-                                startActivityForResult(intent, REQUEST_CODE_START_SETUP_ACTIVITY);
+                                mSetupActivityLauncher.launch(intent);
                             } catch (ActivityNotFoundException e) {
                                 Toast.makeText(
                                                 this,

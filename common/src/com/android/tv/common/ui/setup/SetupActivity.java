@@ -16,20 +16,20 @@
 
 package com.android.tv.common.ui.setup;
 
-import android.app.Fragment;
-import android.app.FragmentTransaction;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Message;
 import androidx.annotation.NonNull;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentTransaction;
 import android.transition.Transition;
 import android.transition.TransitionInflater;
 import android.view.View;
 import com.android.tv.common.R;
 import com.android.tv.common.WeakHandler;
+import com.android.tv.common.dagger.DaggerFragmentActivity;
 import com.android.tv.common.ui.setup.animation.SetupAnimationHelper;
-import dagger.android.DaggerActivity;
 
 /**
  * Setup activity for onboarding screens or TIS.
@@ -37,7 +37,8 @@ import dagger.android.DaggerActivity;
  * <p>The inherited class should add theme {@code Theme.Setup.GuidedStep} to its definition in
  * AndroidManifest.xml.
  */
-public abstract class SetupActivity extends DaggerActivity implements OnActionClickListener {
+public abstract class SetupActivity extends DaggerFragmentActivity
+        implements OnActionClickListener {
     private static final int MSG_EXECUTE_ACTION = 1;
 
     private boolean mShowInitialFragment = true;
@@ -87,7 +88,7 @@ public abstract class SetupActivity extends DaggerActivity implements OnActionCl
 
     /** Shows the given fragment. */
     protected FragmentTransaction showFragment(Fragment fragment, boolean addToBackStack) {
-        FragmentTransaction ft = getFragmentManager().beginTransaction();
+        FragmentTransaction ft = getSupportFragmentManager().beginTransaction();
         if (fragment instanceof SetupFragment) {
             int[] sharedElements = ((SetupFragment) fragment).getSharedElementIds();
             if (sharedElements != null && sharedElements.length > 0) {

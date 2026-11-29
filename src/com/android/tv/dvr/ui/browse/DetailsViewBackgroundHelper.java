@@ -18,7 +18,6 @@ package com.android.tv.dvr.ui.browse;
 
 import android.app.Activity;
 import android.graphics.drawable.BitmapDrawable;
-import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Handler;
 import android.os.Looper;
@@ -74,13 +73,6 @@ public class DetailsViewBackgroundHelper {
     public void setBackgroundColor(int color) {
         if (mBackgroundManager.isAttached()) {
             mBackgroundManager.setColor(color);
-        }
-    }
-
-    /** Sets the background scrim. */
-    public void setScrim(int color) {
-        if (mBackgroundManager.isAttached()) {
-            mBackgroundManager.setDimLayer(new ColorDrawable(color));
         }
     }
 }

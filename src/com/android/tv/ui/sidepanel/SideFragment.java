@@ -16,7 +16,7 @@
 
 package com.android.tv.ui.sidepanel;
 
-import android.app.Fragment;
+import androidx.fragment.app.Fragment;
 import android.content.Context;
 import android.graphics.drawable.RippleDrawable;
 import android.os.Bundle;

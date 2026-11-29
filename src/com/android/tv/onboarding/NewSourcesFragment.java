@@ -16,13 +16,13 @@
 
 package com.android.tv.onboarding;
 
-import android.app.Fragment;
 import android.os.Bundle;
 import android.transition.Slide;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import androidx.fragment.app.Fragment;
 import com.android.tv.R;
 import com.android.tv.TvSingletons;
 import com.android.tv.common.ui.setup.SetupActionHelper;

@@ -19,7 +19,7 @@ package com.android.tv.dvr.ui;
 import android.content.Context;
 import android.media.tv.TvInputManager;
 import android.os.Bundle;
-import androidx.leanback.app.GuidedStepFragment;
+import androidx.leanback.app.GuidedStepSupportFragment;
 import androidx.leanback.widget.GuidanceStylist.Guidance;
 import androidx.leanback.widget.GuidedAction;
 import androidx.leanback.widget.GuidedActionsStylist;
@@ -44,7 +44,7 @@ import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 /** Fragment for DVR series recording settings. */
-public class DvrSeriesDeletionFragment extends GuidedStepFragment {
+public class DvrSeriesDeletionFragment extends GuidedStepSupportFragment {
     private static final long WATCHED_TIME_UNIT_THRESHOLD = TimeUnit.MINUTES.toMillis(2);
 
     // Since recordings' IDs are used as its check actions' IDs, which are random positive numbers,
@@ -84,7 +84,7 @@ public class DvrSeriesDeletionFragment extends GuidedStepFragment {
                             getString(R.string.dvr_series_deletion_no_recordings),
                             Toast.LENGTH_LONG)
                     .show();
-            finishGuidedStepFragments();
+            finishGuidedStepSupportFragments();
             return;
         }
         Collections.sort(mRecordings, RecordedProgram.EPISODE_COMPARATOR);
@@ -163,7 +163,7 @@ public class DvrSeriesDeletionFragment extends GuidedStepFragment {
         if (actionId == ACTION_ID_DELETE) {
             delete();
         } else if (actionId == GuidedAction.ACTION_ID_CANCEL) {
-            finishGuidedStepFragments();
+            finishGuidedStepSupportFragments();
         } else if (actionId == ACTION_ID_SELECT_WATCHED) {
             for (GuidedAction guidedAction : getActions()) {
                 if (guidedAction.getCheckSetId() == GuidedAction.CHECKBOX_CHECK_SET_ID) {
@@ -242,7 +242,7 @@ public class DvrSeriesDeletionFragment extends GuidedStepFragment {
                                         mRecordings.size()),
                         Toast.LENGTH_LONG)
                 .show();
-        finishGuidedStepFragments();
+        finishGuidedStepSupportFragments();
     }
 
     private String getWatchedString(long watchedPositionMs, long durationMs) {

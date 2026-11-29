@@ -16,9 +16,9 @@
 
 package com.android.tv.dialog;
 
-import android.app.DialogFragment;
 import android.os.Bundle;
 import androidx.annotation.Nullable;
+import androidx.fragment.app.DialogFragment;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.LayoutInflater;

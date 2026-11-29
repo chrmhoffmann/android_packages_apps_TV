@@ -18,10 +18,12 @@ package com.android.tv;
 
 import static com.android.tv.common.feature.SystemAppFeature.SYSTEM_APP_FEATURE;
 
-import android.app.Activity;
 import android.app.PendingIntent;
 import android.app.PictureInPictureParams;
 import android.app.SearchManager;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.fragment.app.FragmentActivity;
 import android.content.ActivityNotFoundException;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
@@ -193,7 +195,7 @@ import javax.inject.Inject;
 import javax.inject.Provider;
 
 /** The main activity for the TV app. */
-public class MainActivity extends Activity
+public class MainActivity extends FragmentActivity
         implements OnActionClickListener,
                 OnPinCheckedListener,
                 ChannelChanger,
@@ -373,6 +375,18 @@ public class MainActivity extends Activity
     private IAppManager mIAppManager;
 
     private final Handler mHandler = new MainActivityHandler(this);
+
+    private final ActivityResultLauncher<Intent> mSetupActivityLauncher =
+            registerForActivityResult(
+                    new ActivityResultContracts.StartActivityForResult(),
+                    result ->
+                            handleSetupActivityResult(
+                                    result.getResultCode(), result.getData()));
+
+    private final ActivityResultLauncher<Intent> mSafeActivityLauncher =
+            registerForActivityResult(
+                    new ActivityResultContracts.StartActivityForResult(),
+                    result -> showLauncherErrorIfPresent(result.getData()));
     private final Set<OnActionClickListener> mOnActionClickListeners = new ArraySet<>();
 
     private final BroadcastReceiver mBroadcastReceiver =
@@ -1165,7 +1179,8 @@ public class MainActivity extends Activity
             mInputIdUnderSetup = input.getId();
             mIsSetupActivityCalledByPopup = calledByPopup;
             stopTv("startSetupActivity()");
-            startActivityForResult(intent, REQUEST_CODE_START_SETUP_ACTIVITY);
+            mOtherActivityLaunched = true;
+            mSetupActivityLauncher.launch(intent);
         } catch (ActivityNotFoundException e) {
             mInputIdUnderSetup = null;
             Toast.makeText(
@@ -1286,7 +1301,8 @@ public class MainActivity extends Activity
      * @see LauncherActivity
      */
     public void startActivitySafe(Intent intent) {
-        LauncherActivity.startActivitySafe(this, intent);
+        mOtherActivityLaunched = true;
+        mSafeActivityLauncher.launch(LauncherActivity.createSafeStartIntent(this, intent));
     }
 
     /** Show settings fragment. */
@@ -1383,42 +1399,36 @@ public class MainActivity extends Activity
                 || mTvView.isBlocked();
     }
 
-    @Override
-    public void onActivityResult(int requestCode, int resultCode, Intent data) {
-        switch (requestCode) {
-            case REQUEST_CODE_START_SETUP_ACTIVITY:
-                if (resultCode == RESULT_OK) {
-                    int count = mChannelDataManager.getChannelCountForInput(mInputIdUnderSetup);
-                    String text;
-                    if (count > 0) {
-                        text =
-                                getResources()
-                                        .getQuantityString(
-                                                R.plurals.msg_channel_added, count, count);
-                    } else {
-                        text = getString(R.string.msg_no_channel_added);
-                    }
-                    Toast.makeText(MainActivity.this, text, Toast.LENGTH_SHORT).show();
-                    mInputIdUnderSetup = null;
-                    if (mChannelTuner.getCurrentChannel() == null) {
-                        mChannelTuner.moveToAdjacentBrowsableChannel(true);
-                    }
-                    if (mTunePending) {
-                        tune(true);
-                    }
-                } else {
-                    mInputIdUnderSetup = null;
-                }
-                if (!mIsSetupActivityCalledByPopup) {
-                    mOverlayManager.getSideFragmentManager().showSidePanel(false);
-                }
-                break;
-            case REQUEST_CODE_NOW_PLAYING:
-                // nothing needs to be done.  onResume will restore everything.
-                break;
-            default:
-                // do nothing
+    private void handleSetupActivityResult(int resultCode, @Nullable Intent data) {
+        if (resultCode == RESULT_OK) {
+            int count = mChannelDataManager.getChannelCountForInput(mInputIdUnderSetup);
+            String text;
+            if (count > 0) {
+                text =
+                        getResources()
+                                .getQuantityString(
+                                        R.plurals.msg_channel_added, count, count);
+            } else {
+                text = getString(R.string.msg_no_channel_added);
+            }
+            Toast.makeText(MainActivity.this, text, Toast.LENGTH_SHORT).show();
+            mInputIdUnderSetup = null;
+            if (mChannelTuner.getCurrentChannel() == null) {
+                mChannelTuner.moveToAdjacentBrowsableChannel(true);
+            }
+            if (mTunePending) {
+                tune(true);
+            }
+        } else {
+            mInputIdUnderSetup = null;
         }
+        if (!mIsSetupActivityCalledByPopup) {
+            mOverlayManager.getSideFragmentManager().showSidePanel(false);
+        }
+        showLauncherErrorIfPresent(data);
+    }
+
+    private void showLauncherErrorIfPresent(@Nullable Intent data) {
         if (data != null) {
             String errorMessage = data.getStringExtra(LauncherActivity.ERROR_MESSAGE);
             if (!TextUtils.isEmpty(errorMessage)) {
@@ -1998,7 +2008,7 @@ public class MainActivity extends Activity
     }
 
     public void showProgramGuideSearchFragment() {
-        getFragmentManager()
+        getSupportFragmentManager()
                 .beginTransaction()
                 .replace(R.id.fragment_container, mSearchFragment)
                 .addToBackStack(null)
@@ -2171,15 +2181,15 @@ public class MainActivity extends Activity
         }
         if (mSearchFragment.isVisible()) {
             if (keyCode == KeyEvent.KEYCODE_BACK) {
-                getFragmentManager().popBackStack();
+                getSupportFragmentManager().popBackStack();
                 return true;
             }
             return super.onKeyUp(keyCode, event);
         }
         if (keyCode == KeyEvent.KEYCODE_BACK) {
             // When the event is from onUnhandledInputEvent, onBackPressed is not automatically
-            // called. Therefore, we need to explicitly call onBackPressed().
-            onBackPressed();
+            // called. Therefore, we need to explicitly dispatch it.
+            getOnBackPressedDispatcher().onBackPressed();
             return true;
         }
 
@@ -2382,7 +2392,7 @@ public class MainActivity extends Activity
             if (keyCode == KeyEvent.KEYCODE_BACK) {
                 // It takes long time for TV app to finish, so stop TV first.
                 stopAll();
-                super.onBackPressed();
+                getOnBackPressedDispatcher().onBackPressed();
                 return true;
             }
         }
@@ -2522,12 +2532,6 @@ public class MainActivity extends Activity
     /** Set the main TV view which holds HDMI-CEC active source based on the sound mode */
     private void restoreMainTvView() {
         mTvView.setMain();
-    }
-
-    @Override
-    public void startActivityForResult(Intent intent, int requestCode) {
-        mOtherActivityLaunched = true;
-        super.startActivityForResult(intent, requestCode);
     }
 
     public List<TvTrackInfo> getTracks(int type) {

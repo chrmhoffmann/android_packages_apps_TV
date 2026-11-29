@@ -18,9 +18,6 @@ package com.android.tv.dialog;
 
 import android.app.AlertDialog;
 import android.app.Dialog;
-import android.app.LoaderManager;
-import android.content.CursorLoader;
-import android.content.Loader;
 import android.database.Cursor;
 import android.media.tv.TvContract;
 import android.os.Bundle;
@@ -29,6 +26,9 @@ import android.view.View;
 import android.widget.ListView;
 import android.widget.SimpleCursorAdapter;
 import android.widget.TextView;
+import androidx.loader.app.LoaderManager;
+import androidx.loader.content.CursorLoader;
+import androidx.loader.content.Loader;
 import com.android.tv.MainActivity;
 import com.android.tv.R;
 import com.android.tv.data.ChannelDataManager;
@@ -46,7 +46,7 @@ public class RecentlyWatchedDialogFragment extends SafeDismissDialogFragment
 
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
-        getLoaderManager().initLoader(0, null, this);
+        LoaderManager.getInstance(this).initLoader(0, null, this);
 
         final ChannelDataManager dataChannelManager =
                 ((MainActivity) getActivity()).getChannelDataManager();

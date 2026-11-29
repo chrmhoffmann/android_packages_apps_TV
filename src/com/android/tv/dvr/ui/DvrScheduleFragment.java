@@ -22,13 +22,14 @@ import android.os.Bundle;
 import androidx.annotation.NonNull;
 import android.text.format.DateUtils;
 
-import androidx.leanback.app.GuidedStepFragment;
+import androidx.leanback.app.GuidedStepSupportFragment;
 import androidx.leanback.widget.GuidanceStylist.Guidance;
 import androidx.leanback.widget.GuidedAction;
 
 import com.android.tv.R;
 import com.android.tv.TvSingletons;
 import com.android.tv.common.SoftPreconditions;
+import com.android.tv.common.dagger.SupportFragmentInjection;
 import com.android.tv.common.flags.DvrFlags;
 import com.android.tv.data.ProgramImpl;
 import com.android.tv.dvr.DvrManager;
@@ -40,7 +41,6 @@ import java.util.Collections;
 import java.util.List;
 
 import javax.inject.Inject;
-import dagger.android.AndroidInjection;
 
 /**
  * A fragment which asks the user the type of the recording.
@@ -85,7 +85,7 @@ public class DvrScheduleFragment extends DvrGuidedStepFragment {
 
     @Override
     public void onAttach(Context context) {
-        AndroidInjection.inject(this);
+        SupportFragmentInjection.inject(this);
         super.onAttach(context);
     }
 
@@ -149,12 +149,12 @@ public class DvrScheduleFragment extends DvrGuidedStepFragment {
                             mProgram.getEndTimeUtcMillis());
                     dismissDialog();
                 } else {
-                    GuidedStepFragment fragment = new DvrProgramConflictFragment();
+                    GuidedStepSupportFragment fragment = new DvrProgramConflictFragment();
                     Bundle args = new Bundle();
                     args.putParcelable(DvrHalfSizedDialogFragment.KEY_PROGRAM, mProgram);
                     fragment.setArguments(args);
-                    GuidedStepFragment.add(getFragmentManager(), fragment, R.id
-                            .halfsized_dialog_host);
+                    GuidedStepSupportFragment.add(
+                            getParentFragmentManager(), fragment, R.id.halfsized_dialog_host);
                 }
             }
         } else if (action.getId() == ACTION_RECORD_SERIES) {

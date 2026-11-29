@@ -17,12 +17,12 @@
 package com.android.tv.ui;
 
 import android.content.Context;
-import androidx.leanback.app.GuidedStepFragment;
+import androidx.leanback.app.GuidedStepSupportFragment;
 import androidx.leanback.widget.GuidedAction;
 import androidx.leanback.widget.GuidedActionsStylist;
 import com.android.tv.R;
 
-/** Extended stylist class used for {@link GuidedStepFragment} with divider support. */
+/** Extended stylist class used for {@link GuidedStepSupportFragment} with divider support. */
 public class GuidedActionsStylistWithDivider extends GuidedActionsStylist {
     /** ID used mark a divider. */
     public static final int ACTION_DIVIDER = -100;
@@ -46,7 +46,7 @@ public class GuidedActionsStylistWithDivider extends GuidedActionsStylist {
     }
 
     /**
-     * Creates a divider for {@link GuidedStepFragment}, targeted fragments must use {@link
+     * Creates a divider for {@link GuidedStepSupportFragment}, targeted fragments must use {@link
      * GuidedActionsStylistWithDivider} as its actions' stylist for divider to work.
      */
     public static GuidedAction createDividerAction(Context context) {

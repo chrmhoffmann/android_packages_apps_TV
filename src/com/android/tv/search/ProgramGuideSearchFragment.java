@@ -20,7 +20,7 @@ import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.drawable.BitmapDrawable;
 import android.os.Bundle;
-import androidx.leanback.app.SearchFragment;
+import androidx.leanback.app.SearchSupportFragment;
 import androidx.leanback.widget.ArrayObjectAdapter;
 import androidx.leanback.widget.HeaderItem;
 import androidx.leanback.widget.ImageCardView;
@@ -44,7 +44,7 @@ import com.android.tv.common.util.PermissionUtils;
 import com.android.tv.util.images.ImageLoader;
 import java.util.List;
 
-public class ProgramGuideSearchFragment extends SearchFragment {
+public class ProgramGuideSearchFragment extends SearchSupportFragment {
     private static final String TAG = "ProgramGuideSearch";
     private static final boolean DEBUG = false;
     private static final int SEARCH_RESULT_MAX = 10;
@@ -134,7 +134,7 @@ public class ProgramGuideSearchFragment extends SearchFragment {
                         RowPresenter.ViewHolder viewHolder1,
                         Row row) {
                     LocalSearchProvider.SearchResult result = (LocalSearchProvider.SearchResult) o;
-                    mMainActivity.getFragmentManager().popBackStack();
+                    mMainActivity.getSupportFragmentManager().popBackStack();
                     mMainActivity.tuneToChannel(
                             mMainActivity
                                     .getChannelDataManager()

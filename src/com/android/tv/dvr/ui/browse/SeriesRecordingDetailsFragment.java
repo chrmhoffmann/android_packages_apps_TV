@@ -22,12 +22,12 @@ import android.media.tv.TvInputManager;
 import android.os.Bundle;
 import androidx.annotation.Nullable;
 import android.text.TextUtils;
-import androidx.leanback.app.DetailsFragment;
+import androidx.leanback.app.DetailsSupportFragment;
 import androidx.leanback.widget.Action;
 import androidx.leanback.widget.ArrayObjectAdapter;
 import androidx.leanback.widget.ClassPresenterSelector;
 import androidx.leanback.widget.DetailsOverviewRow;
-import androidx.leanback.widget.DetailsOverviewRowPresenter;
+import androidx.leanback.widget.FullWidthDetailsOverviewRowPresenter;
 import androidx.leanback.widget.HeaderItem;
 import androidx.leanback.widget.ListRow;
 import androidx.leanback.widget.OnActionClickedListener;
@@ -47,7 +47,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
-/** {@link DetailsFragment} for series recording in DVR. */
+/** {@link DetailsSupportFragment} for series recording in DVR. */
 public class SeriesRecordingDetailsFragment extends DvrDetailsFragment
         implements DvrDataManager.SeriesRecordingListener, DvrDataManager.RecordedProgramListener {
     private static final int ACTION_WATCH = 1;
@@ -152,7 +152,7 @@ public class SeriesRecordingDetailsFragment extends DvrDetailsFragment
 
     @Override
     protected PresenterSelector onCreatePresenterSelector(
-            DetailsOverviewRowPresenter rowPresenter) {
+            FullWidthDetailsOverviewRowPresenter rowPresenter) {
         ClassPresenterSelector presenterSelector = new ClassPresenterSelector();
         presenterSelector.addClassPresenter(DetailsOverviewRow.class, rowPresenter);
         presenterSelector.addClassPresenter(ListRow.class, new DvrListRowPresenter(getContext()));

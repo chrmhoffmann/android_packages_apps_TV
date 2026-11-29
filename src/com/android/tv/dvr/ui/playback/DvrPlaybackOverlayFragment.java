@@ -16,7 +16,7 @@
 
 package com.android.tv.dvr.ui.playback;
 
-import android.app.Fragment;
+import androidx.fragment.app.Fragment;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Rect;
@@ -30,8 +30,8 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.Toast;
-import androidx.leanback.app.PlaybackFragment;
-import androidx.leanback.app.PlaybackFragmentGlueHost;
+import androidx.leanback.app.PlaybackSupportFragment;
+import androidx.leanback.app.PlaybackSupportFragmentGlueHost;
 import androidx.leanback.widget.ArrayObjectAdapter;
 import androidx.leanback.widget.BaseOnItemViewClickedListener;
 import androidx.leanback.widget.ClassPresenterSelector;
@@ -55,13 +55,13 @@ import com.android.tv.ui.AppLayerTvView;
 import com.android.tv.util.TvSettings;
 import com.android.tv.util.TvTrackInfoUtils;
 import com.android.tv.util.Utils;
-import dagger.android.AndroidInjection;
+import com.android.tv.common.dagger.SupportFragmentInjection;
 import com.android.tv.common.flags.LegacyFlags;
 import java.util.ArrayList;
 import java.util.List;
 import javax.inject.Inject;
 
-public class DvrPlaybackOverlayFragment extends PlaybackFragment {
+public class DvrPlaybackOverlayFragment extends PlaybackSupportFragment {
     // TODO: Handles audio focus. Deals with block and ratings.
     private static final String TAG = "DvrPlaybackOverlayFrag";
     private static final boolean DEBUG = false;
@@ -109,7 +109,7 @@ public class DvrPlaybackOverlayFragment extends PlaybackFragment {
         if (DEBUG) {
             Log.d(TAG, "onAttach");
         }
-        AndroidInjection.inject(this);
+        SupportFragmentInjection.inject(this);
         super.onAttach(context);
     }
 
@@ -156,8 +156,8 @@ public class DvrPlaybackOverlayFragment extends PlaybackFragment {
         mWindowWidth = bounds.width();
         mWindowHeight = bounds.height();
         mWindowAspectRatio = mAppliedAspectRatio = (float) mWindowWidth / mWindowHeight;
-        setBackgroundType(PlaybackFragment.BG_LIGHT);
-        setFadingEnabled(true);
+        setBackgroundType(PlaybackSupportFragment.BG_LIGHT);
+        setControlsOverlayAutoHideEnabled(true);
     }
 
     @Override
@@ -168,8 +168,8 @@ public class DvrPlaybackOverlayFragment extends PlaybackFragment {
     }
 
     @Override
-    public void onActivityCreated(Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
+    public void onViewCreated(View view, Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
         mTvView = getActivity().findViewById(R.id.dvr_tv_view);
         mTvView.setUseSecureSurface(
                 buildType != BuildType.ENG && !mLegacyFlags.enableDeveloperFeatures());
@@ -244,7 +244,7 @@ public class DvrPlaybackOverlayFragment extends PlaybackFragment {
                                         PinDialogFragment.PIN_DIALOG_TYPE_UNLOCK_DVR,
                                         contentRating.flattenToString())
                                 .show(
-                                        getActivity().getFragmentManager(),
+                                        getParentFragmentManager(),
                                         PinDialogFragment.DIALOG_TAG);
                     }
                 });
@@ -257,7 +257,7 @@ public class DvrPlaybackOverlayFragment extends PlaybackFragment {
                             RowPresenter.ViewHolder rowViewHolder,
                             Object row) {
                         if (itemViewHolder.view instanceof RecordingCardView) {
-                            setFadingEnabled(false);
+                            setControlsOverlayAutoHideEnabled(false);
                             long programId =
                                     ((RecordedProgram) itemViewHolder.view.getTag()).getId();
                             if (DEBUG) {
@@ -471,7 +471,7 @@ public class DvrPlaybackOverlayFragment extends PlaybackFragment {
 
     private void setUpRows() {
         mPlaybackControlHelper.createControlsRow();
-        mPlaybackControlHelper.setHost(new PlaybackFragmentGlueHost(this));
+        mPlaybackControlHelper.setHost(new PlaybackSupportFragmentGlueHost(this));
         mRowsAdapter = (ArrayObjectAdapter) getAdapter();
         ClassPresenterSelector selector =
                 (ClassPresenterSelector) mRowsAdapter.getPresenterSelector();

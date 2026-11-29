@@ -62,8 +62,6 @@ java_defaults {
 
     libs: [
         "tv-guava-android-jar",
-        // Temporary compile-only dep for dagger-android-2.23 DaggerActivity/DaggerContentProvider bytecode until Phase 5
-        "android-support-annotations",
     ],
 
     static_libs: [

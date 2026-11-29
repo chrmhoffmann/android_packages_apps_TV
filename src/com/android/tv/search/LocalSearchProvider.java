@@ -17,6 +17,7 @@
 package com.android.tv.search;
 
 import android.app.SearchManager;
+import android.content.ContentProvider;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.database.MatrixCursor;
@@ -40,8 +41,8 @@ import com.android.tv.util.TvUriMatcher;
 
 import com.google.auto.value.AutoValue;
 
+import dagger.android.AndroidInjection;
 import dagger.android.ContributesAndroidInjector;
-import dagger.android.DaggerContentProvider;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -50,7 +51,7 @@ import java.util.List;
 import javax.inject.Inject;
 
 /** Content provider for local search */
-public class LocalSearchProvider extends DaggerContentProvider {
+public class LocalSearchProvider extends ContentProvider {
     private static final String TAG = "LocalSearchProvider";
     private static final boolean DEBUG = false;
 
@@ -95,10 +96,7 @@ public class LocalSearchProvider extends DaggerContentProvider {
     @Override
     public boolean onCreate() {
         SafePreDaggerInitializer.init(getContext());
-        if (!super.onCreate()) {
-            Log.e(TAG, "LocalSearchProvider.onCreate() failed.");
-            return false;
-        }
+        AndroidInjection.inject(this);
         return true;
     }
 

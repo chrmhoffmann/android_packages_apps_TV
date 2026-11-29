@@ -16,11 +16,11 @@
 
 package com.android.tv.common.ui.setup;
 
-import android.app.Fragment;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
 import android.view.View.OnClickListener;
+import androidx.fragment.app.Fragment;
 
 /** Helper class for the execution in the fragment. */
 public class SetupActionHelper {

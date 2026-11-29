@@ -16,9 +16,9 @@
 
 package com.android.tv.dvr.ui;
 
-import android.app.DialogFragment;
 import android.os.Bundle;
-import androidx.leanback.app.GuidedStepFragment;
+import androidx.fragment.app.DialogFragment;
+import androidx.leanback.app.GuidedStepSupportFragment;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -32,9 +32,10 @@ public class DvrStopSeriesRecordingDialogFragment extends DialogFragment {
     public View onCreateView(
             LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.halfsized_dialog, container, false);
-        GuidedStepFragment fragment = new DvrStopSeriesRecordingFragment();
+        GuidedStepSupportFragment fragment = new DvrStopSeriesRecordingFragment();
         fragment.setArguments(getArguments());
-        GuidedStepFragment.add(getChildFragmentManager(), fragment, R.id.halfsized_dialog_host);
+        GuidedStepSupportFragment.add(
+                getChildFragmentManager(), fragment, R.id.halfsized_dialog_host);
         return view;
     }
 

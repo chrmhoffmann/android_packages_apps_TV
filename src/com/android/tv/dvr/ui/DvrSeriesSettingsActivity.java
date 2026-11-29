@@ -16,11 +16,11 @@
 
 package com.android.tv.dvr.ui;
 
-import android.app.Activity;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 
-import androidx.leanback.app.GuidedStepFragment;
+import androidx.fragment.app.FragmentActivity;
+import androidx.leanback.app.GuidedStepSupportFragment;
 
 import com.android.tv.R;
 import com.android.tv.Starter;
@@ -28,7 +28,7 @@ import com.android.tv.common.SoftPreconditions;
 import com.android.tv.data.ProgramImpl;
 
 /** Activity to show details view in DVR. */
-public class DvrSeriesSettingsActivity extends Activity {
+public class DvrSeriesSettingsActivity extends FragmentActivity {
     /** Name of series id added to the Intent. Type: Long */
     public static final String SERIES_RECORDING_ID = "series_recording_id";
     /**
@@ -72,7 +72,7 @@ public class DvrSeriesSettingsActivity extends Activity {
         if (savedInstanceState == null) {
             DvrSeriesSettingsFragment settingFragment = new DvrSeriesSettingsFragment();
             settingFragment.setArguments(getIntent().getExtras());
-            GuidedStepFragment.addAsRoot(this, settingFragment, R.id.dvr_settings_view_frame);
+            GuidedStepSupportFragment.addAsRoot(this, settingFragment, R.id.dvr_settings_view_frame);
         }
     }
 

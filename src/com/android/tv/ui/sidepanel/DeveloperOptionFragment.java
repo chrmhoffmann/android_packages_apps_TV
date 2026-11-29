@@ -16,19 +16,18 @@
 
 package com.android.tv.ui.sidepanel;
 
-import android.app.Activity;
+import android.content.Context;
 
 import com.android.tv.MainActivity;
 import com.android.tv.R;
 import com.android.tv.common.BuildConfig;
 import com.android.tv.common.CommonPreferences;
+import com.android.tv.common.dagger.SupportFragmentInjection;
 import com.android.tv.common.feature.CommonFeatures;
 import com.android.tv.perf.PerformanceMonitor;
 
 import com.google.common.base.Optional;
 import com.google.common.collect.ImmutableList;
-
-import dagger.android.AndroidInjection;
 
 import com.android.tv.common.flags.LegacyFlags;
 
@@ -43,9 +42,9 @@ public class DeveloperOptionFragment extends SideFragment {
     @Inject LegacyFlags mLegacyFlags;
 
     @Override
-    public void onAttach(Activity activity) {
-        AndroidInjection.inject(this);
-        super.onAttach(activity);
+    public void onAttach(Context context) {
+        SupportFragmentInjection.inject(this);
+        super.onAttach(context);
     }
 
     @Override

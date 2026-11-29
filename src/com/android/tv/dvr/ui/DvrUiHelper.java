@@ -27,6 +27,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.app.ActivityOptionsCompat;
+import androidx.fragment.app.FragmentActivity;
 import android.text.Html;
 import android.text.Spannable;
 import android.text.SpannableString;
@@ -349,9 +350,10 @@ public class DvrUiHelper {
                             dialogFragment,
                             keepSidePanelHistory,
                             keepProgramGuide);
-        } else {
+        } else if (activity instanceof FragmentActivity) {
             dialogFragment.show(
-                    activity.getFragmentManager(), DvrHalfSizedDialogFragment.DIALOG_TAG);
+                    ((FragmentActivity) activity).getSupportFragmentManager(),
+                    DvrHalfSizedDialogFragment.DIALOG_TAG);
         }
     }
 
@@ -638,7 +640,8 @@ public class DvrUiHelper {
                 DvrStopSeriesRecordingFragment.KEY_SERIES_RECORDING, seriesRecording);
         dvrStopSeriesRecordingDialogFragment.setArguments(arguments);
         dvrStopSeriesRecordingDialogFragment.show(
-                activity.getFragmentManager(), DvrStopSeriesRecordingDialogFragment.DIALOG_TAG);
+                activity.getSupportFragmentManager(),
+                DvrStopSeriesRecordingDialogFragment.DIALOG_TAG);
     }
 
     /** Shows the series deletion activity. */

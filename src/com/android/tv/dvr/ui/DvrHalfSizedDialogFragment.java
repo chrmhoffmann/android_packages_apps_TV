@@ -24,7 +24,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
-import androidx.leanback.app.GuidedStepFragment;
+import androidx.leanback.app.GuidedStepSupportFragment;
 
 import com.android.tv.MainActivity;
 import com.android.tv.R;
@@ -83,7 +83,7 @@ public class DvrHalfSizedDialogFragment extends HalfSizedDialogFragment {
             mFragment = onCreateGuidedStepFragment();
             mFragment.setArguments(getArguments());
             mFragment.setOnActionClickListener(getOnActionClickListener());
-            GuidedStepFragment.add(
+            GuidedStepSupportFragment.add(
                     getChildFragmentManager(), mFragment, R.id.halfsized_dialog_host);
             return view;
         }

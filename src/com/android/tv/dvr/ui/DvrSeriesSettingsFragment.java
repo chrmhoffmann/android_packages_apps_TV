@@ -16,12 +16,12 @@
 
 package com.android.tv.dvr.ui;
 
-import android.app.FragmentManager;
 import android.content.Context;
 import android.os.Bundle;
 import android.util.LongSparseArray;
 
-import androidx.leanback.app.GuidedStepFragment;
+import androidx.fragment.app.FragmentManager;
+import androidx.leanback.app.GuidedStepSupportFragment;
 import androidx.leanback.widget.GuidanceStylist.Guidance;
 import androidx.leanback.widget.GuidedAction;
 import androidx.leanback.widget.GuidedActionsStylist;
@@ -48,7 +48,7 @@ import java.util.Set;
 
 /** Fragment for DVR series recording settings. */
 @SuppressWarnings("AndroidApiChecker") // TODO(b/32513850) remove when error prone is updated
-public class DvrSeriesSettingsFragment extends GuidedStepFragment
+public class DvrSeriesSettingsFragment extends GuidedStepSupportFragment
         implements DvrDataManager.SeriesRecordingListener {
     private static final String TAG = "SeriesSettingsFragment";
 
@@ -85,7 +85,7 @@ public class DvrSeriesSettingsFragment extends GuidedStepFragment
     @Override
     public void onAttach(Context context) {
         super.onAttach(context);
-        mBackStackCount = getFragmentManager().getBackStackEntryCount();
+        mBackStackCount = getParentFragmentManager().getBackStackEntryCount();
         mDvrDataManager = TvSingletons.getSingletons(context).getDvrDataManager();
         mSeriesRecordingId = getArguments().getLong(DvrSeriesSettingsActivity.SERIES_RECORDING_ID);
         mSeriesRecording = mDvrDataManager.getSeriesRecording(mSeriesRecordingId);
@@ -155,7 +155,7 @@ public class DvrSeriesSettingsFragment extends GuidedStepFragment
 
     @Override
     public void onDestroy() {
-        if (getFragmentManager().getBackStackEntryCount() == mBackStackCount
+        if (getParentFragmentManager().getBackStackEntryCount() == mBackStackCount
                 && getArguments()
                         .getBoolean(DvrSeriesSettingsActivity.REMOVE_EMPTY_SERIES_RECORDING)) {
             mDvrDataManager.checkAndRemoveEmptySeriesRecording(mSeriesRecordingId);
@@ -228,16 +228,17 @@ public class DvrSeriesSettingsFragment extends GuidedStepFragment
                 showConfirmDialog();
             }
         } else if (actionId == GuidedAction.ACTION_ID_CANCEL) {
-            finishGuidedStepFragments();
+            finishGuidedStepSupportFragments();
         } else if (actionId == ACTION_ID_PRIORITY) {
-            FragmentManager fragmentManager = getFragmentManager();
+            FragmentManager fragmentManager = getParentFragmentManager();
             DvrPrioritySettingsFragment fragment = new DvrPrioritySettingsFragment();
             Bundle args = new Bundle();
             args.putLong(
                     DvrPrioritySettingsFragment.COME_FROM_SERIES_RECORDING_ID,
                     mSeriesRecording.getId());
             fragment.setArguments(args);
-            GuidedStepFragment.add(fragmentManager, fragment, R.id.dvr_settings_view_frame);
+            GuidedStepSupportFragment.add(
+                    fragmentManager, fragment, R.id.dvr_settings_view_frame);
         }
     }
 
@@ -361,7 +362,7 @@ public class DvrSeriesSettingsFragment extends GuidedStepFragment
     private void showConfirmDialog() {
         DvrUiHelper.startSeriesScheduledDialogActivity(
                 getContext(), mSeriesRecording, mShowViewScheduleOptionInDialog, mPrograms);
-        finishGuidedStepFragments();
+        finishGuidedStepSupportFragments();
     }
 
     @Override
@@ -371,7 +372,7 @@ public class DvrSeriesSettingsFragment extends GuidedStepFragment
     public void onSeriesRecordingRemoved(SeriesRecording... seriesRecordings) {
         for (SeriesRecording series : seriesRecordings) {
             if (series.getId() == mSeriesRecording.getId()) {
-                finishGuidedStepFragments();
+                finishGuidedStepSupportFragments();
                 return;
             }
         }

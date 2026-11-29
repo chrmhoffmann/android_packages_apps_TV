@@ -18,7 +18,7 @@ package com.android.tv.menu;
 
 import android.content.Context;
 import androidx.leanback.widget.HorizontalGridView;
-import androidx.leanback.widget.OnChildSelectedListener;
+import androidx.leanback.widget.OnChildViewHolderSelectedListener;
 import androidx.recyclerview.widget.RecyclerView;
 import android.util.AttributeSet;
 import android.util.Log;
@@ -32,7 +32,7 @@ import java.util.Collections;
 import java.util.List;
 
 /** A view that shows a title and list view. */
-public class ItemListRowView extends MenuRowView implements OnChildSelectedListener {
+public class ItemListRowView extends MenuRowView {
     private static final String TAG = MenuView.TAG;
     private static final boolean DEBUG = MenuView.DEBUG;
 
@@ -50,6 +50,28 @@ public class ItemListRowView extends MenuRowView implements OnChildSelectedListe
 
     private HorizontalGridView mListView;
     private CardView<?> mSelectedCard;
+    private final OnChildViewHolderSelectedListener mChildSelectedListener =
+            new OnChildViewHolderSelectedListener() {
+                @Override
+                public void onChildViewHolderSelected(
+                        RecyclerView parent,
+                        RecyclerView.ViewHolder child,
+                        int position,
+                        int subposition) {
+                    View childView = child == null ? null : child.itemView;
+                    if (DEBUG) Log.d(TAG, "onChildViewHolderSelected: child=" + childView);
+                    if (mSelectedCard == childView) {
+                        return;
+                    }
+                    if (mSelectedCard != null) {
+                        mSelectedCard.onDeselected();
+                    }
+                    mSelectedCard = (CardView<?>) childView;
+                    if (mSelectedCard != null) {
+                        mSelectedCard.onSelected();
+                    }
+                }
+            };
 
     public ItemListRowView(Context context) {
         this(context, null);
@@ -86,7 +108,7 @@ public class ItemListRowView extends MenuRowView implements OnChildSelectedListe
         ItemListAdapter<?> adapter = ((ItemListRow) row).getAdapter();
         adapter.mItemListView = this;
 
-        mListView.setOnChildSelectedListener(this);
+        mListView.setOnChildViewHolderSelectedListener(mChildSelectedListener);
         mListView.setAdapter(adapter);
     }
 
@@ -99,21 +121,6 @@ public class ItemListRowView extends MenuRowView implements OnChildSelectedListe
 
     private ItemListAdapter<?> getAdapter() {
         return (ItemListAdapter<?>) mListView.getAdapter();
-    }
-
-    @Override
-    public void onChildSelected(ViewGroup parent, View child, int position, long id) {
-        if (DEBUG) Log.d(TAG, "onChildSelected: child=" + child);
-        if (mSelectedCard == child) {
-            return;
-        }
-        if (mSelectedCard != null) {
-            mSelectedCard.onDeselected();
-        }
-        mSelectedCard = (CardView<?>) child;
-        if (mSelectedCard != null) {
-            mSelectedCard.onSelected();
-        }
     }
 
     @Override

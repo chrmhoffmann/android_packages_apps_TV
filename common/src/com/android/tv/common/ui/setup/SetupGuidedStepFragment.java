@@ -19,7 +19,7 @@ package com.android.tv.common.ui.setup;
 import static android.content.Context.ACCESSIBILITY_SERVICE;
 
 import android.os.Bundle;
-import androidx.leanback.app.GuidedStepFragment;
+import androidx.leanback.app.GuidedStepSupportFragment;
 import androidx.leanback.widget.GuidanceStylist;
 import androidx.leanback.widget.GuidedAction;
 import androidx.leanback.widget.GuidedActionsStylist;
@@ -36,7 +36,7 @@ import android.widget.LinearLayout;
 import com.android.tv.common.R;
 
 /** A fragment for channel source info/setup. */
-public abstract class SetupGuidedStepFragment extends GuidedStepFragment {
+public abstract class SetupGuidedStepFragment extends GuidedStepSupportFragment {
     /**
      * Key of the argument which indicate whether the parent of this fragment has three panes.
      *

@@ -16,8 +16,8 @@
 
 package com.android.tv.dialog;
 
-import android.app.Activity;
-import android.app.DialogFragment;
+import android.content.Context;
+import androidx.fragment.app.DialogFragment;
 import com.android.tv.MainActivity;
 import com.android.tv.TvSingletons;
 import com.android.tv.analytics.HasTrackerLabel;
@@ -31,13 +31,13 @@ public abstract class SafeDismissDialogFragment extends DialogFragment implement
     private Tracker mTracker;
 
     @Override
-    public void onAttach(Activity activity) {
-        super.onAttach(activity);
+    public void onAttach(Context context) {
+        super.onAttach(context);
         mAttached = true;
-        if (activity instanceof MainActivity) {
-            mActivity = (MainActivity) activity;
+        if (context instanceof MainActivity) {
+            mActivity = (MainActivity) context;
         }
-        mTracker = TvSingletons.getSingletons(activity).getTracker();
+        mTracker = TvSingletons.getSingletons(context).getTracker();
         if (mDismissPending) {
             mDismissPending = false;
             dismiss();

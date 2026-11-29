@@ -17,7 +17,7 @@
 package com.android.tv.dvr.ui.list;
 
 import android.os.Bundle;
-import androidx.leanback.app.DetailsFragment;
+import androidx.leanback.app.DetailsSupportFragment;
 import androidx.leanback.widget.ClassPresenterSelector;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -30,7 +30,7 @@ import com.android.tv.dvr.DvrScheduleManager;
 import com.android.tv.dvr.data.ScheduledRecording;
 
 /** A base fragment to show the list of schedule recordings. */
-public abstract class BaseDvrSchedulesFragment extends DetailsFragment
+public abstract class BaseDvrSchedulesFragment extends DetailsSupportFragment
         implements DvrDataManager.ScheduledRecordingListener,
                 DvrScheduleManager.OnConflictStateChangeListener {
     /** The key for scheduled recording which has be selected in the list. */
@@ -61,7 +61,7 @@ public abstract class BaseDvrSchedulesFragment extends DetailsFragment
         View view = super.onCreateView(inflater, container, savedInstanceState);
         int firstItemPosition = getFirstItemPosition();
         if (firstItemPosition != -1) {
-            getRowsFragment().setSelectedPosition(firstItemPosition, false);
+            getRowsSupportFragment().setSelectedPosition(firstItemPosition, false);
         }
         return view;
     }

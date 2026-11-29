@@ -18,7 +18,7 @@ package com.android.tv.dvr.ui;
 
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
-import androidx.leanback.app.GuidedStepFragment;
+import androidx.leanback.app.GuidedStepSupportFragment;
 import androidx.leanback.widget.GuidanceStylist.Guidance;
 import androidx.leanback.widget.GuidedAction;
 import com.android.tv.R;
@@ -100,13 +100,14 @@ public class DvrChannelRecordDurationOptionFragment extends DvrGuidedStepFragmen
         if (conflicts.isEmpty()) {
             dismissDialog();
         } else {
-            GuidedStepFragment fragment = new DvrChannelRecordConflictFragment();
+            GuidedStepSupportFragment fragment = new DvrChannelRecordConflictFragment();
             Bundle args = new Bundle();
             args.putLong(DvrHalfSizedDialogFragment.KEY_CHANNEL_ID, mChannel.getId());
             args.putLong(DvrHalfSizedDialogFragment.KEY_START_TIME_MS, startTimeMs);
             args.putLong(DvrHalfSizedDialogFragment.KEY_END_TIME_MS, endTimeMs);
             fragment.setArguments(args);
-            GuidedStepFragment.add(getFragmentManager(), fragment, R.id.halfsized_dialog_host);
+            GuidedStepSupportFragment.add(
+                    getParentFragmentManager(), fragment, R.id.halfsized_dialog_host);
         }
     }
 

@@ -16,12 +16,12 @@
 
 package com.android.tv.dvr.ui;
 
-import android.app.Activity;
 import android.os.Bundle;
-import androidx.leanback.app.GuidedStepFragment;
+import androidx.fragment.app.FragmentActivity;
+import androidx.leanback.app.GuidedStepSupportFragment;
 import com.android.tv.R;
 
-public class DvrSeriesScheduledDialogActivity extends Activity {
+public class DvrSeriesScheduledDialogActivity extends FragmentActivity {
     /** Name of series recording id added to the Intent. */
     public static final String SERIES_RECORDING_ID = "series_recording_id";
 
@@ -36,7 +36,7 @@ public class DvrSeriesScheduledDialogActivity extends Activity {
             DvrSeriesScheduledFragment dvrSeriesScheduledFragment =
                     new DvrSeriesScheduledFragment();
             dvrSeriesScheduledFragment.setArguments(getIntent().getExtras());
-            GuidedStepFragment.addAsRoot(
+            GuidedStepSupportFragment.addAsRoot(
                     this, dvrSeriesScheduledFragment, R.id.halfsized_dialog_host);
         }
     }

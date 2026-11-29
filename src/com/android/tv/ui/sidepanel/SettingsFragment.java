@@ -23,6 +23,8 @@ import android.media.tv.TvInputInfo;
 import android.text.TextUtils;
 import android.view.View;
 import android.widget.Toast;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import com.android.tv.MainActivity;
 import com.android.tv.R;
 import com.android.tv.TvApplication;
@@ -46,6 +48,10 @@ public class SettingsFragment extends SideFragment {
     private static final String TRACKER_LABEL = "settings";
     private static final String FEEDBACK_PACKAGE = "com.google.android.feedback";
     private static final String FEEDBACK_CLASS = "com.google.android.feedback.FeedbackActivity";
+
+    private final ActivityResultLauncher<Intent> mFeedbackLauncher =
+            registerForActivityResult(
+                    new ActivityResultContracts.StartActivityForResult(), result -> {});
 
     @Override
     protected String getTitle() {
@@ -198,7 +204,7 @@ public class SettingsFragment extends SideFragment {
                         report.time = System.currentTimeMillis();
                         report.type = ApplicationErrorReport.TYPE_NONE;
                         intent.putExtra(Intent.EXTRA_BUG_REPORT, report);
-                        startActivityForResult(intent, 0);
+                        mFeedbackLauncher.launch(intent);
                     }
                 });
         if (Licenses.hasLicenses(getContext())) {

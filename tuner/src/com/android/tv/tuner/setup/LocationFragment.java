@@ -16,13 +16,13 @@
 
 package com.android.tv.tuner.setup;
 
-import static com.android.tv.tuner.setup.BaseTunerSetupActivity.PERMISSIONS_REQUEST_ACCESS_COARSE_LOCATION;
-
 import android.content.pm.PackageManager;
 import android.location.Address;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import android.util.Log;
 import androidx.leanback.widget.GuidanceStylist.Guidance;
@@ -73,6 +73,11 @@ public class LocationFragment extends SetupMultiPaneFragment {
 
         private String mPostalCode;
         private boolean mPermissionGranted;
+
+        private final ActivityResultLauncher<String> mRequestPermissionLauncher =
+                registerForActivityResult(
+                        new ActivityResultContracts.RequestPermission(),
+                        this::onPermissionResult);
 
         private final Runnable mTimeoutRunnable =
                 () -> {
@@ -130,9 +135,8 @@ public class LocationFragment extends SetupMultiPaneFragment {
             if (action.getId() == ACTION_ALLOW_PERMISSION) {
                 // request permission when users click this action
                 mPermissionGranted = false;
-                requestPermissions(
-                        new String[] {android.Manifest.permission.ACCESS_COARSE_LOCATION},
-                        PERMISSIONS_REQUEST_ACCESS_COARSE_LOCATION);
+                mRequestPermissionLauncher.launch(
+                        android.Manifest.permission.ACCESS_COARSE_LOCATION);
             } else {
                 super.onGuidedActionClicked(action);
             }
@@ -143,38 +147,33 @@ public class LocationFragment extends SetupMultiPaneFragment {
             return ACTION_CATEGORY;
         }
 
-        @Override
-        public void onRequestPermissionsResult(
-                int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
-            if (requestCode == PERMISSIONS_REQUEST_ACCESS_COARSE_LOCATION) {
-                if (grantResults.length > 0
-                        && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                    synchronized (mPostalCodeLock) {
-                        mPermissionGranted = true;
-                        if (mPostalCode == null) {
-                            // get postal code immediately if available
-                            try {
-                                Address address = LocationUtils.getCurrentAddress(getActivity());
-                                if (address != null) {
-                                    mPostalCode = address.getPostalCode();
-                                }
-                            } catch (IOException e) {
-                                // do nothing
+        private void onPermissionResult(boolean granted) {
+            if (granted) {
+                synchronized (mPostalCodeLock) {
+                    mPermissionGranted = true;
+                    if (mPostalCode == null) {
+                        // get postal code immediately if available
+                        try {
+                            Address address = LocationUtils.getCurrentAddress(getActivity());
+                            if (address != null) {
+                                mPostalCode = address.getPostalCode();
                             }
+                        } catch (IOException e) {
+                            // do nothing
                         }
-                        if (DEBUG) {
-                            Log.d(TAG, "permission granted. mPostalCode=" + mPostalCode);
-                        }
-                        if (mPostalCode != null) {
-                            // if postal code is known, pass it the setup activity
-                            LocationUtils.removeOnUpdateAddressListener(this);
-                            passPostalCode();
-                        } else {
-                            // show "getting location" message
-                            setActions(mGettingLocationAction);
-                            // post timeout runnable
-                            mHandler.postDelayed(mTimeoutRunnable, GET_LOCATION_TIMEOUT_MS);
-                        }
+                    }
+                    if (DEBUG) {
+                        Log.d(TAG, "permission granted. mPostalCode=" + mPostalCode);
+                    }
+                    if (mPostalCode != null) {
+                        // if postal code is known, pass it the setup activity
+                        LocationUtils.removeOnUpdateAddressListener(this);
+                        passPostalCode();
+                    } else {
+                        // show "getting location" message
+                        setActions(mGettingLocationAction);
+                        // post timeout runnable
+                        mHandler.postDelayed(mTimeoutRunnable, GET_LOCATION_TIMEOUT_MS);
                     }
                 }
             }

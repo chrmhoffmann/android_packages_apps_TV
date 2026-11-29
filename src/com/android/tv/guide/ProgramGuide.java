@@ -44,7 +44,7 @@ import android.view.WindowManager;
 import android.view.accessibility.AccessibilityManager;
 import android.view.accessibility.AccessibilityManager.AccessibilityStateChangeListener;
 
-import androidx.leanback.widget.OnChildSelectedListener;
+import androidx.leanback.widget.OnChildViewHolderSelectedListener;
 import androidx.leanback.widget.SearchOrbView;
 import androidx.leanback.widget.VerticalGridView;
 
@@ -266,11 +266,15 @@ public class ProgramGuide
                             mActivity.showProgramGuideSearchFragment();
                         }
                     });
-            mSidePanelGridView.setOnChildSelectedListener(
-                    new androidx.leanback.widget.OnChildSelectedListener() {
+            mSidePanelGridView.setOnChildViewHolderSelectedListener(
+                    new OnChildViewHolderSelectedListener() {
                         @Override
-                        public void onChildSelected(ViewGroup viewGroup, View view, int i, long l) {
-                            mSearchOrb.animate().alpha(i == 0 ? 1.0f : 0.0f);
+                        public void onChildViewHolderSelected(
+                                RecyclerView parent,
+                                RecyclerView.ViewHolder child,
+                                int position,
+                                int subposition) {
+                            mSearchOrb.animate().alpha(position == 0 ? 1.0f : 0.0f);
                         }
                     });
         } else {
@@ -310,14 +314,17 @@ public class ProgramGuide
         mGrid.setAdapter(programTableAdapter);
 
         mGrid.setChildFocusListener(this);
-        mGrid.setOnChildSelectedListener(
-                new OnChildSelectedListener() {
+        mGrid.setOnChildViewHolderSelectedListener(
+                new OnChildViewHolderSelectedListener() {
                     @Override
-                    public void onChildSelected(
-                            ViewGroup parent, View view, int position, long id) {
+                    public void onChildViewHolderSelected(
+                            RecyclerView parent,
+                            RecyclerView.ViewHolder child,
+                            int position,
+                            int subposition) {
                         if (mIsDuringResetRowSelection) {
                             // Ignore if it's during the first resetRowSelection, because
-                            // onChildSelected
+                            // onChildViewHolderSelected
                             // will be called again when rows are bound to the program table. if
                             // selectRow
                             // is called here, mSelectedRow is set and the second selectRow call
@@ -326,7 +333,7 @@ public class ProgramGuide
                             mIsDuringResetRowSelection = false;
                             return;
                         }
-                        selectRow(view);
+                        selectRow(child == null ? null : child.itemView);
                     }
                 });
         mGrid.setFocusScrollStrategy(ProgramGrid.FOCUS_SCROLL_ALIGNED);

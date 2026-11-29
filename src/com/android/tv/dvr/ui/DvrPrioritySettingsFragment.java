@@ -16,7 +16,7 @@
 
 package com.android.tv.dvr.ui;
 
-import android.app.FragmentManager;
+import androidx.fragment.app.FragmentManager;
 import android.content.Context;
 import android.graphics.Typeface;
 import android.os.Bundle;
@@ -140,10 +140,10 @@ public class DvrPrioritySettingsFragment extends TrackedGuidedStepFragment {
                                     .build());
                 }
             }
-            FragmentManager fragmentManager = getFragmentManager();
+            FragmentManager fragmentManager = getParentFragmentManager();
             fragmentManager.popBackStack();
         } else if (actionId == GuidedAction.ACTION_ID_CANCEL) {
-            FragmentManager fragmentManager = getFragmentManager();
+            FragmentManager fragmentManager = getParentFragmentManager();
             fragmentManager.popBackStack();
         } else if (mSelectedRecording == null) {
             mSelectedRecording = mSeriesRecordings.get((int) actionId);

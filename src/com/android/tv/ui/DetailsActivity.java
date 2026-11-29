@@ -20,7 +20,7 @@ import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.os.Parcelable;
 import androidx.annotation.NonNull;
-import androidx.leanback.app.DetailsFragment;
+import androidx.leanback.app.DetailsSupportFragment;
 import android.transition.Transition;
 import android.transition.Transition.TransitionListener;
 import android.util.Log;
@@ -28,6 +28,7 @@ import android.view.View;
 import com.android.tv.R;
 import com.android.tv.Starter;
 import com.android.tv.TvSingletons;
+import com.android.tv.common.dagger.DaggerFragmentActivity;
 import com.android.tv.dialog.PinDialogFragment;
 import com.android.tv.dvr.DvrManager;
 import com.android.tv.dvr.ui.browse.CurrentRecordingDetailsFragment;
@@ -35,10 +36,9 @@ import com.android.tv.dvr.ui.browse.RecordedProgramDetailsFragment;
 import com.android.tv.dvr.ui.browse.ScheduledRecordingDetailsFragment;
 import com.android.tv.dvr.ui.browse.SeriesRecordingDetailsFragment;
 import dagger.android.ContributesAndroidInjector;
-import dagger.android.DaggerActivity;
 
 /** Activity to show details view. */
-public class DetailsActivity extends DaggerActivity
+public class DetailsActivity extends DaggerFragmentActivity
         implements PinDialogFragment.OnPinCheckedListener {
     private static final String TAG = "DetailsActivity";
 
@@ -92,7 +92,7 @@ public class DetailsActivity extends DaggerActivity
         int detailsViewType = getIntent().getIntExtra(DETAILS_VIEW_TYPE, -1);
         boolean hideViewSchedule = getIntent().getBooleanExtra(HIDE_VIEW_SCHEDULE, false);
         long channelId = getIntent().getLongExtra(CHANNEL_ID, -1);
-        DetailsFragment detailsFragment = null;
+        DetailsSupportFragment detailsFragment = null;
         Bundle args = new Bundle();
         if (detailsViewType != -1 && savedInstanceState == null) {
             if (recordId != INVALID_RECORD_ID) {
@@ -119,7 +119,7 @@ public class DetailsActivity extends DaggerActivity
             }
             if (detailsFragment != null) {
                 detailsFragment.setArguments(args);
-                getFragmentManager()
+                getSupportFragmentManager()
                         .beginTransaction()
                         .replace(R.id.dvr_details_view_frame, detailsFragment)
                         .commit();
@@ -185,7 +185,7 @@ public class DetailsActivity extends DaggerActivity
         finish();
     }
 
-    /** Exports {@link DaggerActivity} for Dagger codegen to create the appropriate injector. */
+    /** Exports {@link FragmentActivity} for Dagger codegen to create the appropriate injector. */
     @dagger.Module
     public abstract static class Module {
         @ContributesAndroidInjector

@@ -16,16 +16,16 @@
 
 package com.android.tv.dvr.ui.browse;
 
-import android.app.Activity;
 import android.content.Intent;
 import android.media.tv.TvInputManager;
 import android.os.Bundle;
+import androidx.fragment.app.FragmentActivity;
 import com.android.tv.R;
 import com.android.tv.Starter;
 import com.android.tv.perf.StartupMeasureFactory;
 
-/** {@link android.app.Activity} for DVR UI. */
-public class DvrBrowseActivity extends Activity {
+/** {@link FragmentActivity} for DVR UI. */
+public class DvrBrowseActivity extends FragmentActivity {
 
     {
         StartupMeasureFactory.create().onActivityInit();
@@ -38,7 +38,8 @@ public class DvrBrowseActivity extends Activity {
         Starter.start(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.dvr_main);
-        mFragment = (DvrBrowseFragment) getFragmentManager().findFragmentById(R.id.dvr_frame);
+        mFragment =
+                (DvrBrowseFragment) getSupportFragmentManager().findFragmentById(R.id.dvr_frame);
         handleIntent(getIntent());
     }
 

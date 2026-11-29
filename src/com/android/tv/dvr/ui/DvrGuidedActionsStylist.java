@@ -17,7 +17,7 @@
 package com.android.tv.dvr.ui;
 
 import android.content.Context;
-import androidx.leanback.app.GuidedStepFragment;
+import androidx.leanback.app.GuidedStepSupportFragment;
 import androidx.leanback.widget.GuidedActionsStylist;
 import android.util.TypedValue;
 import android.view.LayoutInflater;
@@ -26,7 +26,7 @@ import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import com.android.tv.R;
 
-/** Stylist class used for DVR settings {@link GuidedStepFragment}. */
+/** Stylist class used for DVR settings {@link GuidedStepSupportFragment}. */
 public class DvrGuidedActionsStylist extends GuidedActionsStylist {
     private static boolean sInitialized;
     private static float sWidthWeight;

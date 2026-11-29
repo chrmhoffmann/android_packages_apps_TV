@@ -21,7 +21,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.TextUtils;
-import androidx.leanback.app.BrowseFragment;
+import androidx.leanback.app.BrowseSupportFragment;
 import androidx.leanback.widget.ArrayObjectAdapter;
 import androidx.leanback.widget.ClassPresenterSelector;
 import androidx.leanback.widget.HeaderItem;
@@ -52,9 +52,9 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 
-/** {@link BrowseFragment} for DVR functions. */
+/** {@link BrowseSupportFragment} for DVR functions. */
 @SuppressWarnings("AndroidApiChecker") // TODO(b/32513850) remove when error prone is updated
-public class DvrBrowseFragment extends BrowseFragment
+public class DvrBrowseFragment extends BrowseSupportFragment
         implements RecordedProgramListener,
                 ScheduledRecordingListener,
                 SeriesRecordingListener,

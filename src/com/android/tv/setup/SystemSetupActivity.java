@@ -17,7 +17,6 @@
 package com.android.tv.setup;
 
 import android.app.Activity;
-import android.app.Fragment;
 import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.Intent;
@@ -25,6 +24,9 @@ import android.media.tv.TvInputInfo;
 import android.os.Bundle;
 import android.util.Log;
 import android.widget.Toast;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.fragment.app.Fragment;
 
 import com.android.tv.R;
 import com.android.tv.SetupPassthroughActivity;
@@ -50,7 +52,10 @@ public class SystemSetupActivity extends SetupActivity {
     private static final String SYSTEM_SETUP =
             CommonConstants.BASE_PACKAGE + ".action.LAUNCH_SYSTEM_SETUP";
     private static final int SHOW_RIPPLE_DURATION_MS = 266;
-    private static final int REQUEST_CODE_START_SETUP_ACTIVITY = 1;
+
+    private final ActivityResultLauncher<Intent> mSetupActivityLauncher =
+            registerForActivityResult(
+                    new ActivityResultContracts.StartActivityForResult(), result -> {});
 
     @Inject TvInputManagerHelper mInputManager;
     @Inject SetupUtils mSetupUtils;
@@ -117,7 +122,7 @@ public class SystemSetupActivity extends SetupActivity {
                                 // permission for writing EPG data.
                                 SetupUtils.grantEpgPermission(
                                         this, input.getServiceInfo().packageName);
-                                startActivityForResult(intent, REQUEST_CODE_START_SETUP_ACTIVITY);
+                                mSetupActivityLauncher.launch(intent);
                             } catch (ActivityNotFoundException e) {
                                 Toast.makeText(
                                                 this,

@@ -17,13 +17,13 @@
 package com.android.tv.dvr.ui;
 
 import android.content.Context;
-import androidx.leanback.app.GuidedStepFragment;
+import androidx.leanback.app.GuidedStepSupportFragment;
 import androidx.leanback.widget.GuidedAction;
 import com.android.tv.TvSingletons;
 import com.android.tv.analytics.Tracker;
 
-/** A {@link GuidedStepFragment} with {@link Tracker} for analytics. */
-public abstract class TrackedGuidedStepFragment extends GuidedStepFragment {
+/** A {@link GuidedStepSupportFragment} with {@link Tracker} for analytics. */
+public abstract class TrackedGuidedStepFragment extends GuidedStepSupportFragment {
     private Tracker mTracker;
 
     @Override

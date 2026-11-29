@@ -26,6 +26,7 @@ import androidx.leanback.widget.GuidedAction;
 
 import com.android.tv.R;
 import com.android.tv.TvSingletons;
+import com.android.tv.common.dagger.SupportFragmentInjection;
 import com.android.tv.common.flags.DvrFlags;
 import com.android.tv.data.api.Program;
 import com.android.tv.dvr.DvrManager;
@@ -34,7 +35,6 @@ import com.android.tv.dvr.data.RecordedProgram;
 import java.util.List;
 
 import javax.inject.Inject;
-import dagger.android.AndroidInjection;
 
 /**
  * A fragment which notifies the user that the same episode has already been scheduled.
@@ -52,7 +52,7 @@ public class DvrAlreadyRecordedFragment extends DvrGuidedStepFragment {
 
     @Override
     public void onAttach(Context context) {
-        AndroidInjection.inject(this);
+        SupportFragmentInjection.inject(this);
         super.onAttach(context);
         mProgram =
                 getArguments().getParcelable(DvrHalfSizedDialogFragment.KEY_PROGRAM, Program.class);

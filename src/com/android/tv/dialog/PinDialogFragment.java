@@ -36,10 +36,10 @@ import android.widget.TextView;
 import android.widget.Toast;
 import com.android.tv.R;
 import com.android.tv.common.SoftPreconditions;
+import com.android.tv.common.dagger.SupportFragmentInjection;
 import com.android.tv.dialog.picker.TvPinPicker;
 import com.android.tv.util.TvInputManagerHelper;
 import com.android.tv.util.TvSettings;
-import dagger.android.AndroidInjection;
 import com.android.tv.common.flags.UiFlags;
 import javax.inject.Inject;
 
@@ -112,7 +112,7 @@ public class PinDialogFragment extends SafeDismissDialogFragment {
 
     @Override
     public void onAttach(Context context) {
-        AndroidInjection.inject(this);
+        SupportFragmentInjection.inject(this);
         super.onAttach(context);
     }
 

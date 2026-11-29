@@ -25,7 +25,7 @@ import android.animation.AnimatorSet;
 import android.content.Context;
 import android.os.Bundle;
 import androidx.annotation.Nullable;
-import androidx.leanback.app.OnboardingFragment;
+import androidx.leanback.app.OnboardingSupportFragment;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.Gravity;
@@ -45,7 +45,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** A fragment for the onboarding welcome screen. */
-public class WelcomeFragment extends OnboardingFragment {
+public class WelcomeFragment extends OnboardingSupportFragment {
     public static final String ACTION_CATEGORY = "com.android.tv.onboarding.WelcomeFragment";
     public static final int ACTION_NEXT = 1;
 

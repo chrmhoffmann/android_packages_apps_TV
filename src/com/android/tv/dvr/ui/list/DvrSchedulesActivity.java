@@ -16,10 +16,10 @@
 
 package com.android.tv.dvr.ui.list;
 
-import android.app.Activity;
 import android.os.Bundle;
 import androidx.annotation.IntDef;
 import androidx.appcompat.app.AlertDialog;
+import androidx.fragment.app.FragmentActivity;
 
 import com.android.tv.R;
 import com.android.tv.Starter;
@@ -36,7 +36,7 @@ import java.util.Collections;
 import java.util.List;
 
 /** Activity to show the list of recording schedules. */
-public class DvrSchedulesActivity extends Activity {
+public class DvrSchedulesActivity extends FragmentActivity {
     /**
      * The key for the type of the schedules which will be listed in the list. The type of the value
      * should be {@link ScheduleListType}.
@@ -64,7 +64,7 @@ public class DvrSchedulesActivity extends Activity {
         if (scheduleType == TYPE_FULL_SCHEDULE) {
             DvrSchedulesFragment schedulesFragment = new DvrSchedulesFragment();
             schedulesFragment.setArguments(getIntent().getExtras());
-            getFragmentManager()
+            getSupportFragmentManager()
                     .beginTransaction()
                     .add(R.id.fragment_container, schedulesFragment)
                     .commit();
@@ -117,7 +117,7 @@ public class DvrSchedulesActivity extends Activity {
     private void showDvrSeriesSchedulesFragment(Bundle args) {
         DvrSeriesSchedulesFragment schedulesFragment = new DvrSeriesSchedulesFragment();
         schedulesFragment.setArguments(args);
-        getFragmentManager()
+        getSupportFragmentManager()
                 .beginTransaction()
                 .add(R.id.fragment_container, schedulesFragment)
                 .commit();

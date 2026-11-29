@@ -16,7 +16,7 @@
 
 package com.android.tv.dvbtuner.setup;
 
-import android.app.FragmentManager;
+import androidx.fragment.app.FragmentManager;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Intent;
@@ -201,7 +201,7 @@ public class DvbTunerSetupActivity extends BaseTunerSetupActivity {
                 switch (actionId) {
                     case ScanFragment.ACTION_CANCEL:
                         clearTunerHal();
-                        getFragmentManager().popBackStack();
+                        getSupportFragmentManager().popBackStack();
                         return true;
                     case ScanFragment.ACTION_FINISH:
                         clearTunerHal();
@@ -274,7 +274,7 @@ public class DvbTunerSetupActivity extends BaseTunerSetupActivity {
     @Override
     public boolean onKeyUp(int keyCode, KeyEvent event) {
         if (keyCode == KeyEvent.KEYCODE_BACK) {
-            FragmentManager manager = getFragmentManager();
+            FragmentManager manager = getSupportFragmentManager();
             int count = manager.getBackStackEntryCount();
             if (count > 0) {
                 String lastTag = manager.getBackStackEntryAt(count - 1).getName();

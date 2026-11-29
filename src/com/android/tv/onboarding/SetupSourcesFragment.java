@@ -16,7 +16,7 @@
 
 package com.android.tv.onboarding;
 
-import android.app.Activity;
+import android.content.Context;
 import android.graphics.Typeface;
 import android.media.tv.TvInputInfo;
 import android.media.tv.TvInputManager.TvInputCallback;
@@ -35,6 +35,7 @@ import androidx.leanback.widget.VerticalGridView;
 
 import com.android.tv.R;
 import com.android.tv.TvSingletons;
+import com.android.tv.common.dagger.SupportFragmentInjection;
 import com.android.tv.common.ui.setup.SetupGuidedStepFragment;
 import com.android.tv.common.ui.setup.SetupMultiPaneFragment;
 import com.android.tv.data.ChannelDataManager;
@@ -46,7 +47,6 @@ import com.android.tv.util.TvInputManagerHelper;
 
 import com.google.common.base.Optional;
 
-import dagger.android.AndroidInjection;
 import dagger.android.ContributesAndroidInjector;
 
 import com.android.tv.common.flags.UiFlags;
@@ -208,9 +208,9 @@ public class SetupSourcesFragment extends SetupMultiPaneFragment {
         }
 
         @Override
-        public void onAttach(Activity activity) {
-            AndroidInjection.inject(this);
-            super.onAttach(activity);
+        public void onAttach(Context context) {
+            SupportFragmentInjection.inject(this);
+            super.onAttach(context);
             buildInputs();
             mInputManager.addCallback(mInputCallback);
             mChannelDataManager.addListener(mChannelDataManagerListener);
@@ -219,7 +219,7 @@ public class SetupSourcesFragment extends SetupMultiPaneFragment {
                 mBuiltInTunerManagerOptional
                         .get()
                         .getTunerInputController()
-                        .executeNetworkTunerDiscoveryAsyncTask(activity);
+                        .executeNetworkTunerDiscoveryAsyncTask(context);
             }
         }
 

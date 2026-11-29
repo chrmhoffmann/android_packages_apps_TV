@@ -16,9 +16,6 @@
 
 package com.android.tv.ui;
 
-import android.app.Fragment;
-import android.app.FragmentManager;
-import android.app.FragmentManager.OnBackStackChangedListener;
 import android.content.Intent;
 import android.media.tv.TvContentRating;
 import android.media.tv.TvInputInfo;
@@ -28,6 +25,9 @@ import android.os.Message;
 import androidx.annotation.IntDef;
 import androidx.annotation.NonNull;
 import androidx.annotation.UiThread;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
+import androidx.fragment.app.FragmentManager.OnBackStackChangedListener;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.KeyEvent;
@@ -414,7 +414,9 @@ public class TvOverlayManager implements AccessibilityStateChangeListener {
     }
 
     private Fragment getSetupSourcesFragment() {
-        return mMainActivity.getFragmentManager().findFragmentByTag(FRAGMENT_TAG_SETUP_SOURCES);
+        return mMainActivity
+                .getSupportFragmentManager()
+                .findFragmentByTag(FRAGMENT_TAG_SETUP_SOURCES);
     }
 
     /** Checks whether the new sources fragment is active or not. */
@@ -424,7 +426,9 @@ public class TvOverlayManager implements AccessibilityStateChangeListener {
     }
 
     private Fragment getNewSourcesFragment() {
-        return mMainActivity.getFragmentManager().findFragmentByTag(FRAGMENT_TAG_NEW_SOURCES);
+        return mMainActivity
+                .getSupportFragmentManager()
+                .findFragmentByTag(FRAGMENT_TAG_NEW_SOURCES);
     }
 
     /** Returns the instance of {@link ProgramGuide}. */
@@ -480,7 +484,7 @@ public class TvOverlayManager implements AccessibilityStateChangeListener {
         }
 
         mCurrentDialog = dialog;
-        dialog.show(mMainActivity.getFragmentManager(), tag);
+        dialog.show(mMainActivity.getSupportFragmentManager(), tag);
 
         // Calling this from SafeDismissDialogFragment.onCreated() might be late
         // because it takes time for onCreated to be called
@@ -499,7 +503,7 @@ public class TvOverlayManager implements AccessibilityStateChangeListener {
         if (mSideFragmentManager.isSidePanelVisible()) {
             // When the side panel is closing, it closes all the fragments, so the new fragment
             // should be opened after the side fragment becomes invisible.
-            final FragmentManager manager = mMainActivity.getFragmentManager();
+            final FragmentManager manager = mMainActivity.getSupportFragmentManager();
             mOnBackStackChangedListener =
                     new OnBackStackChangedListener() {
                         @Override
@@ -524,7 +528,7 @@ public class TvOverlayManager implements AccessibilityStateChangeListener {
                 () -> {
                     if (DEBUG) Log.d(TAG, "showFragment(" + fragment + ")");
                     mMainActivity
-                            .getFragmentManager()
+                            .getSupportFragmentManager()
                             .beginTransaction()
                             .replace(R.id.fragment_container, fragment, tag)
                             .commit();
@@ -536,18 +540,20 @@ public class TvOverlayManager implements AccessibilityStateChangeListener {
         onOverlayClosed(OVERLAY_TYPE_FRAGMENT);
         if (fragmentTagToRemove != null) {
             Fragment fragmentToRemove =
-                    mMainActivity.getFragmentManager().findFragmentByTag(fragmentTagToRemove);
+                    mMainActivity
+                            .getSupportFragmentManager()
+                            .findFragmentByTag(fragmentTagToRemove);
             if (fragmentToRemove == null) {
                 // If the fragment has not been added to the fragment manager yet, just remove the
                 // listener not to add the fragment. This is needed because the side fragment is
                 // closed asynchronously.
                 mMainActivity
-                        .getFragmentManager()
+                        .getSupportFragmentManager()
                         .removeOnBackStackChangedListener(mOnBackStackChangedListener);
                 mOnBackStackChangedListener = null;
             } else {
                 mMainActivity
-                        .getFragmentManager()
+                        .getSupportFragmentManager()
                         .beginTransaction()
                         .remove(fragmentToRemove)
                         .commit();

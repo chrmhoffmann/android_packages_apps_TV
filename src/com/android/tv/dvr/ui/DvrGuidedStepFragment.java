@@ -17,9 +17,9 @@
 package com.android.tv.dvr.ui;
 
 import android.app.Activity;
-import android.app.DialogFragment;
 import android.content.Context;
 import android.os.Bundle;
+import androidx.fragment.app.DialogFragment;
 import androidx.leanback.widget.GuidanceStylist;
 import androidx.leanback.widget.GuidedAction;
 import androidx.leanback.widget.VerticalGridView;

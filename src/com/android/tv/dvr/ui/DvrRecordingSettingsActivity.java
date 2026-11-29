@@ -16,15 +16,15 @@
 
 package com.android.tv.dvr.ui;
 
-import android.app.Activity;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
-import androidx.leanback.app.GuidedStepFragment;
+import androidx.fragment.app.FragmentActivity;
+import androidx.leanback.app.GuidedStepSupportFragment;
 import com.android.tv.R;
 import com.android.tv.Starter;
 
 /** Activity to show details view in DVR. */
-public class DvrRecordingSettingsActivity extends Activity {
+public class DvrRecordingSettingsActivity extends FragmentActivity {
 
     /**
      * Name of the boolean flag to decide if the setting fragment should be translucent. Type:
@@ -45,7 +45,7 @@ public class DvrRecordingSettingsActivity extends Activity {
         if (savedInstanceState == null) {
             DvrRecordingSettingsFragment settingFragment = new DvrRecordingSettingsFragment();
             settingFragment.setArguments(getIntent().getExtras());
-            GuidedStepFragment.addAsRoot(this, settingFragment, R.id.dvr_settings_view_frame);
+            GuidedStepSupportFragment.addAsRoot(this, settingFragment, R.id.dvr_settings_view_frame);
         }
     }
 

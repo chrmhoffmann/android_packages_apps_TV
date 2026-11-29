@@ -28,10 +28,9 @@ import android.widget.Button;
 import android.widget.TextView;
 import com.android.tv.R;
 import com.android.tv.common.SoftPreconditions;
+import com.android.tv.common.dagger.SupportFragmentInjection;
 
 import java.util.function.Function;
-
-import dagger.android.AndroidInjection;
 
 public class InteractiveAppDialogFragment extends SafeDismissDialogFragment {
     private static final boolean DEBUG = false;
@@ -53,7 +52,7 @@ public class InteractiveAppDialogFragment extends SafeDismissDialogFragment {
 
     @Override
     public void onAttach(Context context) {
-        AndroidInjection.inject(this);
+        SupportFragmentInjection.inject(this);
         super.onAttach(context);
     }
 

@@ -16,13 +16,13 @@
 
 package com.android.tv.dvr.ui.list;
 
-import android.app.Activity;
 import android.os.Bundle;
+import androidx.fragment.app.FragmentActivity;
 import com.android.tv.R;
 import com.android.tv.Starter;
 
 /** Activity to show the recording history. */
-public class DvrHistoryActivity extends Activity {
+public class DvrHistoryActivity extends FragmentActivity {
 
     @Override
     public void onCreate(final Bundle savedInstanceState) {
@@ -31,7 +31,7 @@ public class DvrHistoryActivity extends Activity {
         super.onCreate(null);
         setContentView(R.layout.activity_dvr_history);
         DvrHistoryFragment dvrHistoryFragment = new DvrHistoryFragment();
-        getFragmentManager()
+        getSupportFragmentManager()
                 .beginTransaction()
                 .add(R.id.fragment_container, dvrHistoryFragment)
                 .commit();

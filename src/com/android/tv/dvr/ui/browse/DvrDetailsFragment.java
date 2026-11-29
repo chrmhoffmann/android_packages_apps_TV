@@ -25,11 +25,12 @@ import android.media.tv.TvContentRating;
 import android.net.Uri;
 import android.os.Bundle;
 import androidx.annotation.Nullable;
-import androidx.leanback.app.DetailsFragment;
+import androidx.leanback.app.DetailsSupportFragment;
 import androidx.leanback.widget.ArrayObjectAdapter;
 import androidx.leanback.widget.ClassPresenterSelector;
 import androidx.leanback.widget.DetailsOverviewRow;
-import androidx.leanback.widget.DetailsOverviewRowPresenter;
+import androidx.leanback.widget.FullWidthDetailsOverviewRowPresenter;
+import androidx.leanback.widget.FullWidthDetailsOverviewSharedElementHelper;
 import androidx.leanback.widget.OnActionClickedListener;
 import androidx.leanback.widget.PresenterSelector;
 import androidx.leanback.widget.SparseArrayObjectAdapter;
@@ -53,7 +54,7 @@ import com.android.tv.util.images.ImageLoader;
 import com.google.common.collect.ImmutableList;
 import java.io.File;
 
-abstract class DvrDetailsFragment extends DetailsFragment {
+abstract class DvrDetailsFragment extends DetailsSupportFragment {
     private static final int LOAD_LOGO_IMAGE = 1;
     private static final int LOAD_BACKGROUND_IMAGE = 2;
 
@@ -79,19 +80,25 @@ abstract class DvrDetailsFragment extends DetailsFragment {
         // TODO: remove the workaround of b/30401180.
         VerticalGridView container =
                 (VerticalGridView) getActivity().findViewById(R.id.container_list);
-        // Need to manually modify offset. Please refer DetailsFragment.setVerticalGridViewLayout.
+        // Need to manually modify offset. Please refer
+        // DetailsSupportFragment.setVerticalGridViewLayout.
         container.setItemAlignmentOffset(0);
         container.setWindowAlignmentOffset(
                 getResources().getDimensionPixelSize(R.dimen.lb_details_rows_align_top));
     }
 
     private void setupAdapter() {
-        DetailsOverviewRowPresenter rowPresenter =
-                new DetailsOverviewRowPresenter(new DetailsContentPresenter(getActivity()));
+        FullWidthDetailsOverviewRowPresenter rowPresenter =
+                new FullWidthDetailsOverviewRowPresenter(
+                        new DetailsContentPresenter(getActivity()));
         rowPresenter.setBackgroundColor(
                 getResources().getColor(R.color.common_tv_background, null));
-        rowPresenter.setSharedElementEnterTransition(
+        FullWidthDetailsOverviewSharedElementHelper sharedElementHelper =
+                new FullWidthDetailsOverviewSharedElementHelper();
+        sharedElementHelper.setSharedElementEnterTransition(
                 getActivity(), DetailsActivity.SHARED_ELEMENT_NAME);
+        rowPresenter.setListener(sharedElementHelper);
+        rowPresenter.setParticipatingEntranceTransition(true);
         rowPresenter.setOnActionClickedListener(onCreateOnActionClickedListener());
         mRowsAdapter = new ArrayObjectAdapter(onCreatePresenterSelector(rowPresenter));
         setAdapter(mRowsAdapter);
@@ -112,7 +119,7 @@ abstract class DvrDetailsFragment extends DetailsFragment {
 
     /** Creates and returns presenter selector will be used by rows adaptor. */
     protected PresenterSelector onCreatePresenterSelector(
-            DetailsOverviewRowPresenter rowPresenter) {
+            FullWidthDetailsOverviewRowPresenter rowPresenter) {
         ClassPresenterSelector presenterSelector = new ClassPresenterSelector();
         presenterSelector.addClassPresenter(DetailsOverviewRow.class, rowPresenter);
         return presenterSelector;
@@ -268,7 +275,7 @@ abstract class DvrDetailsFragment extends DetailsFragment {
                                 }
                             });
             PinDialogFragment.create(PinDialogFragment.PIN_DIALOG_TYPE_UNLOCK_PROGRAM)
-                    .show(getActivity().getFragmentManager(), PinDialogFragment.DIALOG_TAG);
+                    .show(getParentFragmentManager(), PinDialogFragment.DIALOG_TAG);
         }
     }
 
@@ -294,8 +301,6 @@ abstract class DvrDetailsFragment extends DetailsFragment {
                     loadType &= ~LOAD_BACKGROUND_IMAGE;
                     fragment.mBackgroundHelper.setBackgroundColor(
                             res.getColor(R.color.dvr_detail_default_background, null));
-                    fragment.mBackgroundHelper.setScrim(
-                            res.getColor(R.color.dvr_detail_default_background_scrim, null));
                 }
             } else {
                 drawable = new BitmapDrawable(mContext.getResources(), bitmap);
