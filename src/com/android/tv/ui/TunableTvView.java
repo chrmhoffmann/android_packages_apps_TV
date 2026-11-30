@@ -79,7 +79,6 @@ import com.android.tv.data.api.Program;
 import com.android.tv.features.TvFeatures;
 import com.android.tv.parental.ContentRatingsManager;
 import com.android.tv.parental.ParentalControlSettings;
-import com.android.tv.recommendation.NotificationService;
 import com.android.tv.ui.api.TunableTvViewPlayingApi;
 import com.android.tv.util.NetworkUtils;
 import com.android.tv.util.TvInputManagerHelper;
@@ -654,10 +653,6 @@ public class TunableTvView extends FrameLayout implements StreamInfo, TunableTvV
         }
         mOnTuneListener = listener;
         mCurrentChannel = channel;
-        boolean tunedByRecommendation =
-                params != null
-                        && params.getString(NotificationService.TUNE_PARAMS_RECOMMENDATION_TYPE)
-                                != null;
         boolean needSurfaceSizeUpdate = false;
         if (!inputInfo.equals(mInputInfo)) {
             mTagetInputId = inputInfo.getId();
@@ -679,7 +674,7 @@ public class TunableTvView extends FrameLayout implements StreamInfo, TunableTvV
             }
             needSurfaceSizeUpdate = true;
         }
-        mTracker.sendChannelViewStart(mCurrentChannel, tunedByRecommendation);
+        mTracker.sendChannelViewStart(mCurrentChannel, /* tunedByRecommendation= */ false);
         mChannelViewTimer.start();
         mVideoWidth = 0;
         mVideoHeight = 0;

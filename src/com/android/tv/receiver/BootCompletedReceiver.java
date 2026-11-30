@@ -29,7 +29,6 @@ import com.android.tv.dvr.recorder.DvrRecordingService;
 import com.android.tv.dvr.recorder.RecordingScheduler;
 import com.android.tv.features.TvFeatures;
 import com.android.tv.recommendation.ChannelPreviewUpdater;
-import com.android.tv.recommendation.NotificationService;
 import com.android.tv.util.OnboardingUtils;
 import com.android.tv.util.SetupUtils;
 
@@ -39,7 +38,6 @@ import com.android.tv.util.SetupUtils;
  * <p>It's used to
  *
  * <ul>
- *   <li>start the {@link NotificationService} for recommendation
  *   <li>grant permission to the TIS's
  *   <li>enable {@link TvActivity} if necessary
  *   <li>start the {@link DvrRecordingService}

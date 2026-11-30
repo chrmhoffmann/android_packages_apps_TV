@@ -215,8 +215,6 @@
              android:exported="false"
              android:theme="@style/Theme.Leanback.Details"/>
 
-        <service android:name="com.android.tv.recommendation.NotificationService"
-             android:exported="false"/>
         <service android:name="com.android.tv.recommendation.ChannelPreviewUpdater$ChannelPreviewUpdateService"
              android:exported="false"
              android:permission="android.permission.BIND_JOB_SERVICE"/>
