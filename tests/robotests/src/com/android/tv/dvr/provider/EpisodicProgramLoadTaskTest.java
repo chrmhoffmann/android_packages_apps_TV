@@ -17,6 +17,7 @@
 package com.android.tv.dvr.provider;
 
 import static com.google.common.truth.Truth.assertThat;
+import com.android.tv.testing.constants.ConfigConstants;
 
 import android.os.Build.VERSION_CODES;
 
@@ -33,7 +34,7 @@ import java.util.List;
 
 /** Tests for {@link EpisodicProgramLoadTask} */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = VERSION_CODES.N, application = TestSingletonApp.class)
+@Config(sdk = ConfigConstants.SDK, application = TestSingletonApp.class)
 public class EpisodicProgramLoadTaskTest {
     private static final long SERIES_RECORDING_ID1 = 1;
     private static final long SERIES_RECORDING_ID2 = 2;

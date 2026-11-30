@@ -17,6 +17,7 @@
 package com.android.tv.dvr.provider;
 
 import static com.google.common.truth.Truth.assertThat;
+import com.android.tv.testing.constants.ConfigConstants;
 
 import android.os.Build.VERSION_CODES;
 
@@ -27,7 +28,7 @@ import org.robolectric.annotation.Config;
 
 /** Tests for {@link DvrDatabaseHelper} */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = VERSION_CODES.N)
+@Config(sdk = ConfigConstants.SDK)
 public class DvrDatabaseHelperTest {
 
     @Test

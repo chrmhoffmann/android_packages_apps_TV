@@ -17,6 +17,7 @@
 package com.android.tv.dvr.recorder;
 
 import static com.google.common.truth.Truth.assertThat;
+import com.android.tv.testing.constants.ConfigConstants;
 
 import android.os.Build;
 import android.util.LongSparseArray;
@@ -44,7 +45,7 @@ import java.util.List;
 
 /** Tests for {@link SeriesRecordingScheduler} */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = Build.VERSION_CODES.N, application = TestSingletonApp.class)
+@Config(sdk = ConfigConstants.SDK, application = TestSingletonApp.class)
 public class SeriesRecordingSchedulerTest {
     private static final String PROGRAM_TITLE = "MyProgram";
     private static final long CHANNEL_ID = 123;

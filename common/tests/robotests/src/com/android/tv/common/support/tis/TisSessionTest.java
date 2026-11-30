@@ -1,6 +1,7 @@
 package com.android.tv.common.support.tis;
 
 import static com.google.common.truth.Truth.assertThat;
+import com.android.tv.testing.constants.ConfigConstants;
 
 import android.media.tv.TvContentRating;
 import android.media.tv.TvInputManager;
@@ -28,7 +29,7 @@ import java.util.List;
 
 /** Tests for {@link TifSession}. */
 @RunWith(RobolectricTestRunner.class)
-@Config(minSdk = Build.VERSION_CODES.LOLLIPOP, maxSdk = Build.VERSION_CODES.P)
+@Config(sdk = ConfigConstants.SDK)
 public class TisSessionTest {
 
     private TestSession testSession;

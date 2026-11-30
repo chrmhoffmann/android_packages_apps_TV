@@ -17,6 +17,7 @@
 package com.android.tv.dvr;
 
 import android.os.Build;
+import com.android.tv.testing.constants.ConfigConstants;
 import androidx.annotation.NonNull;
 
 import com.android.tv.common.feature.CommonFeatures;
@@ -42,7 +43,7 @@ import java.util.concurrent.TimeUnit;
 
 /** Tests for {@link BaseDvrDataManager} using {@link DvrDataManagerInMemoryImpl}. */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = Build.VERSION_CODES.N, application = TestSingletonApp.class)
+@Config(sdk = ConfigConstants.SDK, application = TestSingletonApp.class)
 public class BaseDvrDataManagerTest {
     private static final String INPUT_ID = "input_id";
     private static final int CHANNEL_ID = 273;

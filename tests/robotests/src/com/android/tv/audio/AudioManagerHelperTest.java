@@ -152,7 +152,6 @@ public class AudioManagerHelperTest {
     }
 
     @Test
-    @Config(sdk = {ConfigConstants.SDK, Build.VERSION_CODES.O})
     public void requestAudioFocus_granted() {
         Shadows.shadowOf(mAudioManager)
                 .setNextFocusRequestResponse(AudioManager.AUDIOFOCUS_REQUEST_GRANTED);
@@ -163,7 +162,6 @@ public class AudioManagerHelperTest {
     }
 
     @Test
-    @Config(sdk = {ConfigConstants.SDK, Build.VERSION_CODES.O})
     public void requestAudioFocus_failed() {
         Shadows.shadowOf(mAudioManager)
                 .setNextFocusRequestResponse(AudioManager.AUDIOFOCUS_REQUEST_FAILED);
@@ -175,7 +173,6 @@ public class AudioManagerHelperTest {
     }
 
     @Test
-    @Config(sdk = {ConfigConstants.SDK, Build.VERSION_CODES.O})
     public void requestAudioFocus_delayed() {
         Shadows.shadowOf(mAudioManager)
                 .setNextFocusRequestResponse(AudioManager.AUDIOFOCUS_REQUEST_DELAYED);

@@ -22,9 +22,15 @@ import android.os.Build;
 public final class ConfigConstants {
 
     public static final String MANIFEST = "vendor/unbundled_google/packages/TV/AndroidManifest.xml";
-    public static final int SDK = Build.VERSION_CODES.M;
-    public static final int MIN_SDK = Build.VERSION_CODES.M;
-    public static final int MAX_SDK = Build.VERSION_CODES.P;
+    /**
+     * SDK the Robolectric tests run on: the newest prebuilt Robolectric runtime (Android 16).
+     *
+     * <p>Note: LiveTv currently declares minSdk 37, so Robolectric refuses to load the test APKs on
+     * this runtime. The in-tree {@code android-all-current} runtime would match, but on LineageOS it
+     * fails to load {@code org.lineageos.platform-res.apk} into the system AssetManager. Lowering
+     * LiveTv's minSdk to 36 makes the tests runnable.
+     */
+    public static final int SDK = Build.VERSION_CODES.BAKLAVA;
 
     private ConfigConstants() {}
 }

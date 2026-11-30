@@ -1,6 +1,7 @@
 package com.android.tv.common.support.tis;
 
 import static com.google.common.truth.Truth.assertThat;
+import com.android.tv.testing.constants.ConfigConstants;
 
 import android.media.tv.TvContentRating;
 import android.net.Uri;
@@ -21,7 +22,7 @@ import org.robolectric.annotation.Config;
 
 /** Tests for {@link SimpleSessionManager}. */
 @RunWith(RobolectricTestRunner.class)
-@Config(minSdk = Build.VERSION_CODES.LOLLIPOP, maxSdk = Build.VERSION_CODES.P)
+@Config(sdk = ConfigConstants.SDK)
 public class SimpleSessionManagerTest {
 
     private SimpleSessionManager sessionManager;

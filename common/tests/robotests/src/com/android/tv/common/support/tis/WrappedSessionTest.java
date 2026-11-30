@@ -1,6 +1,7 @@
 package com.android.tv.common.support.tis;
 
 import static com.google.common.truth.Truth.assertThat;
+import com.android.tv.testing.constants.ConfigConstants;
 
 import android.media.PlaybackParams;
 import android.media.tv.TvContentRating;
@@ -23,7 +24,7 @@ import org.robolectric.annotation.Config;
 
 /** Tests for {@link WrappedSession}. */
 @RunWith(RobolectricTestRunner.class)
-@Config(minSdk = Build.VERSION_CODES.M, maxSdk = Build.VERSION_CODES.P)
+@Config(sdk = ConfigConstants.SDK)
 public class WrappedSessionTest {
 
     @Mock TifSession mockDelegate;
@@ -95,7 +96,6 @@ public class WrappedSessionTest {
     }
 
     @Test
-    @Config(minSdk = Build.VERSION_CODES.M)
     public void onTimeShiftGetCurrentPosition() {
         Mockito.when(mockDelegate.onTimeShiftGetCurrentPosition()).thenReturn(7L);
         assertThat(wrappedSession.onTimeShiftGetCurrentPosition()).isEqualTo(7L);
@@ -104,7 +104,6 @@ public class WrappedSessionTest {
     }
 
     @Test
-    @Config(minSdk = Build.VERSION_CODES.M)
     public void onTimeShiftGetStartPosition() {
         Mockito.when(mockDelegate.onTimeShiftGetStartPosition()).thenReturn(8L);
         assertThat(wrappedSession.onTimeShiftGetStartPosition()).isEqualTo(8L);
@@ -113,7 +112,6 @@ public class WrappedSessionTest {
     }
 
     @Test
-    @Config(minSdk = Build.VERSION_CODES.M)
     public void onTimeShiftPause() {
         wrappedSession.onTimeShiftPause();
         Mockito.verify(mockDelegate).onTimeShiftPause();
@@ -121,7 +119,6 @@ public class WrappedSessionTest {
     }
 
     @Test
-    @Config(minSdk = Build.VERSION_CODES.M)
     public void onTimeShiftResume() {
         wrappedSession.onTimeShiftResume();
         Mockito.verify(mockDelegate).onTimeShiftResume();
@@ -129,7 +126,6 @@ public class WrappedSessionTest {
     }
 
     @Test
-    @Config(minSdk = Build.VERSION_CODES.M)
     public void onTimeShiftSeekTo() {
         wrappedSession.onTimeShiftSeekTo(9L);
         Mockito.verify(mockDelegate).onTimeShiftSeekTo(9L);
@@ -137,7 +133,6 @@ public class WrappedSessionTest {
     }
 
     @Test
-    @Config(minSdk = Build.VERSION_CODES.M)
     public void onTimeShiftSetPlaybackParams() {
         PlaybackParams paras = new PlaybackParams();
         wrappedSession.onTimeShiftSetPlaybackParams(paras);
@@ -146,7 +141,6 @@ public class WrappedSessionTest {
     }
 
     @Test
-    @Config(minSdk = Build.VERSION_CODES.M)
     public void onUnblockContent() {
         TvContentRating rating =
                 TvContentRating.createRating(

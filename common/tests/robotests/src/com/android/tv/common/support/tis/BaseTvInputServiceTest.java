@@ -1,6 +1,7 @@
 package com.android.tv.common.support.tis;
 
 import static com.google.common.truth.Truth.assertThat;
+import com.android.tv.testing.constants.ConfigConstants;
 
 import android.content.Intent;
 import android.media.tv.TvContentRating;
@@ -24,7 +25,7 @@ import org.robolectric.annotation.Config;
 
 /** Tests for {@link BaseTvInputService}. */
 @RunWith(RobolectricTestRunner.class)
-@Config(minSdk = Build.VERSION_CODES.LOLLIPOP, maxSdk = Build.VERSION_CODES.P)
+@Config(sdk = ConfigConstants.SDK)
 public class BaseTvInputServiceTest {
 
     private static class TestTvInputService extends BaseTvInputService {

@@ -17,6 +17,7 @@
 package com.android.tv.dvr;
 
 import static com.android.tv.testing.dvr.RecordingTestUtils.createTestRecordingWithIdAndPeriod;
+import com.android.tv.testing.constants.ConfigConstants;
 import static com.android.tv.testing.dvr.RecordingTestUtils.normalizePriority;
 
 import static com.google.common.truth.Truth.assertThat;
@@ -45,7 +46,7 @@ import java.util.List;
 
 /** Tests for {@link ScheduledRecordingTest} */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = Build.VERSION_CODES.N, application = TestSingletonApp.class)
+@Config(sdk = ConfigConstants.SDK, application = TestSingletonApp.class)
 public class ScheduledRecordingTest {
     private static final String INPUT_ID = "input_id";
     private static final int CHANNEL_ID = 273;

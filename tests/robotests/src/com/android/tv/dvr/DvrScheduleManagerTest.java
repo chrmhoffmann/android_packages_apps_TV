@@ -17,6 +17,7 @@
 package com.android.tv.dvr;
 
 import static com.google.common.truth.Truth.assertThat;
+import com.android.tv.testing.constants.ConfigConstants;
 
 import static org.junit.Assert.fail;
 
@@ -40,7 +41,7 @@ import java.util.List;
 
 /** Tests for {@link DvrScheduleManager} */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = Build.VERSION_CODES.N, application = TestSingletonApp.class)
+@Config(sdk = ConfigConstants.SDK, application = TestSingletonApp.class)
 public class DvrScheduleManagerTest {
     private static final String INPUT_ID = "input_id";
 

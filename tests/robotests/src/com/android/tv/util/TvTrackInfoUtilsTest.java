@@ -42,7 +42,7 @@ import java.util.Locale;
 
 /** Tests for {@link com.android.tv.util.TvTrackInfoUtils}. */
 @RunWith(TvRobolectricTestRunner.class)
-@Config(minSdk = ConfigConstants.MIN_SDK, maxSdk = ConfigConstants.MAX_SDK)
+@Config(sdk = ConfigConstants.SDK)
 public class TvTrackInfoUtilsTest {
 
     /** Tests for {@link TvTrackInfoUtils#getBestTrackInfo}. */
@@ -93,17 +93,8 @@ public class TvTrackInfoUtilsTest {
         assertWithMessage("best track ").that(result).isEqualTo(info3Fr8);
     }
 
-    @Test
-    @Config(minSdk = ConfigConstants.MIN_SDK, maxSdk = VERSION_CODES.M)
-    public void testGetBestTrackInfo_channelCountOnlyMatchWithNullLanguage_23() {
-        Locale localPreference = Locale.forLanguageTag("es");
-        Locale.setDefault(localPreference);
-        TvTrackInfo result = getBestTrackInfo(allTracks, UN_MATCHED_ID, null, 8);
-        assertWithMessage("best track ").that(result).isEqualTo(info3Fr8);
-    }
 
     @Test
-    @Config(minSdk = VERSION_CODES.N, maxSdk = ConfigConstants.MAX_SDK)
     public void testGetBestTrackInfo_channelCountOnlyMatchWithNullLanguage() {
         // Setting LoacaleList to a language which is not in the test set.
         LocaleList localPreferenceList = LocaleList.forLanguageTags("es");
@@ -118,17 +109,8 @@ public class TvTrackInfoUtilsTest {
         assertWithMessage("best track ").that(result).isEqualTo(info1En1);
     }
 
-    @Test
-    @Config(minSdk = ConfigConstants.MIN_SDK, maxSdk = VERSION_CODES.M)
-    public void testGetBestTrackInfo_noMatchesWithNullLanguage_23() {
-        Locale localPreference = Locale.forLanguageTag("es");
-        Locale.setDefault(localPreference);
-        TvTrackInfo result = getBestTrackInfo(allTracks, UN_MATCHED_ID, null, 0);
-        assertWithMessage("best track ").that(result).isEqualTo(info3Fr8);
-    }
 
     @Test
-    @Config(minSdk = VERSION_CODES.N, maxSdk = ConfigConstants.MAX_SDK)
     public void testGetBestTrackInfo_noMatchesWithNullLanguage() {
         // Setting LoacaleList to a language which is not in the test set.
         LocaleList localPreferenceList = LocaleList.forLanguageTags("es");

@@ -17,6 +17,7 @@
 package com.android.tv.dvr.recorder;
 
 import static org.junit.Assert.assertFalse;
+import com.android.tv.testing.constants.ConfigConstants;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -52,7 +53,7 @@ import org.robolectric.annotation.Config;
 
 /** Tests for {@link RecordingScheduler}. */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = Build.VERSION_CODES.N, application = TestSingletonApp.class)
+@Config(sdk = ConfigConstants.SDK, application = TestSingletonApp.class)
 public class SchedulerTest {
     private static final String INPUT_ID = "input_id";
     private static final int CHANNEL_ID = 273;

@@ -17,6 +17,7 @@
 package com.android.tv.dvr.recorder;
 
 import static org.junit.Assert.assertEquals;
+import com.android.tv.testing.constants.ConfigConstants;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -57,7 +58,7 @@ import org.robolectric.annotation.Config;
 
 /** Tests for {@link RecordingTask}. */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = Build.VERSION_CODES.N, application = TestSingletonApp.class)
+@Config(sdk = ConfigConstants.SDK, application = TestSingletonApp.class)
 public class RecordingTaskTest {
     private static final long DURATION = TimeUnit.MINUTES.toMillis(30);
     private static final long START_OFFSET_MS = RecordingScheduler.MS_TO_WAKE_BEFORE_START;
