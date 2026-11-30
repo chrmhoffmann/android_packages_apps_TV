@@ -17,7 +17,7 @@
 package com.android.tv.dialog;
 
 import android.annotation.SuppressLint;
-import android.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import android.app.Dialog;
 import android.os.Bundle;
 import androidx.annotation.NonNull;
@@ -26,7 +26,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
-import android.widget.ListView;
 import android.widget.TextView;
 import com.android.tv.R;
 import com.android.tv.TvSingletons;
@@ -126,11 +125,9 @@ public class DvrHistoryDialogFragment extends SafeDismissDialogFragment {
                                 0);
                     }
                 };
-        ListView listView = new ListView(getActivity());
-        listView.setAdapter(adapter);
-        return new AlertDialog.Builder(getActivity())
+        return new MaterialAlertDialogBuilder(getActivity())
                 .setTitle(R.string.dvr_history_dialog_title)
-                .setView(listView)
+                .setAdapter(adapter, null)
                 .create();
     }
 

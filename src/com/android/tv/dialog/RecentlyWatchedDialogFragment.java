@@ -16,14 +16,13 @@
 
 package com.android.tv.dialog;
 
-import android.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import android.app.Dialog;
 import android.database.Cursor;
 import android.media.tv.TvContract;
 import android.os.Bundle;
 import android.text.format.DateUtils;
 import android.view.View;
-import android.widget.ListView;
 import android.widget.SimpleCursorAdapter;
 import android.widget.TextView;
 import androidx.loader.app.LoaderManager;
@@ -104,11 +103,9 @@ public class RecentlyWatchedDialogFragment extends SafeDismissDialogFragment
                     }
                 });
 
-        ListView listView = new ListView(getActivity());
-        listView.setAdapter(mAdapter);
 
-        AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
-        return builder.setTitle(R.string.recently_watched).setView(listView).create();
+        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(getActivity());
+        return builder.setTitle(R.string.recently_watched).setAdapter(mAdapter, null).create();
     }
 
     @Override
