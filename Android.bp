@@ -88,8 +88,8 @@ java_defaults {
         "error_prone_annotations",
         "tv-ratings-resources",
         "dagger2",
-        "tv-lib-exoplayer-v2-core",
-        "tv-lib-exoplayer-v2-ui",
+        "tv-lib-media3-exoplayer",
+        "tv-lib-media3-ui",
     ],
 
     plugins: [

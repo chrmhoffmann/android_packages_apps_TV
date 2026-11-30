@@ -17,11 +17,11 @@ package com.android.tv.tuner.exoplayer2;
 
 import android.os.Handler;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.FormatHolder;
-import com.google.android.exoplayer2.decoder.DecoderInputBuffer;
-import com.google.android.exoplayer2.source.TrackGroupArray;
+import androidx.media3.common.C;
+import androidx.media3.common.Format;
+import androidx.media3.exoplayer.FormatHolder;
+import androidx.media3.decoder.DecoderInputBuffer;
+import androidx.media3.exoplayer.source.TrackGroupArray;
 
 import java.io.IOException;
 
@@ -37,7 +37,7 @@ import java.io.IOException;
  *
  * <p>Call {@link #release()} when the extractor is no longer needed to free resources.
  */
-// TODO: Should be replaced by {@link com.google.android.exoplayer2.source.MediaPeriod}.
+// TODO: Should be replaced by {@link androidx.media3.exoplayer.source.MediaPeriod}.
 public interface SampleExtractor {
 
     /**

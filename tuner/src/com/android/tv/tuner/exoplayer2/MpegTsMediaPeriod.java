@@ -16,21 +16,26 @@
 
 package com.android.tv.tuner.exoplayer2;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.FormatHolder;
-import com.google.android.exoplayer2.SeekParameters;
-import com.google.android.exoplayer2.decoder.DecoderInputBuffer;
-import com.google.android.exoplayer2.source.MediaPeriod;
-import com.google.android.exoplayer2.source.SampleStream;
-import com.google.android.exoplayer2.source.TrackGroupArray;
-import com.google.android.exoplayer2.trackselection.TrackSelection;
-import com.google.android.exoplayer2.util.Assertions;
+import androidx.media3.common.C;
+import androidx.media3.exoplayer.FormatHolder;
+import androidx.media3.exoplayer.LoadingInfo;
+import androidx.media3.exoplayer.SeekParameters;
+import androidx.media3.decoder.DecoderInputBuffer;
+import androidx.media3.exoplayer.source.MediaPeriod;
+import androidx.media3.exoplayer.source.SampleStream;
+import androidx.media3.exoplayer.source.TrackGroupArray;
+import androidx.media3.exoplayer.trackselection.ExoTrackSelection;
+import androidx.annotation.OptIn;
+import androidx.media3.common.util.Assertions;
+import androidx.media3.common.util.UnstableApi;
 
 import java.io.IOException;
+import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.List;
 
 /** A {@link MediaPeriod} that extracts data using an {@link SampleExtractor}. */
+@OptIn(markerClass = UnstableApi.class)
 /* package */ final class MpegTsMediaPeriod implements MediaPeriod, SampleExtractor.Callback {
 
     private static final int TRACK_STATE_DISABLED = 0;
@@ -93,7 +98,7 @@ import java.util.List;
 
     @Override
     public long selectTracks(
-            TrackSelection[] selections,
+            ExoTrackSelection[] selections,
             boolean[] mayRetainStreamFlags,
             SampleStream[] streams,
             boolean[] streamResetFlags,
@@ -130,8 +135,14 @@ import java.util.List;
     }
 
     @Override
-    public boolean continueLoading(long positionUs) {
-        return mExtractor.continueLoading(positionUs);
+    public boolean continueLoading(LoadingInfo loadingInfo) {
+        return mExtractor.continueLoading(loadingInfo.playbackPositionUs);
+    }
+
+    @Override
+    public boolean isLoading() {
+        // The extractor keeps reading the live/recorded stream once prepared.
+        return mPrepared;
     }
 
     @Override
@@ -211,6 +222,16 @@ import java.util.List;
 
         private int streamState;
 
+        /**
+         * One-sample lookahead. The extractor consumes a sample on every read, but Media3
+         * renderers may peek at the next sample ({@link SampleStream#FLAG_PEEK}) or read it
+         * without its data ({@link SampleStream#FLAG_OMIT_SAMPLE_DATA}).
+         */
+        private final DecoderInputBuffer mPeekedSample =
+                new DecoderInputBuffer(DecoderInputBuffer.BUFFER_REPLACEMENT_MODE_NORMAL);
+
+        private boolean mHasPeekedSample;
+
         SampleStreamImpl(int index) {
             mIndex = index;
         }
@@ -219,6 +240,7 @@ import java.util.List;
             if (streamState == STREAM_STATE_END_OF_STREAM) {
                 streamState = STREAM_STATE_SEND_SAMPLE;
             }
+            mHasPeekedSample = false;
         }
 
         @Override
@@ -233,19 +255,65 @@ import java.util.List;
 
         @Override
         public int readData(
-                FormatHolder formatHolder, DecoderInputBuffer buffer, boolean requireFormat) {
+                FormatHolder formatHolder, DecoderInputBuffer buffer, @ReadFlags int readFlags) {
             Assertions.checkState(mPrepared);
             Assertions.checkState(mTrackStates.get(mIndex) != TRACK_STATE_DISABLED);
             if (mPendingDiscontinuities.get(mIndex)) {
                 return C.RESULT_NOTHING_READ;
             }
+            boolean requireFormat = (readFlags & FLAG_REQUIRE_FORMAT) != 0;
             if (requireFormat || mTrackStates.get(mIndex) != TRACK_STATE_FORMAT_SENT) {
                 mExtractor.getTrackMediaFormat(mIndex, formatHolder);
-                mTrackStates.set(mIndex, TRACK_STATE_FORMAT_SENT);
+                if ((readFlags & FLAG_PEEK) == 0) {
+                    mTrackStates.set(mIndex, TRACK_STATE_FORMAT_SENT);
+                }
                 return C.RESULT_FORMAT_READ;
             }
             mPendingSeekPositionUs = C.TIME_UNSET;
-            return mExtractor.readSample(mIndex, buffer);
+            if (readFlags == 0 && !mHasPeekedSample) {
+                // Common case: read straight into the renderer's buffer.
+                return toSampleStreamResult(mExtractor.readSample(mIndex, buffer), buffer);
+            }
+            if (!mHasPeekedSample) {
+                mPeekedSample.clear();
+                int result =
+                        toSampleStreamResult(
+                                mExtractor.readSample(mIndex, mPeekedSample), mPeekedSample);
+                if (result != C.RESULT_BUFFER_READ) {
+                    return result;
+                }
+                mPeekedSample.flip();
+                mHasPeekedSample = true;
+            }
+            buffer.timeUs = mPeekedSample.timeUs;
+            buffer.setFlags(
+                    (mPeekedSample.isKeyFrame() ? C.BUFFER_FLAG_KEY_FRAME : 0)
+                            | (mPeekedSample.isEndOfStream() ? C.BUFFER_FLAG_END_OF_STREAM : 0));
+            if ((readFlags & FLAG_OMIT_SAMPLE_DATA) == 0 && mPeekedSample.data != null) {
+                ByteBuffer data = mPeekedSample.data;
+                buffer.ensureSpaceForWrite(data.remaining());
+                buffer.data.put(data.duplicate());
+            }
+            if ((readFlags & FLAG_PEEK) == 0) {
+                mHasPeekedSample = false;
+            }
+            return C.RESULT_BUFFER_READ;
+        }
+
+        /**
+         * The extractor reports the end of a track as {@link C#RESULT_END_OF_INPUT}, which is not
+         * a {@link SampleStream} result: renderers only finish on a buffer flagged {@link
+         * C#BUFFER_FLAG_END_OF_STREAM}. Without this, recorded playback freezes on its last frame
+         * and never reaches {@code STATE_ENDED}.
+         */
+        private int toSampleStreamResult(int extractorResult, DecoderInputBuffer buffer) {
+            if (extractorResult != C.RESULT_END_OF_INPUT) {
+                return extractorResult;
+            }
+            buffer.clear();
+            buffer.timeUs = C.TIME_END_OF_SOURCE;
+            buffer.addFlag(C.BUFFER_FLAG_END_OF_STREAM);
+            return C.RESULT_BUFFER_READ;
         }
 
         @Override

@@ -27,8 +27,8 @@ import android.util.Pair;
 import com.android.tv.common.SoftPreconditions;
 import com.android.tv.common.util.CommonUtils;
 import com.android.tv.tuner.exoplayer2.SampleExtractor;
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.decoder.DecoderInputBuffer;
+import androidx.media3.common.Format;
+import androidx.media3.decoder.DecoderInputBuffer;
 
 import java.io.File;
 import java.io.IOException;
@@ -145,9 +145,9 @@ public class BufferManager {
 
         /**
          * Reads the next sample in the track at index {@code track} into {@code DecoderInputBuffer}
-         * returning {@link com.google.android.exoplayer2.C#RESULT_BUFFER_READ} if it is
+         * returning {@link androidx.media3.common.C#RESULT_BUFFER_READ} if it is
          * available. If the next sample is not available, returns {@link
-         * com.google.android.exoplayer2.C#RESULT_NOTHING_READ}.
+         * androidx.media3.common.C#RESULT_NOTHING_READ}.
          */
         int readSample(int index, DecoderInputBuffer outSample);
 

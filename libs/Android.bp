@@ -16,14 +16,97 @@ package {
     default_applicable_licenses: ["Android-Apache-2.0"],
 }
 
+// AndroidX Media3 1.11.1, from https://maven.google.com (androidx.media3:media3-*:1.11.1).
 android_library_import {
-    name: "tv-lib-exoplayer-v2-core",
-    aars: ["exoplayer-core-2.10.1.aar"],
+    name: "tv-lib-media3-common",
+    aars: ["media3/media3-common-1.11.1.aar"],
     sdk_version: "current",
+    min_sdk_version: "23",
+    static_libs: [
+        "guava",
+        "androidx.annotation_annotation",
+        "androidx.annotation_annotation-experimental",
+    ],
 }
 
 android_library_import {
-    name: "tv-lib-exoplayer-v2-ui",
-    aars: ["exoplayer-ui-2.10.1.aar"],
+    name: "tv-lib-media3-database",
+    aars: ["media3/media3-database-1.11.1.aar"],
     sdk_version: "current",
+    min_sdk_version: "23",
+    static_libs: [
+        "tv-lib-media3-common",
+    ],
+}
+
+android_library_import {
+    name: "tv-lib-media3-container",
+    aars: ["media3/media3-container-1.11.1.aar"],
+    sdk_version: "current",
+    min_sdk_version: "23",
+    static_libs: [
+        "tv-lib-media3-common",
+    ],
+}
+
+android_library_import {
+    name: "tv-lib-media3-decoder",
+    aars: ["media3/media3-decoder-1.11.1.aar"],
+    sdk_version: "current",
+    min_sdk_version: "23",
+    static_libs: [
+        "tv-lib-media3-common",
+    ],
+}
+
+android_library_import {
+    name: "tv-lib-media3-datasource",
+    aars: ["media3/media3-datasource-1.11.1.aar"],
+    sdk_version: "current",
+    min_sdk_version: "23",
+    static_libs: [
+        "tv-lib-media3-common",
+        "tv-lib-media3-database",
+        "androidx.exifinterface_exifinterface",
+    ],
+}
+
+android_library_import {
+    name: "tv-lib-media3-extractor",
+    aars: ["media3/media3-extractor-1.11.1.aar"],
+    sdk_version: "current",
+    min_sdk_version: "23",
+    static_libs: [
+        "tv-lib-media3-common",
+        "tv-lib-media3-container",
+        "tv-lib-media3-decoder",
+    ],
+}
+
+android_library_import {
+    name: "tv-lib-media3-exoplayer",
+    aars: ["media3/media3-exoplayer-1.11.1.aar"],
+    sdk_version: "current",
+    min_sdk_version: "23",
+    static_libs: [
+        "tv-lib-media3-common",
+        "tv-lib-media3-container",
+        "tv-lib-media3-database",
+        "tv-lib-media3-datasource",
+        "tv-lib-media3-decoder",
+        "tv-lib-media3-extractor",
+        "androidx.exifinterface_exifinterface",
+    ],
+}
+
+android_library_import {
+    name: "tv-lib-media3-ui",
+    aars: ["media3/media3-ui-1.11.1.aar"],
+    sdk_version: "current",
+    min_sdk_version: "23",
+    static_libs: [
+        "tv-lib-media3-common",
+        "androidx.recyclerview_recyclerview",
+        "kotlin-stdlib",
+    ],
 }

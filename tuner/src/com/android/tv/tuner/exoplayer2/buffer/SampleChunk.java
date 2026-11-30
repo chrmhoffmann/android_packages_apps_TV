@@ -20,8 +20,8 @@ import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 import android.util.Log;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.decoder.DecoderInputBuffer;
+import androidx.media3.common.C;
+import androidx.media3.decoder.DecoderInputBuffer;
 
 import java.io.File;
 import java.io.IOException;
@@ -44,7 +44,7 @@ public class SampleChunk {
      */
     private static final int BUFFER_FLAG_KEY_FRAME = 1;
     /** Indicates that a buffer should be decoded but not rendered. */
-    private static final int BUFFER_FLAG_DECODE_ONLY = 1 << 31; // 0x80000000
+    // Bit 31 was BUFFER_FLAG_DECODE_ONLY; Media3 has no such flag, so it is no longer used.
     /** Indicates that a buffer is (at least partially) encrypted. */
     private static final int BUFFER_FLAG_ENCRYPTED = 1 << 30; // 0x40000000
 
@@ -389,7 +389,6 @@ public class SampleChunk {
         DecoderInputBuffer sample = mInputBufferPool.acquireSample(size);
         int flags = mAccessFile.readInt();
         flags = (isKeyFrame(flags) ? C.BUFFER_FLAG_KEY_FRAME : 0)
-                | (isDecodeOnly(flags) ? C.BUFFER_FLAG_DECODE_ONLY : 0)
                 | (isEncrypted(flags) ? C.BUFFER_FLAG_ENCRYPTED : 0);
         sample.setFlags(flags);
         sample.timeUs = mAccessFile.readLong();
@@ -410,9 +409,6 @@ public class SampleChunk {
         return (flag & BUFFER_FLAG_KEY_FRAME) == BUFFER_FLAG_KEY_FRAME;
     }
 
-    private boolean isDecodeOnly(int flag) {
-        return (flag & BUFFER_FLAG_DECODE_ONLY) == BUFFER_FLAG_DECODE_ONLY;
-    }
 
     private boolean isEncrypted(int flag) {
         return (flag & BUFFER_FLAG_ENCRYPTED) == BUFFER_FLAG_ENCRYPTED;
@@ -428,7 +424,6 @@ public class SampleChunk {
         int size = sample.data.position();
         mAccessFile.writeInt(size);
         int flags = (sample.isKeyFrame() ? BUFFER_FLAG_KEY_FRAME : 0)
-                | (sample.isDecodeOnly() ? BUFFER_FLAG_DECODE_ONLY : 0)
                 | (sample.isEncrypted() ? BUFFER_FLAG_ENCRYPTED : 0);
         mAccessFile.writeInt(flags);
         mAccessFile.writeLong(sample.timeUs);

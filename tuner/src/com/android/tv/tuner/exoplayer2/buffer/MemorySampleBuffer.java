@@ -21,9 +21,9 @@ import androidx.annotation.NonNull;
 import com.android.tv.common.SoftPreconditions;
 import com.android.tv.tuner.exoplayer2.SampleExtractor;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.decoder.DecoderInputBuffer;
+import androidx.media3.common.C;
+import androidx.media3.common.Format;
+import androidx.media3.decoder.DecoderInputBuffer;
 
 import java.util.List;
 
@@ -102,7 +102,6 @@ public class MemorySampleBuffer implements BufferManager.SampleBuffer {
         sampleToQueue.data.put(sample.data);
         sampleToQueue.timeUs = sample.timeUs;
         sampleToQueue.setFlags((sample.isKeyFrame() ? C.BUFFER_FLAG_KEY_FRAME : 0)
-                | (sample.isDecodeOnly() ? C.BUFFER_FLAG_DECODE_ONLY : 0)
                 | (sample.isEncrypted() ? C.BUFFER_FLAG_ENCRYPTED : 0));
 
         synchronized (this) {

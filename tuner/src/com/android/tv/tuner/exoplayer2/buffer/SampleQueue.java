@@ -16,8 +16,8 @@
 
 package com.android.tv.tuner.exoplayer2.buffer;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.decoder.DecoderInputBuffer;
+import androidx.media3.common.C;
+import androidx.media3.decoder.DecoderInputBuffer;
 
 import java.util.LinkedList;
 
@@ -44,7 +44,6 @@ public class SampleQueue {
         int size = sampleFromQueue.data.position();
         sample.ensureSpaceForWrite(size);
         sample.setFlags((sampleFromQueue.isKeyFrame() ? C.BUFFER_FLAG_KEY_FRAME : 0)
-                | (sampleFromQueue.isDecodeOnly() ? C.BUFFER_FLAG_DECODE_ONLY : 0)
                 | (sampleFromQueue.isEncrypted() ? C.BUFFER_FLAG_ENCRYPTED : 0));
         sample.timeUs = sampleFromQueue.timeUs;
         sample.data.clear();

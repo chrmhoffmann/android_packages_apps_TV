@@ -17,59 +17,49 @@
 package com.android.tv.tuner.exoplayer2;
 
 import android.content.Context;
-import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.view.Surface;
+
 import androidx.annotation.IntDef;
 import androidx.annotation.Nullable;
-import android.view.Surface;
+import androidx.annotation.OptIn;
+import androidx.media3.common.C;
+import androidx.media3.common.Format;
+import androidx.media3.common.PlaybackException;
+import androidx.media3.common.Player;
+import androidx.media3.common.TrackGroup;
+import androidx.media3.common.Tracks;
+import androidx.media3.common.VideoSize;
+import androidx.media3.common.text.Cue;
+import androidx.media3.common.text.CueGroup;
+import androidx.media3.common.util.UnstableApi;
+import androidx.media3.exoplayer.DefaultLoadControl;
+import androidx.media3.exoplayer.DefaultRenderersFactory;
+import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.exoplayer.analytics.AnalyticsListener;
+import androidx.media3.exoplayer.audio.AudioCapabilities;
+import androidx.media3.exoplayer.audio.AudioSink;
+import androidx.media3.exoplayer.audio.DefaultAudioSink;
+import androidx.media3.exoplayer.source.MediaSource;
+import androidx.media3.exoplayer.source.TrackGroupArray;
+import androidx.media3.exoplayer.trackselection.DefaultTrackSelector;
+import androidx.media3.exoplayer.trackselection.MappingTrackSelector.MappedTrackInfo;
+import androidx.media3.exoplayer.trackselection.TrackSelection;
 
 import com.android.tv.tuner.data.Cea708Data;
 import com.android.tv.tuner.data.Cea708Data.CaptionEvent;
 import com.android.tv.tuner.data.Cea708Parser;
 import com.android.tv.tuner.source.TsDataSource;
 import com.android.tv.tuner.tvinput.debug.TunerDebug;
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.DefaultRenderersFactory;
-import com.google.android.exoplayer2.ExoPlaybackException;
-import com.google.android.exoplayer2.ExoPlayer;
-import com.google.android.exoplayer2.ExoPlayerFactory;
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.Player;
-import com.google.android.exoplayer2.Renderer;
-import com.google.android.exoplayer2.SimpleExoPlayer;
-import com.google.android.exoplayer2.Timeline;
-import com.google.android.exoplayer2.audio.AudioCapabilities;
-import com.google.android.exoplayer2.audio.AudioListener;
-import com.google.android.exoplayer2.audio.AudioProcessor;
-import com.google.android.exoplayer2.audio.AudioRendererEventListener;
-import com.google.android.exoplayer2.audio.DefaultAudioSink;
-import com.google.android.exoplayer2.audio.MediaCodecAudioRenderer;
-import com.google.android.exoplayer2.drm.DrmSessionManager;
-import com.google.android.exoplayer2.drm.FrameworkMediaCrypto;
-import com.google.android.exoplayer2.mediacodec.MediaCodecSelector;
-import com.google.android.exoplayer2.source.MediaSource;
-import com.google.android.exoplayer2.source.TrackGroup;
-import com.google.android.exoplayer2.source.TrackGroupArray;
-import com.google.android.exoplayer2.text.Cue;
-import com.google.android.exoplayer2.text.TextOutput;
-import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
-import com.google.android.exoplayer2.trackselection.MappingTrackSelector.MappedTrackInfo;
-import com.google.android.exoplayer2.trackselection.TrackSelection;
-import com.google.android.exoplayer2.trackselection.TrackSelectionArray;
-import com.google.android.exoplayer2.video.VideoListener;
-import com.google.android.exoplayer2.video.VideoRendererEventListener;
 
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
-import java.util.ArrayList;
 import java.util.List;
 
-/** MPEG-2 TS stream player implementation using ExoPlayer2. */
-public class MpegTsPlayerV2
-        implements Player.EventListener,
-                           VideoListener,
-                           AudioListener,
-                           TextOutput,
-                           VideoRendererEventListener {
+/** MPEG-2 TS stream player implementation using Media3 ExoPlayer. */
+@OptIn(markerClass = UnstableApi.class)
+public class MpegTsPlayerV2 implements Player.Listener, AnalyticsListener {
 
     /** Interface definition for a callback to be notified of changes in player state. */
     public interface Callback {
@@ -125,16 +115,25 @@ public class MpegTsPlayerV2
     public static final int STATE_READY = Player.STATE_READY;
     public static final int STATE_ENDED = Player.STATE_ENDED;
 
-    private final SimpleExoPlayer mPlayer;
+    /** Start playback after 500 ms of buffered media (Media3 default 1 s) for faster zapping. */
+    private static final int BUFFER_FOR_PLAYBACK_MS = 500;
+
+    private final ExoPlayer mPlayer;
     private final DefaultTrackSelector mTrackSelector;
 
     private DefaultTrackSelector.Parameters mTrackSelectorParameters;
-    private TrackGroupArray mLastSeenTrackGroupArray;
-    private TrackSelectionArray mLastSeenTrackSelections;
+    @Nullable private MappedTrackInfo mLastSeenMappedTrackInfo;
     private Callback mCallback;
     private TsDataSource mDataSource;
     private VideoEventListener mVideoEventListener;
     private boolean mCaptionsAvailable = false;
+
+    // Position snapshot taken on the player thread, so getCurrentPosition() can answer other
+    // threads (e.g. TvInputService time-shift tracking on the main thread) without touching
+    // mPlayer, which Media3 only allows on its application looper.
+    private volatile long mPositionSnapshotMs;
+    private volatile long mPositionSnapshotRealtimeMs;
+    private volatile boolean mPositionAdvancing;
 
     /**
      * Creates MPEG2-TS stream player using the audio capabilities currently reported by the
@@ -161,21 +160,27 @@ public class MpegTsPlayerV2
      */
     public MpegTsPlayerV2(
             Context context, @Nullable AudioCapabilities audioCapabilities, Callback callback) {
-        mTrackSelectorParameters = new DefaultTrackSelector.ParametersBuilder()
-                                           .setSelectUndeterminedTextLanguage(true)
-                                           .build();
-        mTrackSelector = new DefaultTrackSelector();
-        mTrackSelector.setParameters(mTrackSelectorParameters);
-        mLastSeenTrackGroupArray = null;
+        mTrackSelector = new DefaultTrackSelector(context);
+        mTrackSelector.setParameters(
+                mTrackSelector.buildUponParameters().setSelectUndeterminedTextLanguage(true));
+        mTrackSelectorParameters = mTrackSelector.getParameters();
+        // The player is created and used on the session worker thread, which becomes its
+        // application looper.
         mPlayer =
-                ExoPlayerFactory.newSimpleInstance(
-                        context,
-                        new TunerRenderersFactory(context, audioCapabilities),
-                        mTrackSelector);
+                new ExoPlayer.Builder(context, new TunerRenderersFactory(context, audioCapabilities))
+                        .setTrackSelector(mTrackSelector)
+                        .setLoadControl(
+                                new DefaultLoadControl.Builder()
+                                        .setBufferDurationsMs(
+                                                DefaultLoadControl.DEFAULT_MIN_BUFFER_MS,
+                                                DefaultLoadControl.DEFAULT_MAX_BUFFER_MS,
+                                                BUFFER_FOR_PLAYBACK_MS,
+                                                DefaultLoadControl
+                                                        .DEFAULT_BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS)
+                                        .build())
+                        .build();
         mPlayer.addListener(this);
-        mPlayer.addVideoListener(this);
-        mPlayer.addAudioListener(this);
-        mPlayer.addTextOutput(this);
+        mPlayer.addAnalyticsListener(this);
         mCallback = callback;
     }
 
@@ -221,10 +226,11 @@ public class MpegTsPlayerV2
      * @param cues The {@link Cue}s to be rendered, or an empty list if no cues are to be rendered.
      */
     @Override
-    public void onCues(List<Cue> cues) {
-        if (!mCaptionsAvailable && cues != null && cues.size() != 0) {
+    public void onCues(CueGroup cueGroup) {
+        List<Cue> cues = cueGroup.cues;
+        if (!mCaptionsAvailable && !cues.isEmpty()) {
             mCaptionsAvailable = true;
-            onTracksChanged(mLastSeenTrackGroupArray, mLastSeenTrackSelections);
+            notifyCaptionServiceNumbers();
         }
         mVideoEventListener.onEmitCaptionEvent(
                 new CaptionEvent(
@@ -261,7 +267,8 @@ public class MpegTsPlayerV2
      */
     public void prepare(TsDataSource dataSource, MediaSource mediaSource) {
         mDataSource = dataSource;
-        mPlayer.prepare(mediaSource, false, false);
+        mPlayer.setMediaSource(mediaSource);
+        mPlayer.prepare();
     }
 
     /** Returns {@link TsDataSource} which provides MPEG2-TS stream. */
@@ -323,14 +330,42 @@ public class MpegTsPlayerV2
 
     /** Returns the current position of the playback in milli seconds. */
     public long getCurrentPosition() {
-        return mPlayer.getCurrentPosition();
+        if (Looper.myLooper() == mPlayer.getApplicationLooper()) {
+            updatePositionSnapshot();
+            return mPositionSnapshotMs;
+        }
+        long positionMs = mPositionSnapshotMs;
+        if (mPositionAdvancing) {
+            positionMs += SystemClock.elapsedRealtime() - mPositionSnapshotRealtimeMs;
+        }
+        return positionMs;
+    }
+
+    private void updatePositionSnapshot() {
+        mPositionAdvancing = false;
+        mPositionSnapshotMs = mPlayer.getCurrentPosition();
+        mPositionSnapshotRealtimeMs = SystemClock.elapsedRealtime();
+        mPositionAdvancing = mPlayer.isPlaying();
+    }
+
+    @Override
+    public void onIsPlayingChanged(boolean isPlaying) {
+        updatePositionSnapshot();
+    }
+
+    @Override
+    public void onPositionDiscontinuity(
+            Player.PositionInfo oldPosition,
+            Player.PositionInfo newPosition,
+            @Player.DiscontinuityReason int reason) {
+        updatePositionSnapshot();
     }
 
     /**
      * Sets the volume of the audio.
      *
      * @param volume see also
-     *               {@link com.google.android.exoplayer2.Player.AudioComponent#setVolume(float)}
+     *               {@link Player#setVolume(float)}
      */
     public void setVolume(float volume) {
         mPlayer.setVolume(volume);
@@ -346,26 +381,20 @@ public class MpegTsPlayerV2
     }
 
     @Override
-    public void onTimelineChanged(
-            Timeline timeline,
-            @Nullable Object manifest,
-            @Player.TimelineChangeReason int reason) {}
-
-    @Override
-    public void onTracksChanged(TrackGroupArray trackGroups, TrackSelectionArray trackSelections) {
-        if (trackGroups != mLastSeenTrackGroupArray) {
-            MappedTrackInfo mappedTrackInfo = mTrackSelector.getCurrentMappedTrackInfo();
+    public void onTracksChanged(Tracks tracks) {
+        MappedTrackInfo mappedTrackInfo = mTrackSelector.getCurrentMappedTrackInfo();
+        if (mappedTrackInfo != null && mappedTrackInfo != mLastSeenMappedTrackInfo) {
             if (mCallback != null
-                    && mappedTrackInfo != null
                     && mappedTrackInfo.getTypeSupport(C.TRACK_TYPE_AUDIO)
-                    == MappedTrackInfo.RENDERER_SUPPORT_UNSUPPORTED_TRACKS) {
+                            == MappedTrackInfo.RENDERER_SUPPORT_UNSUPPORTED_TRACKS) {
                 mCallback.onAudioUnplayable();
             }
-            mLastSeenTrackGroupArray = trackGroups;
+            mLastSeenMappedTrackInfo = mappedTrackInfo;
         }
-        if (trackSelections != mLastSeenTrackSelections) {
-            mLastSeenTrackSelections = trackSelections;
-        }
+        notifyCaptionServiceNumbers();
+    }
+
+    private void notifyCaptionServiceNumbers() {
         if (mVideoEventListener != null && mCaptionsAvailable) {
             MappedTrackInfo mappedTrackInfo = mTrackSelector.getCurrentMappedTrackInfo();
             if (mappedTrackInfo != null) {
@@ -432,15 +461,15 @@ public class MpegTsPlayerV2
             return;
         }
         TrackGroupArray trackGroupArray = mappedTrackInfo.getTrackGroups(rendererIndex);
-        mTrackSelectorParameters = mTrackSelector.getParameters();
         DefaultTrackSelector.SelectionOverride override =
                 new DefaultTrackSelector.SelectionOverride(trackIndex, 0);
-        DefaultTrackSelector.ParametersBuilder builder =
-                mTrackSelectorParameters.buildUpon()
+        mTrackSelector.setParameters(
+                mTrackSelector
+                        .buildUponParameters()
                         .clearSelectionOverrides(rendererIndex)
                         .setRendererDisabled(rendererIndex, false)
-                        .setSelectionOverride(rendererIndex, trackGroupArray, override);
-        mTrackSelector.setParameters(builder);
+                        .setSelectionOverride(rendererIndex, trackGroupArray, override));
+        mTrackSelectorParameters = mTrackSelector.getParameters();
     }
 
     /**
@@ -479,34 +508,45 @@ public class MpegTsPlayerV2
     }
 
     @Override
-    public void onPlayerStateChanged(boolean playWhenReady, @PlayerState int state) {
+    public void onPlaybackStateChanged(@PlayerState int state) {
+        updatePositionSnapshot();
+        notifyStateChanged(mPlayer.getPlayWhenReady(), state);
+    }
+
+    @Override
+    public void onPlayWhenReadyChanged(
+            boolean playWhenReady, @Player.PlayWhenReadyChangeReason int reason) {
+        notifyStateChanged(playWhenReady, mPlayer.getPlaybackState());
+    }
+
+    private void notifyStateChanged(boolean playWhenReady, @PlayerState int state) {
         if (mCallback == null) {
             return;
         }
         mCallback.onStateChanged(state);
         if (state == STATE_READY && hasVideo() && playWhenReady) {
             Format format = mPlayer.getVideoFormat();
-            mCallback.onVideoSizeChanged(format.width, format.height, format.pixelWidthHeightRatio);
+            if (format != null) {
+                mCallback.onVideoSizeChanged(
+                        format.width, format.height, format.pixelWidthHeightRatio);
+            }
         }
     }
 
     @Override
-    public void onPlayerError(ExoPlaybackException exception) {
+    public void onPlayerError(PlaybackException exception) {
         if (mCallback != null) {
             mCallback.onError(exception);
         }
     }
 
     @Override
-    public void onVideoSizeChanged(
-            int width, int height, int unappliedRotationDegrees, float pixelWidthHeightRatio) {
+    public void onVideoSizeChanged(VideoSize videoSize) {
         if (mCallback != null) {
-            mCallback.onVideoSizeChanged(width, height, pixelWidthHeightRatio);
+            mCallback.onVideoSizeChanged(
+                    videoSize.width, videoSize.height, videoSize.pixelWidthHeightRatio);
         }
     }
-
-    @Override
-    public void onSurfaceSizeChanged(int width, int height) {}
 
     @Override
     public void onRenderedFirstFrame() {
@@ -516,16 +556,17 @@ public class MpegTsPlayerV2
     }
 
     @Override
-    public void onDroppedFrames(int count, long elapsed) {
-        TunerDebug.notifyVideoFrameDrop(count, elapsed);
+    public void onDroppedVideoFrames(EventTime eventTime, int droppedFrames, long elapsedMs) {
+        TunerDebug.notifyVideoFrameDrop(droppedFrames, elapsedMs);
         if (mCallback != null) {
             mCallback.onSmoothTrickplayForceStopped();
         }
     }
 
     /**
-     * {@link DefaultRenderersFactory} whose audio renderer uses the given {@link AudioCapabilities}
-     * (kept up to date by the session worker's capabilities receiver) rather than a snapshot.
+     * {@link DefaultRenderersFactory} whose audio sink uses the HDMI {@link AudioCapabilities}
+     * tracked by the session worker, so AC-3/E-AC-3 are passed through whenever the sink
+     * advertises them. Without explicit capabilities the sink detects them from the context.
      */
     private static final class TunerRenderersFactory extends DefaultRenderersFactory {
         @Nullable private final AudioCapabilities mAudioCapabilities;
@@ -535,30 +576,55 @@ public class MpegTsPlayerV2
             mAudioCapabilities = audioCapabilities;
         }
 
+        /** Smallest passthrough AudioTrack buffer, as used by the ExoPlayer v1 tuner path. */
+        private static final int MIN_PASSTHROUGH_BUFFER_SIZE = 20480;
+
+        /**
+         * Sizes passthrough AudioTracks like the v1 tuner path did. Media3 derives the size from
+         * the declared bitrate, which gives a 4000 byte buffer for 128 kbit/s DVB-T E-AC-3 and
+         * makes the HDMI passthrough track underrun constantly. Sizing for the codec's maximum
+         * rate (~192 KB) is too much: the track then doesn't start before Media3's stuck-player
+         * timeout.
+         */
+        private static final DefaultAudioSink.AudioTrackBufferSizeProvider
+                PASSTHROUGH_BUFFER_SIZE_PROVIDER =
+                        (minBufferSizeInBytes, encoding, outputMode, pcmFrameSize, sampleRate,
+                                bitrate, maxAudioTrackPlaybackSpeed) -> {
+                            int size =
+                                    DefaultAudioSink.AudioTrackBufferSizeProvider.DEFAULT
+                                            .getBufferSizeInBytes(
+                                                    minBufferSizeInBytes,
+                                                    encoding,
+                                                    outputMode,
+                                                    pcmFrameSize,
+                                                    sampleRate,
+                                                    bitrate,
+                                                    maxAudioTrackPlaybackSpeed);
+                            if (outputMode != DefaultAudioSink.OUTPUT_MODE_PASSTHROUGH) {
+                                return size;
+                            }
+                            return Math.max(
+                                    size,
+                                    Math.max(
+                                            MIN_PASSTHROUGH_BUFFER_SIZE,
+                                            2 * minBufferSizeInBytes));
+                        };
+
         @Override
-        protected void buildAudioRenderers(
+        protected AudioSink buildAudioSink(
                 Context context,
-                @ExtensionRendererMode int extensionRendererMode,
-                MediaCodecSelector mediaCodecSelector,
-                @Nullable DrmSessionManager<FrameworkMediaCrypto> drmSessionManager,
-                boolean playClearSamplesWithoutKeys,
-                AudioProcessor[] audioProcessors,
-                Handler eventHandler,
-                AudioRendererEventListener eventListener,
-                ArrayList<Renderer> out) {
-            // MediaCodecAudioRenderer prefers passthrough over decoding whenever the sink
-            // supports the encoding. DefaultAudioSink sizes passthrough buffers from the maximum
-            // encoded bitrate (40 KB for AC-3, 192 KB for E-AC-3) and copes with variable E-AC-3
-            // frame sizes.
-            out.add(
-                    new MediaCodecAudioRenderer(
-                            context,
-                            mediaCodecSelector,
-                            drmSessionManager,
-                            playClearSamplesWithoutKeys,
-                            eventHandler,
-                            eventListener,
-                            new DefaultAudioSink(mAudioCapabilities, audioProcessors)));
+                boolean enableFloatOutput,
+                boolean enableAudioTrackPlaybackParams) {
+            DefaultAudioSink.Builder builder =
+                    new DefaultAudioSink.Builder(context)
+                            .setEnableFloatOutput(enableFloatOutput)
+                            .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
+                            .setAudioTrackBufferSizeProvider(
+                                    PASSTHROUGH_BUFFER_SIZE_PROVIDER);
+            if (mAudioCapabilities != null) {
+                builder.setAudioCapabilities(mAudioCapabilities);
+            }
+            return builder.build();
         }
     }
 }

@@ -50,9 +50,9 @@ import com.android.tv.tuner.data.Cea708Data.CaptionPenColor;
 import com.android.tv.tuner.data.Cea708Data.CaptionWindow;
 import com.android.tv.tuner.data.Cea708Data.CaptionWindowAttr;
 import com.android.tv.tuner.layout.ScaledLayout;
-import com.google.android.exoplayer2.text.CaptionStyleCompat;
-import com.google.android.exoplayer2.text.Cue;
-import com.google.android.exoplayer2.ui.SubtitleView;
+import androidx.media3.ui.CaptionStyleCompat;
+import androidx.media3.common.text.Cue;
+import androidx.media3.ui.SubtitleView;
 
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;

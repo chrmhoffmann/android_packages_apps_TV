@@ -64,7 +64,7 @@ import com.android.tv.tuner.source.TsDataSourceManager;
 import com.android.tv.tuner.ts.EventDetector.EventListener;
 import com.android.tv.tuner.tvinput.datamanager.ChannelDataManager;
 
-import com.google.android.exoplayer2.C;
+import androidx.media3.common.C;
 
 import java.io.File;
 import java.io.IOException;

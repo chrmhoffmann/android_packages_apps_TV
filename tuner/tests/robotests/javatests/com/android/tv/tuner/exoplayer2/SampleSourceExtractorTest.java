@@ -26,9 +26,9 @@ import android.os.Looper;
 import com.android.tv.testing.constants.ConfigConstants;
 import com.android.tv.tuner.exoplayer2.buffer.PlaybackBufferListener;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.decoder.DecoderInputBuffer;
-import com.google.android.exoplayer2.upstream.DataSource;
+import androidx.media3.common.C;
+import androidx.media3.decoder.DecoderInputBuffer;
+import androidx.media3.datasource.DataSource;
 
 import org.junit.Before;
 import org.junit.Test;

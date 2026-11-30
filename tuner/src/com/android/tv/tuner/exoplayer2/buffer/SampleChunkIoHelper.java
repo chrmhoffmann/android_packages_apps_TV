@@ -32,11 +32,11 @@ import android.util.Pair;
 import com.android.tv.common.SoftPreconditions;
 import com.android.tv.tuner.exoplayer2.buffer.RecordingSampleBuffer.BufferReason;
 
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.decoder.DecoderInputBuffer;
-import com.google.android.exoplayer2.mediacodec.MediaFormatUtil;
-import com.google.android.exoplayer2.util.MimeTypes;
-import com.google.android.exoplayer2.util.Util;
+import androidx.media3.common.Format;
+import androidx.media3.decoder.DecoderInputBuffer;
+import androidx.media3.common.util.MediaFormatUtil;
+import androidx.media3.common.MimeTypes;
+import androidx.media3.common.util.Util;
 
 import java.io.IOException;
 import java.util.ArrayList;

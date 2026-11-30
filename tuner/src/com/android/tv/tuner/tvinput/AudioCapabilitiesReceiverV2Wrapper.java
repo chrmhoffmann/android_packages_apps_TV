@@ -19,8 +19,8 @@ package com.android.tv.tuner.tvinput;
 import android.content.Context;
 import android.os.Handler;
 import android.util.Log;
-import com.google.android.exoplayer2.audio.AudioCapabilities;
-import com.google.android.exoplayer2.audio.AudioCapabilitiesReceiver;
+import androidx.media3.exoplayer.audio.AudioCapabilities;
+import androidx.media3.exoplayer.audio.AudioCapabilitiesReceiver;
 
 
 /**

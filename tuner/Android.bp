@@ -43,8 +43,8 @@ android_library {
         "error_prone_annotations",
         "guava",
         "dagger2",
-        "tv-lib-exoplayer-v2-core",
-        "tv-lib-exoplayer-v2-ui",
+        "tv-lib-media3-exoplayer",
+        "tv-lib-media3-ui",
     ],
     plugins: [
         "auto_value_plugin",

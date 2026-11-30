@@ -46,8 +46,8 @@ import com.android.tv.tuner.testing.TvTunerRobolectricTestRunner;
 import com.android.tv.tuner.tvinput.datamanager.ChannelDataManager;
 import com.android.tv.tuner.tvinput.TunerSessionOverlay;
 
-import com.google.android.exoplayer2.audio.AudioCapabilities;
-import com.google.android.exoplayer2.upstream.DataSource;
+import androidx.media3.exoplayer.audio.AudioCapabilities;
+import androidx.media3.datasource.DataSource;
 
 import org.junit.Before;
 import org.junit.Ignore;

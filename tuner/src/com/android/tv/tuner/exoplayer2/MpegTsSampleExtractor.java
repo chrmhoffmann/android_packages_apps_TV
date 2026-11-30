@@ -28,13 +28,13 @@ import com.android.tv.tuner.exoplayer2.buffer.BufferManager;
 import com.android.tv.tuner.exoplayer2.buffer.InputBufferPool;
 import com.android.tv.tuner.exoplayer2.buffer.PlaybackBufferListener;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.FormatHolder;
-import com.google.android.exoplayer2.decoder.DecoderInputBuffer;
-import com.google.android.exoplayer2.source.TrackGroupArray;
-import com.google.android.exoplayer2.upstream.DataSource;
-import com.google.android.exoplayer2.util.MimeTypes;
+import androidx.media3.common.C;
+import androidx.media3.common.Format;
+import androidx.media3.exoplayer.FormatHolder;
+import androidx.media3.decoder.DecoderInputBuffer;
+import androidx.media3.exoplayer.source.TrackGroupArray;
+import androidx.media3.datasource.DataSource;
+import androidx.media3.common.MimeTypes;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;

@@ -28,13 +28,13 @@ import com.android.tv.tuner.exoplayer2.buffer.BufferManager;
 import com.android.tv.tuner.exoplayer2.buffer.PlaybackBufferListener;
 import com.android.tv.tuner.exoplayer2.buffer.RecordingSampleBuffer;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.FormatHolder;
-import com.google.android.exoplayer2.decoder.DecoderInputBuffer;
-import com.google.android.exoplayer2.source.TrackGroup;
-import com.google.android.exoplayer2.source.TrackGroupArray;
-import com.google.android.exoplayer2.util.MimeTypes;
+import androidx.media3.common.C;
+import androidx.media3.common.Format;
+import androidx.media3.exoplayer.FormatHolder;
+import androidx.media3.decoder.DecoderInputBuffer;
+import androidx.media3.common.TrackGroup;
+import androidx.media3.exoplayer.source.TrackGroupArray;
+import androidx.media3.common.MimeTypes;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
@@ -116,12 +116,11 @@ public class FileSampleExtractor implements SampleExtractor {
         Format videoFormat = Iterables.find(formats, f -> MimeTypes.isVideo(f.sampleMimeType));
         Iterable<TrackGroup> captionTrackGroups = new ArrayList<>();
         if (videoFormat != null) {
-            Format textFormat = Format.createTextSampleFormat(
-                    /* id= */ null,
-                    MimeTypes.APPLICATION_CEA708,
-                    /* selectionFlags= */ 0,
-                    videoFormat.language,
-                    /* drmInitData= */ null);
+            Format textFormat =
+                    new Format.Builder()
+                            .setSampleMimeType(MimeTypes.APPLICATION_CEA708)
+                            .setLanguage(videoFormat.language)
+                            .build();
             captionTrackGroups = ImmutableList.of(new TrackGroup(textFormat));
         }
         Iterable<TrackGroup> trackGroups =
@@ -157,55 +156,25 @@ public class FileSampleExtractor implements SampleExtractor {
             initializationData.add(data);
             buffer.flip();
         }
-        long durationUs =
-                mediaFormat.containsKey(android.media.MediaFormat.KEY_DURATION)
-                        ? mediaFormat.getLong(android.media.MediaFormat.KEY_DURATION)
-                        : C.TIME_UNSET;
         int pcmEncoding =
                 MimeTypes.AUDIO_RAW.equals(mimeType) ? C.ENCODING_PCM_16BIT : Format.NO_VALUE;
+        Format.Builder builder =
+                new Format.Builder()
+                        .setSampleMimeType(mimeType)
+                        .setLanguage(language)
+                        .setMaxInputSize(maxInputSize)
+                        .setInitializationData(initializationData);
         if (MimeTypes.isAudio(mimeType)) {
-            return Format.createAudioSampleFormat(
-                    null,
-                    mimeType,
-                    null,
-                    Format.NO_VALUE,
-                    maxInputSize,
-                    channelCount,
-                    sampleRate,
-                    pcmEncoding,
-                    initializationData,
-                    null,
-                    0,
-                    language);
-        } else if(MimeTypes.isVideo(mimeType)) {
-            return Format.createVideoSampleFormat(
-                    null,
-                    mimeType,
-                    null,
-                    Format.NO_VALUE,
-                    maxInputSize,
-                    width,
-                    height,
-                    Format.NO_VALUE,
-                    initializationData,
-                    rotationDegrees,
-                    Format.NO_VALUE,
-                    null);
-        } else if(MimeTypes.isText(mimeType)) {
-            return Format.createTextSampleFormat(
-                    null,
-                    mimeType,
-                    null,
-                    Format.NO_VALUE,
-                    0,
-                    language,
-                    Format.NO_VALUE,
-                    null,
-                    durationUs,
-                    initializationData);
-        } else {
-            return Format.createSampleFormat(null, mimeType, durationUs);
+            builder.setChannelCount(channelCount)
+                    .setSampleRate(sampleRate)
+                    .setPcmEncoding(pcmEncoding);
+        } else if (MimeTypes.isVideo(mimeType)) {
+            builder.setWidth(width).setHeight(height);
+            if (rotationDegrees != Format.NO_VALUE) {
+                builder.setRotationDegrees(rotationDegrees);
+            }
         }
+        return builder.build();
     }
 
     @Nullable
@@ -225,7 +194,6 @@ public class FileSampleExtractor implements SampleExtractor {
     @Override
     public void getTrackMediaFormat(int track, FormatHolder outMediaFormatHolder) {
         outMediaFormatHolder.format = mTrackGroupArray.get(track).getFormat(0);
-        outMediaFormatHolder.format.copyWithDrmInitData(null);
     }
 
     @Override

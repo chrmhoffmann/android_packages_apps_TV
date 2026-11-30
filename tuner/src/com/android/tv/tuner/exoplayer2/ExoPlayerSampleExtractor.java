@@ -35,19 +35,23 @@ import com.android.tv.tuner.exoplayer2.buffer.MemorySampleBuffer;
 import com.android.tv.tuner.exoplayer2.buffer.PlaybackBufferListener;
 import com.android.tv.tuner.exoplayer2.buffer.RecordingSampleBuffer;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.FormatHolder;
-import com.google.android.exoplayer2.decoder.DecoderInputBuffer;
-import com.google.android.exoplayer2.source.MediaPeriod;
-import com.google.android.exoplayer2.source.MediaSource;
-import com.google.android.exoplayer2.source.ProgressiveMediaSource;
-import com.google.android.exoplayer2.source.SampleStream;
-import com.google.android.exoplayer2.source.TrackGroupArray;
-import com.google.android.exoplayer2.trackselection.FixedTrackSelection;
-import com.google.android.exoplayer2.trackselection.TrackSelection;
-import com.google.android.exoplayer2.upstream.DataSource;
-import com.google.android.exoplayer2.upstream.DefaultAllocator;
+import androidx.media3.common.C;
+import androidx.media3.common.Format;
+import androidx.media3.common.MediaItem;
+import androidx.media3.exoplayer.FormatHolder;
+import androidx.media3.exoplayer.LoadingInfo;
+import androidx.media3.exoplayer.analytics.PlayerId;
+import androidx.media3.decoder.DecoderInputBuffer;
+import androidx.media3.exoplayer.source.MediaPeriod;
+import androidx.media3.exoplayer.source.MediaSource;
+import androidx.media3.exoplayer.source.ProgressiveMediaSource;
+import androidx.media3.exoplayer.source.SampleStream;
+import androidx.media3.exoplayer.source.TrackGroupArray;
+import androidx.media3.exoplayer.trackselection.FixedTrackSelection;
+import androidx.media3.exoplayer.trackselection.ExoTrackSelection;
+import androidx.media3.datasource.DataSource;
+import androidx.media3.exoplayer.upstream.BandwidthMeter;
+import androidx.media3.exoplayer.upstream.DefaultAllocator;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -59,7 +63,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * A class that extracts samples from a live broadcast stream while storing the sample on the disk.
- * For demux, this class relies on {@link com.google.android.exoplayer2.extractor.ts.TsExtractor}.
+ * For demux, this class relies on {@link androidx.media3.extractor.ts.TsExtractor}.
  */
 public class ExoPlayerSampleExtractor implements SampleExtractor {
     private static final String TAG = "ExoPlayerSampleExtractor";
@@ -148,7 +152,7 @@ public class ExoPlayerSampleExtractor implements SampleExtractor {
                 new SourceReaderWorker(
                         new ProgressiveMediaSource.Factory(
                                         () -> source, new ExoPlayerExtractorsFactory())
-                                .createMediaSource(uri));
+                                .createMediaSource(MediaItem.fromUri(uri)));
         if (isRecording) {
             mSampleBuffer =
                     recordingSampleBufferFactory.create(
@@ -183,7 +187,7 @@ public class ExoPlayerSampleExtractor implements SampleExtractor {
         private static final int RETRY_INTERVAL_MS = 50;
 
         private final MediaSource mSampleSource;
-        private final MediaSource.SourceInfoRefreshListener mSampleSourceListener;
+        private final MediaSource.MediaSourceCaller mSampleSourceListener;
         private SampleStream[] mStreams;
         private boolean[] mTrackMetEos;
         private boolean mMetEos = false;
@@ -195,11 +199,14 @@ public class ExoPlayerSampleExtractor implements SampleExtractor {
         SourceReaderWorker(MediaSource sampleSource) {
             mSampleSource = sampleSource;
             mSampleSourceListener =
-                    (source, timeline, manifest) -> {
+                    (source, timeline) -> {
                         // Dynamic stream change is not supported yet. b/28169263
                         // For now, this will cause EOS and playback reset.
                     };
-            mSampleSource.prepareSource(mSampleSourceListener, null);
+            // Media3 1.11 removed the (caller, TransferListener, PlayerId) overload; its default
+            // implementation throws. Tuner streams don't need bandwidth estimation.
+            mSampleSource.prepareSource(
+                    mSampleSourceListener, PlayerId.UNSET, BandwidthMeter.NO_OP);
             mDecoderInputBuffer =
                     new DecoderInputBuffer(DecoderInputBuffer.BUFFER_REPLACEMENT_MODE_NORMAL);
             mDecoderInputBufferDuplicate =
@@ -214,7 +221,7 @@ public class ExoPlayerSampleExtractor implements SampleExtractor {
             }
             TrackGroupArray trackGroupArray = mMediaPeriod.getTrackGroups();
             mTrackGroupArray = trackGroupArray;
-            TrackSelection[] selections = new TrackSelection[trackGroupArray.length];
+            ExoTrackSelection[] selections = new ExoTrackSelection[trackGroupArray.length];
             for (int i = 0; i < selections.length; ++i) {
                 selections[i] = new FixedTrackSelection(trackGroupArray.get(i), 0);
             }
@@ -261,7 +268,7 @@ public class ExoPlayerSampleExtractor implements SampleExtractor {
 
         @Override
         public void onContinueLoadingRequested(MediaPeriod source) {
-            source.continueLoading(mCurrentPosition);
+            source.continueLoading(loadingInfoAt(mCurrentPosition));
         }
 
         @Override
@@ -298,7 +305,7 @@ public class ExoPlayerSampleExtractor implements SampleExtractor {
                             didSomething = true;
                         }
                     }
-                    mMediaPeriod.continueLoading(mCurrentPosition);
+                    mMediaPeriod.continueLoading(loadingInfoAt(mCurrentPosition));
                     if (!mMetEos) {
                         if (didSomething) {
                             mSourceReaderHandler.sendEmptyMessage(MSG_FETCH_SAMPLES);
@@ -324,10 +331,14 @@ public class ExoPlayerSampleExtractor implements SampleExtractor {
             return false;
         }
 
+        private LoadingInfo loadingInfoAt(long positionUs) {
+            return new LoadingInfo.Builder().setPlaybackPositionUs(positionUs).build();
+        }
+
         private int fetchSample(int track, ConditionVariable conditionVariable) {
             FormatHolder dummyFormatHolder = new FormatHolder();
             mDecoderInputBuffer.clear();
-            int ret = mStreams[track].readData(dummyFormatHolder, mDecoderInputBuffer, false);
+            int ret = mStreams[track].readData(dummyFormatHolder, mDecoderInputBuffer, 0);
             if (ret == C.RESULT_BUFFER_READ
                     // Double-check if the extractor provided the data to prevent NPE. b/33758354
                     && mDecoderInputBuffer.data != null) {
@@ -377,8 +388,7 @@ public class ExoPlayerSampleExtractor implements SampleExtractor {
                                 new DecoderInputBuffer(
                                         DecoderInputBuffer.BUFFER_REPLACEMENT_MODE_NORMAL);
                         sample.setFlags(
-                                (mDecoderInputBuffer.isDecodeOnly() ? C.BUFFER_FLAG_DECODE_ONLY : 0)
-                                | (mDecoderInputBuffer.isEncrypted() ? C.BUFFER_FLAG_ENCRYPTED : 0)
+                                (mDecoderInputBuffer.isEncrypted() ? C.BUFFER_FLAG_ENCRYPTED : 0)
                                 | (mDecoderInputBuffer.isKeyFrame() ? C.BUFFER_FLAG_KEY_FRAME : 0));
                         sample.timeUs = mDecoderInputBuffer.timeUs;
                         int size = mDecoderInputBuffer.data.position();
@@ -407,8 +417,7 @@ public class ExoPlayerSampleExtractor implements SampleExtractor {
             // Copy the decoder input buffer to pass to sample buffer.
             mDecoderInputBufferDuplicate.clear();
             mDecoderInputBufferDuplicate.setFlags(
-                    (mDecoderInputBuffer.isDecodeOnly() ? C.BUFFER_FLAG_DECODE_ONLY : 0)
-                            | (mDecoderInputBuffer.isEncrypted() ? C.BUFFER_FLAG_ENCRYPTED : 0)
+                    (mDecoderInputBuffer.isEncrypted() ? C.BUFFER_FLAG_ENCRYPTED : 0)
                             | (mDecoderInputBuffer.isKeyFrame() ? C.BUFFER_FLAG_KEY_FRAME : 0));
             mDecoderInputBufferDuplicate.timeUs = mDecoderInputBuffer.timeUs;
             int size = mDecoderInputBuffer.data.position();

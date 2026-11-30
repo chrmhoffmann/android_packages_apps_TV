@@ -51,7 +51,7 @@ android_library {
         "guava",
         "jsr330",
         "dagger2",
-        "tv-lib-exoplayer-v2-core",
+        "tv-lib-media3-exoplayer",
     ],
 
     plugins: [

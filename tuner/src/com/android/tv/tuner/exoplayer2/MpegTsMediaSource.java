@@ -17,19 +17,26 @@ package com.android.tv.tuner.exoplayer2;
 
 import androidx.annotation.Nullable;
 
-import com.google.android.exoplayer2.source.BaseMediaSource;
-import com.google.android.exoplayer2.source.MediaPeriod;
-import com.google.android.exoplayer2.source.MediaSource;
-import com.google.android.exoplayer2.source.SinglePeriodTimeline;
-import com.google.android.exoplayer2.upstream.Allocator;
-import com.google.android.exoplayer2.upstream.TransferListener;
-import com.google.android.exoplayer2.util.Assertions;
+import androidx.media3.exoplayer.source.BaseMediaSource;
+import androidx.media3.exoplayer.source.MediaPeriod;
+import androidx.media3.exoplayer.source.MediaSource;
+import androidx.media3.exoplayer.source.SinglePeriodTimeline;
+import androidx.media3.exoplayer.upstream.Allocator;
+import androidx.media3.datasource.TransferListener;
+import androidx.annotation.OptIn;
+import androidx.media3.common.C;
+import androidx.media3.common.MediaItem;
+import androidx.media3.common.util.UnstableApi;
+import androidx.media3.common.util.Assertions;
 
 /** {@link MediaSource} that extracts sample data using a {@link SampleExtractor}. */
 
+@OptIn(markerClass = UnstableApi.class)
 public final class MpegTsMediaSource extends BaseMediaSource {
 
     private static final String TAG = "MpegTsMediaSource";
+    private static final MediaItem MEDIA_ITEM =
+            new MediaItem.Builder().setMediaId(TAG).build();
 
     private final SampleExtractor mSampleExtractor;
 
@@ -43,8 +50,22 @@ public final class MpegTsMediaSource extends BaseMediaSource {
     }
 
     @Override
+    public MediaItem getMediaItem() {
+        return MEDIA_ITEM;
+    }
+
+    @Override
     protected void prepareSourceInternal(@Nullable TransferListener mediaTransferListener) {
-        refreshSourceInfo(new SinglePeriodTimeline(0, false, false), null);
+        // Unknown duration and dynamic: the TS stream keeps growing. A fixed duration makes
+        // Media3's stuck-player detection fail playback after 60 s past the "end".
+        refreshSourceInfo(
+                new SinglePeriodTimeline(
+                        /* durationUs= */ C.TIME_UNSET,
+                        /* isSeekable= */ false,
+                        /* isDynamic= */ true,
+                        /* useLiveConfiguration= */ false,
+                        /* manifest= */ null,
+                        MEDIA_ITEM));
     }
 
     @Override

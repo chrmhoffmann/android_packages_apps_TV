@@ -34,7 +34,7 @@ import com.android.tv.tuner.data.Cea708Data.CaptionWindow;
 import com.android.tv.tuner.data.Cea708Data.CaptionWindowAttr;
 import com.android.tv.tuner.data.Cea708Parser;
 import com.android.tv.tuner.data.Track.AtscCaptionTrack;
-import com.google.android.exoplayer2.text.Cue;
+import androidx.media3.common.text.Cue;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -16,7 +16,7 @@
 
 package com.android.tv.tuner.exoplayer2.buffer;
 
-import com.google.android.exoplayer2.decoder.DecoderInputBuffer;
+import androidx.media3.decoder.DecoderInputBuffer;
 
 import java.util.LinkedList;
 
