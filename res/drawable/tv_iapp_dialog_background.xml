@@ -17,5 +17,5 @@
 
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
     <solid android:color="@color/tv_iapp_dialog_background"/>
-    <corners android:radius="2dp" />
+    <corners android:radius="12dp" />
 </shape>

@@ -23,8 +23,10 @@
         tv:state_program_too_wide="true" >
         <layer-list>
             <item>
-                <nine-patch
-                    android:src="@drawable/program_guide_table_item_background_focused_enabled" />
+                <shape android:shape="rectangle" >
+                    <solid android:color="@color/program_guide_table_item_focused_current_background" />
+                    <stroke android:width="1dp" android:color="@color/tv_palette_primary" />
+                </shape>
             </item>
             <item android:id="@+id/reverse_progress" >
                 <clip android:gravity="end" >
@@ -37,8 +39,10 @@
     <item android:state_focused="true" tv:state_current_program="true" >
         <ripple android:color="?android:attr/colorControlHighlight" >
             <item>
-                <nine-patch
-                    android:src="@drawable/program_guide_table_item_background_focused_enabled" />
+                <shape android:shape="rectangle" >
+                    <solid android:color="@color/program_guide_table_item_focused_current_background" />
+                    <stroke android:width="1dp" android:color="@color/tv_palette_primary" />
+                </shape>
             </item>
             <item android:id="@+id/reverse_progress" >
                 <clip android:gravity="end" >
@@ -48,9 +52,15 @@
         </ripple>
     </item>
     <item android:state_focused="true" >
-        <nine-patch android:src="@drawable/program_guide_table_item_background_focused" />
+        <shape android:shape="rectangle" >
+            <solid android:color="@color/program_guide_table_item_focused_background" />
+            <stroke android:width="1dp" android:color="@color/tv_palette_primary" />
+        </shape>
     </item>
     <item>
-        <nine-patch android:src="@drawable/program_guide_table_item_background_normal" />
+        <shape android:shape="rectangle" >
+            <solid android:color="@color/program_guide_table_grid_background" />
+            <stroke android:width="1dp" android:color="@color/tv_palette_surface_container_high" />
+        </shape>
     </item>
 </selector>

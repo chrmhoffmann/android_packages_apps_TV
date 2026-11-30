@@ -16,9 +16,9 @@
   -->
 
 <resources>
-    <color name="ut_scan_title_text">#EEEEEE</color>
-    <color name="ut_scan_description_text">#B3EEEEEE</color>
-    <color name="ut_scan_progress">#EEEEEE</color>
-    <color name="ut_scan_progress_background">#26EEEEEE</color>
-    <color name="ut_scan_button_text">#EEEEEE</color>
+    <color name="ut_scan_title_text">@color/tv_palette_on_surface</color>
+    <color name="ut_scan_description_text">@color/tv_palette_on_surface_variant</color>
+    <color name="ut_scan_progress">@color/tv_palette_primary</color>
+    <color name="ut_scan_progress_background">#26E4F3FF</color>
+    <color name="ut_scan_button_text">@color/tv_palette_on_surface</color>
 </resources>

@@ -16,10 +16,25 @@
   -->
 
 <resources>
+    <!-- Material 3 Dark slate base palette (aligned with Android TV TvSettings) -->
+    <color name="tv_palette_surface">#FF0B141A</color>
+    <color name="tv_palette_surface_container">#FF10191F</color>
+    <color name="tv_palette_surface_container_low">#FF13181D</color>
+    <color name="tv_palette_surface_container_high">#FF1F292E</color>
+    <color name="tv_palette_primary">#FFC2CCD3</color>
+    <color name="tv_palette_on_primary">#FF1A2126</color>
+    <color name="tv_palette_primary_container">#FF2B353B</color>
+    <color name="tv_palette_secondary">#FF5C676E</color>
+    <color name="tv_palette_on_surface">#FFE4F3FF</color>
+    <color name="tv_palette_on_surface_variant">#FF959EA7</color>
+    <color name="tv_palette_outline">#FF323232</color>
+    <color name="tv_palette_error">#FFEE675C</color>
+    <color name="tv_palette_warning">#FFFFE082</color>
+
     <!-- Setup screen -->
-    <color name="common_tv_background">#0288D1</color>
-    <color name="common_setup_action_background">#0374BF</color>
-    <color name="common_setup_done_container_background">#04549D</color>
-    <color name="common_setup_button_done_selected">#26FFFFFF</color>
-    <color name="common_setup_input_description">#EEEEEE</color>
+    <color name="common_tv_background">@color/tv_palette_surface</color>
+    <color name="common_setup_action_background">@color/tv_palette_surface_container</color>
+    <color name="common_setup_done_container_background">@color/tv_palette_surface_container_low</color>
+    <color name="common_setup_button_done_selected">@color/tv_palette_primary_container</color>
+    <color name="common_setup_input_description">@color/tv_palette_on_surface</color>
 </resources>

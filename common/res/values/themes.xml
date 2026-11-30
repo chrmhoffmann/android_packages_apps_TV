@@ -37,5 +37,13 @@
         <item name="doneButtonContainerStyle">@style/DoneButtonContainerStyle</item>
     </style>
 
-    <style name="Theme.TV.Material3DialogContext" parent="Theme.Material3.Dark.NoActionBar" />
+    <style name="Theme.TV.Material3DialogContext" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/tv_palette_primary</item>
+        <item name="colorOnPrimary">@color/tv_palette_on_primary</item>
+        <item name="colorPrimaryContainer">@color/tv_palette_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/tv_palette_on_surface</item>
+        <item name="colorSurface">@color/tv_palette_surface_container_low</item>
+        <item name="colorOnSurface">@color/tv_palette_on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/tv_palette_on_surface_variant</item>
+    </style>
 </resources>

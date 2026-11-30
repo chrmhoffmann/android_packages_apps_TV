@@ -21,14 +21,14 @@
     <item android:state_focused="true">
       <shape>
           <solid android:color="@color/action_card_selected_background"/>
-          <corners android:radius="2dp" />
+          <corners android:radius="8dp" />
       </shape>
     </item>
 
     <item android:state_focused="false">
       <shape>
           <solid android:color="@color/action_card_deselected_background"/>
-          <corners android:radius="2dp" />
+          <corners android:radius="8dp" />
       </shape>
     </item>
 

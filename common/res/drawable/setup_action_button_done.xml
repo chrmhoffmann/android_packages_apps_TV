@@ -19,7 +19,7 @@
     <item android:state_focused="true">
         <shape>
             <solid android:color="@color/common_setup_button_done_selected"/>
-            <corners android:radius="2dp" />
+            <corners android:radius="8dp" />
         </shape>
     </item>
     <item>

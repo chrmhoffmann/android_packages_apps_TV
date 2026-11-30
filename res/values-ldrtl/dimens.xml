@@ -25,7 +25,7 @@
     <dimen name="side_panel_fragment_exit_offset_x">32dp</dimen>
 
     <dimen name="program_guide_table_background_round_radius_left">0dp</dimen>
-    <dimen name="program_guide_table_background_round_radius_right">2dp</dimen>
+    <dimen name="program_guide_table_background_round_radius_right">8dp</dimen>
 
     <dimen name="program_guide_shift_start_to_end_x">-238dp</dimen>
     <dimen name="program_guide_side_panel_row_pivot_x">

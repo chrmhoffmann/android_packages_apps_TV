@@ -19,14 +19,14 @@
 
     <item android:id="@android:id/background">
         <shape>
-            <solid android:color="#33EEEEEE"/>
+            <solid android:color="@color/play_controls_progress_bar_background"/>
         </shape>
     </item>
 
     <item android:id="@android:id/secondaryProgress">
         <clip>
             <shape>
-                <solid android:color="#FFF44336"/>
+                <solid android:color="@color/tv_palette_error"/>
             </shape>
         </clip>
     </item>
@@ -34,7 +34,7 @@
     <item android:id="@android:id/progress">
         <clip>
             <shape>
-                <solid android:color="#EEEEEE"/>
+                <solid android:color="@color/tv_palette_primary"/>
             </shape>
         </clip>
     </item>

@@ -17,98 +17,98 @@
 
 <resources>
     <!-- Common -->
-    <color name="accent_color">#80D3FB</color>
-    <color name="control_activated_color">#80D3FB</color>
-    <color name="primary_color">#0285D3</color>
+    <color name="accent_color">@color/tv_palette_primary</color>
+    <color name="control_activated_color">@color/tv_palette_primary</color>
+    <color name="primary_color">@color/tv_palette_primary_container</color>
 
     <!-- TvActivity -->
     <color name="tvactivity_background">#000000</color>
     <color name="tvactivity_background_on_shrunken_tvview">#111111</color>
 
     <!-- Main menu -->
-    <color name="menu_row_title">#FFEEEEEE</color>
+    <color name="menu_row_title">@color/tv_palette_on_surface</color>
 
     <!-- Play controls -->
-    <color name="play_controls_time_text_color">#26C6DA</color>
-    <color name="play_controls_progress_bar_background">#33EEEEEE</color>
-    <color name="play_controls_progress_bar_watched">#26C6DA</color>
-    <color name="play_controls_progress_bar_buffered">#00ACC1</color>
-    <color name="play_controls_progress_time_indicator_color">#26C6DA</color>
-    <color name="play_controls_rec_time_text_color">#26C6DA</color>
-    <color name="play_controls_body_background_enabled">#0277BD</color>
-    <color name="play_controls_body_background_disabled">#800277BD</color>
-    <color name="play_controls_unavailable_message_text_color">#B3EEEEEE</color>
-    <color name="play_controls_icon_color">#FFEEEEEE</color>
-    <color name="play_controls_recording_icon_color_on_focus">#FFF44336</color>
+    <color name="play_controls_time_text_color">@color/tv_palette_primary</color>
+    <color name="play_controls_progress_bar_background">#33E4F3FF</color>
+    <color name="play_controls_progress_bar_watched">@color/tv_palette_primary</color>
+    <color name="play_controls_progress_bar_buffered">@color/tv_palette_secondary</color>
+    <color name="play_controls_progress_time_indicator_color">@color/tv_palette_primary</color>
+    <color name="play_controls_rec_time_text_color">@color/tv_palette_primary</color>
+    <color name="play_controls_body_background_enabled">#E610191F</color>
+    <color name="play_controls_body_background_disabled">#8010191F</color>
+    <color name="play_controls_unavailable_message_text_color">#B3E4F3FF</color>
+    <color name="play_controls_icon_color">@color/tv_palette_on_surface</color>
+    <color name="play_controls_recording_icon_color_on_focus">@color/tv_palette_error</color>
 
     <!-- Base card -->
-    <color name="card_meta_text_color_enabled">#EEEEEE</color>
-    <color name="card_meta_text_color_disabled">#4DEEEEEE</color>
+    <color name="card_meta_text_color_enabled">@color/tv_palette_on_surface</color>
+    <color name="card_meta_text_color_disabled">#4DE4F3FF</color>
 
     <!-- App link card -->
     <color name="app_link_card_icon_color_filter">@color/card_meta_text_color_enabled</color>
 
     <!-- Channel card -->
-    <color name="channel_card">#455A64</color>
-    <color name="channel_card_guide">#0288D1</color>
-    <color name="channel_card_meta_background">#384248</color>
-    <color name="channel_card_progress_bar_background">#1AEEEEEE</color>
-    <color name="channel_card_progress_bar_foreground">#00FFFF</color>
+    <color name="channel_card">@color/tv_palette_surface_container_high</color>
+    <color name="channel_card_guide">@color/tv_palette_primary_container</color>
+    <color name="channel_card_meta_background">@color/tv_palette_surface_container_low</color>
+    <color name="channel_card_progress_bar_background">#26E4F3FF</color>
+    <color name="channel_card_progress_bar_foreground">@color/tv_palette_primary</color>
 
     <!-- Guide card -->
-    <color name="guide_card_meta_background">#0176BC</color>
+    <color name="guide_card_meta_background">@color/tv_palette_primary_container</color>
 
     <!-- Action card -->
-    <color name="action_card_selected_background">#33EEEEEE</color>
-    <color name="action_card_deselected_background">#33455A64</color>
-    <color name="action_card_label_color">#EEEEEE</color>
-    <color name="action_card_state_color">#B3EEEEEE</color>
+    <color name="action_card_selected_background">#33E4F3FF</color>
+    <color name="action_card_deselected_background">#4D1F292E</color>
+    <color name="action_card_label_color">@color/tv_palette_on_surface</color>
+    <color name="action_card_state_color">@color/tv_palette_on_surface_variant</color>
 
     <!-- Side panel -->
-    <color name="side_panel_background">#263238</color>
-    <color name="side_panel_header_background">#0277BD</color>
+    <color name="side_panel_background">@color/tv_palette_surface</color>
+    <color name="side_panel_header_background">@color/tv_palette_surface_container</color>
 
     <!-- More options -->
-    <color name="option_item_divider_color">#20EEEEEE</color>
-    <color name="option_item_text_color_enabled">#FFEEEEEE</color>
-    <color name="option_item_text_color_disabled">#4DEEEEEE</color>
-    <color name="option_item_secondary_text_color_enabled">#80EEEEEE</color>
-    <color name="option_item_secondary_text_color_disabled">#4DEEEEEE</color>
-    <color name="option_item_divider_text_color">#039BE5</color>
+    <color name="option_item_divider_color">#20E4F3FF</color>
+    <color name="option_item_text_color_enabled">@color/tv_palette_on_surface</color>
+    <color name="option_item_text_color_disabled">#4DE4F3FF</color>
+    <color name="option_item_secondary_text_color_enabled">@color/tv_palette_on_surface_variant</color>
+    <color name="option_item_secondary_text_color_disabled">#4DE4F3FF</color>
+    <color name="option_item_divider_text_color">@color/tv_palette_primary</color>
 
     <!-- Program guide -->
-    <color name="program_guide_scrim">#99000000</color>
-    <color name="program_guide_side_panel_background">#0176BC</color>
-    <color name="program_guide_side_panel_text_color">#FFEEEEEE</color>
-    <color name="program_guide_side_panel_text_color_unfocused">#80EEEEEE</color>
-    <color name="program_guide_table_header_row_background">#F2455A64</color>
-    <color name="program_guide_table_header_row_current_time_text_color">#17FFFF</color>
-    <color name="program_guide_table_header_row_time_text_color">#80EEEEEE</color>
-    <color name="program_guide_table_header_column_background">#F237474F</color>
-    <color name="program_guide_table_header_column_channel_number_text_color">#EEEEEE</color>
-    <color name="program_guide_table_header_column_channel_number_blocked_text_color">#80EEEEEE</color>
-    <color name="program_guide_table_header_column_channel_name_text_color">#EEEEEE</color>
-    <color name="program_guide_table_border_color">#0DEEEEEE</color>
-    <color name="program_guide_table_grid_background">#F2263238</color>
-    <!-- Color code to make color #800176BC on top of #4D17FFFF.
-         Overlay is done in rest of progress because its color has higher alpha value. -->
-    <color name="program_guide_table_item_focus_progress_overlay">#49000F8A</color>
-    <color name="program_guide_table_item_program_title_text_color">#EEEEEE</color>
-    <color name="program_guide_table_item_program_episode_title_text_color">#B3EEEEEE</color>
-    <color name="program_guide_table_item_grayed_out_program_episode_title_text_color">#4CEEEEEE</color>
-    <color name="program_guide_table_item_grayed_out_program_text_color_not_focused">#4CEEEEEE</color>
-    <color name="program_guide_table_item_grayed_out_program_text_color_focused">#80EEEEEE</color>
-    <color name="program_guide_table_detail_background">#1A0176BC</color>
-    <color name="program_guide_table_detail_title_text_color">#EEEEEE</color>
-    <color name="program_guide_table_detail_episode_title_text_color">#B3EEEEEE</color>
-    <color name="program_guide_table_detail_title_grayed_text_color">#4CEEEEEE</color>
-    <color name="program_guide_table_detail_time_text_color">#B3EEEEEE</color>
-    <color name="program_guide_table_detail_dvr_text_color">#EEEEEE</color>
-    <color name="program_guide_table_detail_desc_text_color">#B3EEEEEE</color>
-    <color name="program_guide_time_indicator_color">#17FFFF</color>
+    <color name="program_guide_scrim">#B3000000</color>
+    <color name="program_guide_side_panel_background">@color/tv_palette_surface_container</color>
+    <color name="program_guide_side_panel_text_color">@color/tv_palette_on_surface</color>
+    <color name="program_guide_side_panel_text_color_unfocused">@color/tv_palette_on_surface_variant</color>
+    <color name="program_guide_table_header_row_background">#F21B242B</color>
+    <color name="program_guide_table_header_row_current_time_text_color">@color/tv_palette_primary</color>
+    <color name="program_guide_table_header_row_time_text_color">@color/tv_palette_on_surface_variant</color>
+    <color name="program_guide_table_header_column_background">#F210191F</color>
+    <color name="program_guide_table_header_column_channel_number_text_color">@color/tv_palette_on_surface</color>
+    <color name="program_guide_table_header_column_channel_number_blocked_text_color">#80959EA7</color>
+    <color name="program_guide_table_header_column_channel_name_text_color">@color/tv_palette_on_surface</color>
+    <color name="program_guide_table_border_color">#1AFFFFFF</color>
+    <color name="program_guide_table_grid_background">#F20B141A</color>
+    <color name="program_guide_table_item_focused_background">#F5004A77</color>
+    <color name="program_guide_table_item_focused_current_background">#F5005C94</color>
+    <color name="program_guide_table_item_focus_progress_overlay">#660B141A</color>
+    <color name="program_guide_table_item_program_title_text_color">@color/tv_palette_on_surface</color>
+    <color name="program_guide_table_item_program_episode_title_text_color">@color/tv_palette_on_surface_variant</color>
+    <color name="program_guide_table_item_grayed_out_program_episode_title_text_color">#4CE4F3FF</color>
+    <color name="program_guide_table_item_grayed_out_program_text_color_not_focused">#4CE4F3FF</color>
+    <color name="program_guide_table_item_grayed_out_program_text_color_focused">@color/tv_palette_on_surface_variant</color>
+    <color name="program_guide_table_detail_background">#26004A77</color>
+    <color name="program_guide_table_detail_title_text_color">@color/tv_palette_on_surface</color>
+    <color name="program_guide_table_detail_episode_title_text_color">@color/tv_palette_on_surface_variant</color>
+    <color name="program_guide_table_detail_title_grayed_text_color">#4CE4F3FF</color>
+    <color name="program_guide_table_detail_time_text_color">@color/tv_palette_on_surface_variant</color>
+    <color name="program_guide_table_detail_dvr_text_color">@color/tv_palette_on_surface</color>
+    <color name="program_guide_table_detail_desc_text_color">@color/tv_palette_on_surface_variant</color>
+    <color name="program_guide_time_indicator_color">@color/tv_palette_primary</color>
 
     <!-- TV view -->
-    <color name="tvview_block_text_color">#80EEEEEE</color>
+    <color name="tvview_block_text_color">@color/tv_palette_on_surface_variant</color>
     <color name="tvview_block_image_color_filter">#99000000</color>
 
     <!-- Empty input status -->
@@ -117,56 +117,57 @@
     <color name="empty_input_status_info_text_color">#99D2E3FC</color>
 
     <!-- Channel banner -->
-    <color name="channel_banner_text_color">#FFEEEEEE</color>
-    <color name="channel_banner_episode_text_color">#B3EEEEEE</color>
-    <color name="channel_banner_dim_text_color">#80EEEEEE</color>
+    <color name="info_banner_background">#E610191F</color>
+    <color name="channel_banner_text_color">@color/tv_palette_on_surface</color>
+    <color name="channel_banner_episode_text_color">@color/tv_palette_on_surface_variant</color>
+    <color name="channel_banner_dim_text_color">#80959EA7</color>
 
     <!-- Keypad channel switch -->
     <color name="keypad_channel_switch_text_color">@color/channel_banner_text_color</color>
 
     <!-- Select input -->
     <color name="select_input_text_color_primary">@color/channel_banner_text_color</color>
-    <color name="select_input_text_color_secondary">#B3EEEEEE</color>
-    <color name="select_input_text_color_disabled">#4DEEEEEE</color>
+    <color name="select_input_text_color_secondary">@color/tv_palette_on_surface_variant</color>
+    <color name="select_input_text_color_disabled">#4DE4F3FF</color>
 
     <!-- Recommendation cards in LeanbackLauncher -->
-    <color name="recommendation_card_background">#0288D1</color>
+    <color name="recommendation_card_background">@color/tv_palette_surface_container</color>
 
     <!-- PIN dialog -->
-    <color name="pin_dialog_background">#384248</color>
-    <color name="pin_dialog_text_color">#C0EEEEEE</color>
-    <color name="pin_number_picker_text_color">#FFEEEEEE</color>
-    <color name="pin_number_picker_focused_background">#4B5459</color>
+    <color name="pin_dialog_background">@color/tv_palette_surface_container_low</color>
+    <color name="pin_dialog_text_color">@color/tv_palette_on_surface</color>
+    <color name="pin_number_picker_text_color">@color/tv_palette_on_surface</color>
+    <color name="pin_number_picker_focused_background">@color/tv_palette_primary_container</color>
 
     <!-- Setup -->
-    <color name="setup_title">#EEEEEE</color>
-    <color name="setup_description">#B3EEEEEE</color>
+    <color name="setup_title">@color/tv_palette_on_surface</color>
+    <color name="setup_description">@color/tv_palette_on_surface_variant</color>
     <!-- Add alpha value to common_tv_background -->
-    <color name="setup_background">#E70288D1</color>
+    <color name="setup_background">#F00B141A</color>
     <!-- Add alpha value to common_setup_action_background -->
-    <color name="setup_actions_background">#B30374BF</color>
+    <color name="setup_actions_background">#E610191F</color>
     <!-- Add alpha value to common_setup_done_container_background -->
-    <color name="setup_done_button_container_background">#8004549D</color>
-    <color name="setup_sub_actions_background">#4004549D</color>
-    <color name="setup_category">#3EC2FF</color>
+    <color name="setup_done_button_container_background">#CC13181D</color>
+    <color name="setup_sub_actions_background">#991F292E</color>
+    <color name="setup_category">@color/tv_palette_primary</color>
 
     <!-- DVR -->
-    <color name="dvr_card_info">#37474F</color>
-    <color name="dvr_card_episode_text_color">#B3EEEEEE</color>
-    <color name="dvr_schedules_item_main">#FFEEEEEE</color>
-    <color name="dvr_schedules_header_description">#4CEEEEEE</color>
-    <color name="dvr_schedules_item_info_grey">#4CFFFFFF</color>
-    <color name="dvr_schedules_item_info">#80EEEEEE</color>
-    <color name="dvr_schedules_item_background">#FF384248</color>
-    <color name="dvr_schedules_list_item_selector">#1AFFFFFF</color>
-    <color name="dvr_guided_step_action_text_color">#EEEEEE</color>
-    <color name="dvr_guided_step_action_text_color_selected">#111111</color>
-    <color name="dvr_detail_default_background">#FF01579B</color>
+    <color name="dvr_card_info">@color/tv_palette_surface_container_high</color>
+    <color name="dvr_card_episode_text_color">@color/tv_palette_on_surface_variant</color>
+    <color name="dvr_schedules_item_main">@color/tv_palette_on_surface</color>
+    <color name="dvr_schedules_header_description">#4CE4F3FF</color>
+    <color name="dvr_schedules_item_info_grey">#4CE4F3FF</color>
+    <color name="dvr_schedules_item_info">@color/tv_palette_on_surface_variant</color>
+    <color name="dvr_schedules_item_background">@color/tv_palette_surface_container_low</color>
+    <color name="dvr_schedules_list_item_selector">#1AE4F3FF</color>
+    <color name="dvr_guided_step_action_text_color">@color/tv_palette_on_surface</color>
+    <color name="dvr_guided_step_action_text_color_selected">@color/tv_palette_on_primary</color>
+    <color name="dvr_detail_default_background">@color/tv_palette_surface</color>
     <color name="dvr_detail_default_background_scrim">#CC000000</color>
-    <color name="dvr_recording_failed_text_color">#FFCDD2</color>
-    <color name="dvr_recording_conflict_text_color">#FFE082</color>
+    <color name="dvr_recording_failed_text_color">@color/tv_palette_error</color>
+    <color name="dvr_recording_conflict_text_color">@color/tv_palette_warning</color>
 
     <!-- TV IAPP dialog -->
-    <color name="tv_iapp_dialog_background">#384248</color>
-    <color name="tv_iapp_dialog_text_color">#C0EEEEEE</color>
+    <color name="tv_iapp_dialog_background">@color/tv_palette_surface_container_low</color>
+    <color name="tv_iapp_dialog_text_color">@color/tv_palette_on_surface</color>
 </resources>

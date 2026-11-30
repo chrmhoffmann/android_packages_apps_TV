@@ -18,9 +18,17 @@
 <resources>
     <style name="Theme.TV" parent="Theme.Material3.Dark.NoActionBar">
         <item name="android:windowFullscreen">true</item>
-        <item name="colorPrimary">@color/primary_color</item>
+        <item name="colorPrimary">@color/accent_color</item>
+        <item name="colorOnPrimary">@color/tv_palette_on_primary</item>
+        <item name="colorPrimaryContainer">@color/primary_color</item>
+        <item name="colorOnPrimaryContainer">@color/tv_palette_on_surface</item>
         <item name="colorSecondary">@color/accent_color</item>
-        <item name="colorSurface">@color/common_tv_background</item>
+        <item name="colorOnSecondary">@color/tv_palette_on_primary</item>
+        <item name="colorSurface">@color/tv_palette_surface</item>
+        <item name="colorOnSurface">@color/tv_palette_on_surface</item>
+        <item name="colorSurfaceVariant">@color/tv_palette_surface_container_high</item>
+        <item name="colorOnSurfaceVariant">@color/tv_palette_on_surface_variant</item>
+        <item name="colorOutline">@color/tv_palette_outline</item>
         <item name="colorControlActivated">@color/control_activated_color</item>
         <item name="android:colorAccent">@color/accent_color</item>
         <item name="android:colorControlActivated">@color/control_activated_color</item>
@@ -61,8 +69,15 @@
     </style>
 
     <style name="Theme.SelectInputActivity" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="colorPrimary">@color/primary_color</item>
+        <item name="colorPrimary">@color/accent_color</item>
+        <item name="colorOnPrimary">@color/tv_palette_on_primary</item>
+        <item name="colorPrimaryContainer">@color/primary_color</item>
+        <item name="colorOnPrimaryContainer">@color/tv_palette_on_surface</item>
         <item name="colorSecondary">@color/accent_color</item>
+        <item name="colorOnSecondary">@color/tv_palette_on_primary</item>
+        <item name="colorSurface">@color/tv_palette_surface_container</item>
+        <item name="colorOnSurface">@color/tv_palette_on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/tv_palette_on_surface_variant</item>
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowAnimationStyle">@style/Animation.SelectInputActivity</item>
@@ -70,9 +85,14 @@
     </style>
 
     <style name="ThemeOverlay.TV.MaterialAlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
-        <item name="colorPrimary">@color/primary_color</item>
+        <item name="colorPrimary">@color/accent_color</item>
+        <item name="colorOnPrimary">@color/tv_palette_on_primary</item>
+        <item name="colorPrimaryContainer">@color/primary_color</item>
+        <item name="colorOnPrimaryContainer">@color/tv_palette_on_surface</item>
         <item name="colorSecondary">@color/accent_color</item>
-        <item name="colorSurface">@color/side_panel_background</item>
+        <item name="colorSurface">@color/pin_dialog_background</item>
+        <item name="colorOnSurface">@color/tv_palette_on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/tv_palette_on_surface_variant</item>
     </style>
 
     <style name="Theme.TV.GuidedStep" parent="Theme.Setup.GuidedStep">
@@ -124,7 +144,12 @@
         <item name="android:windowIsTranslucent">true</item>
     </style>
 
+    <style name="Theme.TV.Dvr.Browse" parent="Theme.Leanback.Browse">
+        <item name="android:windowBackground">@color/tv_palette_surface</item>
+    </style>
+
     <style name="Theme.TV.Dvr.Browse.Details" parent="Theme.Leanback.Details">
+        <item name="android:windowBackground">@color/tv_palette_surface</item>
         <item name="detailsDescriptionTitleStyle">@style/TV.Dvr.Browse.DetailsDescriptionTitleStyle</item>
         <item name="android:windowSharedElementEnterTransition">@transition/dvr_details_shared_element_enter_transition</item>
         <item name="android:windowSharedElementReturnTransition">@transition/dvr_details_shared_element_return_transition</item>

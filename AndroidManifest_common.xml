@@ -162,7 +162,7 @@
         <activity android:name="com.android.tv.dvr.ui.browse.DvrBrowseActivity"
              android:configChanges="keyboard|keyboardHidden"
              android:launchMode="singleTask"
-             android:theme="@style/Theme.Leanback.Browse"
+             android:theme="@style/Theme.TV.Dvr.Browse"
              android:exported="true">
             <intent-filter>
                 <action android:name="android.media.tv.action.VIEW_RECORDING_SCHEDULES"/>

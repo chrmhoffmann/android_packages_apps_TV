@@ -16,6 +16,6 @@
   -->
 
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="#455A64"/>
-    <corners android:radius="2dp" />
+    <solid android:color="@color/info_banner_background"/>
+    <corners android:radius="8dp" />
 </shape>

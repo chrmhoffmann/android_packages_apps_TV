@@ -92,7 +92,7 @@
     <!-- Channel card -->
     <dimen name="channel_card_progress_bar_height">2dp</dimen>
     <dimen name="channel_card_elevation_focused">12dp</dimen>
-    <dimen name="channel_card_round_radius">2dp</dimen>
+    <dimen name="channel_card_round_radius">8dp</dimen>
 
     <!--  App link card -->
     <dimen name="app_link_card_icon_width">16dp</dimen>
@@ -162,7 +162,7 @@
     <dimen name="program_guide_side_panel_text_size">20sp</dimen>
     <dimen name="program_guide_side_panel_exit_x">-32dp</dimen>
     <dimen name="program_guide_table_elevation">8dp</dimen>
-    <dimen name="program_guide_table_background_round_radius_left">2dp</dimen>
+    <dimen name="program_guide_table_background_round_radius_left">8dp</dimen>
     <dimen name="program_guide_table_background_round_radius_right">0dp</dimen>
     <dimen name="program_guide_table_margin_top">27dp</dimen>
     <dimen name="program_guide_table_margin_bottom">27dp</dimen>
@@ -336,7 +336,7 @@
     <dimen name="dvr_schedules_layout_padding">132dp</dimen>
     <dimen name="dvr_schedules_row_divider_height">1dp</dimen>
     <dimen name="dvr_schedules_item_width">960dp</dimen>
-    <dimen name="dvr_schedules_header_selector_radius">2dp</dimen>
+    <dimen name="dvr_schedules_header_selector_radius">8dp</dimen>
     <dimen name="dvr_schedules_selector_radius">39dp</dimen>
     <dimen name="dvr_schedules_item_time_width">219dp</dimen>
     <dimen name="dvr_series_schedules_item_time_width">286dp</dimen>
