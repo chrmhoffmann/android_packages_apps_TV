@@ -33,6 +33,7 @@ android_library {
 
     libs: [
         "androidx.annotation_annotation",
+        "androidx.work_work-runtime",
         "auto_value_annotations",
         "error_prone_annotations",
 

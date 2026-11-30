@@ -16,15 +16,16 @@
 
 package com.android.tv.tuner.tvinput;
 
-import android.app.job.JobInfo;
-import android.app.job.JobScheduler;
-import android.content.ComponentName;
+import androidx.work.ExistingPeriodicWorkPolicy;
+import androidx.work.PeriodicWorkRequest;
+import androidx.work.WorkManager;
 import android.content.Context;
 import android.media.tv.TvInputService;
 import android.net.Uri;
 import android.util.Log;
 
 import com.android.tv.common.feature.CommonFeatures;
+import com.android.tv.common.util.LegacyJobs;
 import com.android.tv.tuner.tvinput.datamanager.ChannelDataManager;
 import com.android.tv.tuner.tvinput.factory.TunerRecordingSessionFactory;
 import com.android.tv.tuner.tvinput.factory.TunerSessionFactory;
@@ -48,7 +49,11 @@ public class BaseTunerTvInputService extends TvInputService {
     private static final String TAG = "BaseTunerTvInputService";
     private static final boolean DEBUG = false;
 
-    private static final int DVR_STORAGE_CLEANUP_JOB_ID = 100;
+    private static final String DVR_STORAGE_CLEANUP_WORK_NAME = "dvr_storage_cleanup";
+    // The JobScheduler job used before WorkManager; canceled so it doesn't linger after updates.
+    private static final int LEGACY_DVR_STORAGE_CLEANUP_JOB_ID = 100;
+    private static final String LEGACY_STORAGE_CLEANUP_SERVICE_CLASS =
+            "com.android.tv.tuner.tvinput.TunerStorageCleanUpService";
 
     private final Set<Session> mTunerSessions = Collections.newSetFromMap(new WeakHashMap<>());
     private final Set<RecordingSession> mTunerRecordingSession =
@@ -87,21 +92,15 @@ public class BaseTunerTvInputService extends TvInputService {
                                     }
                                 });
         if (CommonFeatures.DVR.isEnabled(this)) {
-            JobScheduler jobScheduler =
-                    (JobScheduler) getSystemService(Context.JOB_SCHEDULER_SERVICE);
-            JobInfo pendingJob = jobScheduler.getPendingJob(DVR_STORAGE_CLEANUP_JOB_ID);
-            if (pendingJob != null) {
-                // storage cleaning job is already scheduled.
-            } else {
-                JobInfo job =
-                        new JobInfo.Builder(
-                                        DVR_STORAGE_CLEANUP_JOB_ID,
-                                        new ComponentName(this, TunerStorageCleanUpService.class))
-                                .setPersisted(true)
-                                .setPeriodic(TimeUnit.DAYS.toMillis(1))
-                                .build();
-                jobScheduler.schedule(job);
-            }
+            LegacyJobs.cancel(
+                    this, LEGACY_DVR_STORAGE_CLEANUP_JOB_ID, LEGACY_STORAGE_CLEANUP_SERVICE_CLASS);
+            WorkManager.getInstance(this)
+                    .enqueueUniquePeriodicWork(
+                            DVR_STORAGE_CLEANUP_WORK_NAME,
+                            ExistingPeriodicWorkPolicy.KEEP,
+                            new PeriodicWorkRequest.Builder(
+                                            TunerStorageCleanUpWorker.class, 1, TimeUnit.DAYS)
+                                    .build());
         }
     }
 

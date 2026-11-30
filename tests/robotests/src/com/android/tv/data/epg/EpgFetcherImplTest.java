@@ -187,7 +187,7 @@ public class EpgFetcherImplTest {
 
     @Test
     public void fetchImmediately_nochannels() throws ExecutionException, InterruptedException {
-        EpgFetcherImpl.FetchAsyncTask fetcherTask = mEpgFetcher.createFetchTask(null, null);
+        EpgFetcherImpl.FetchAsyncTask fetcherTask = mEpgFetcher.createFetchTask(null);
         fetcherTask.execute();
 
         assertThat(fetcherTask.get()).isEqualTo(EpgFetcherImpl.REASON_NO_BUILT_IN_CHANNELS);
@@ -208,7 +208,7 @@ public class EpgFetcherImplTest {
         // For this test the package is com.android.tv.data.epg
         insertTestChannels(
                 "com.android.tv.data.epg/.tuner.TunerTvInputService", EpgTestData.CHANNEL_10);
-        EpgFetcherImpl.FetchAsyncTask fetcherTask = mEpgFetcher.createFetchTask(null, null);
+        EpgFetcherImpl.FetchAsyncTask fetcherTask = mEpgFetcher.createFetchTask(null);
         fetcherTask.execute();
 
         assertThat(fetcherTask.get()).isNull();
@@ -231,7 +231,7 @@ public class EpgFetcherImplTest {
                 StringListParam.newBuilder().addElement("com.example/.Input").build());
         insertTestChannels("com.example/.Input", EpgTestData.CHANNEL_10, EpgTestData.CHANNEL_11);
         createTestEpgInput();
-        EpgFetcherImpl.FetchAsyncTask fetcherTask = mEpgFetcher.createFetchTask(null, null);
+        EpgFetcherImpl.FetchAsyncTask fetcherTask = mEpgFetcher.createFetchTask(null);
         fetcherTask.execute();
 
         assertThat(fetcherTask.get()).isNull();
@@ -270,7 +270,7 @@ public class EpgFetcherImplTest {
                                 null,
                                 null));
         assertThat(rows).containsExactly(ImmutableList.of("Channel TEN", "10", "null"));
-        EpgFetcherImpl.FetchAsyncTask fetcherTask = mEpgFetcher.createFetchTask(null, null);
+        EpgFetcherImpl.FetchAsyncTask fetcherTask = mEpgFetcher.createFetchTask(null);
         fetcherTask.execute();
 
         assertThat(fetcherTask.get()).isNull();

@@ -16,16 +16,16 @@
 
 package com.android.tv.data.epg;
 
-import android.app.job.JobParameters;
-import android.app.job.JobScheduler;
-import android.app.job.JobService;
 import androidx.annotation.MainThread;
+import androidx.annotation.Nullable;
+
+import com.android.tv.common.util.JobCompletionCallback;
 
 /** Fetch EPG routinely or on-demand during channel scanning */
 public interface EpgFetcher {
 
     /**
-     * Starts the routine service of EPG fetching. It use {@link JobScheduler} to schedule the EPG
+     * Starts the routine service of EPG fetching. It use {@link androidx.work.WorkManager} to schedule the EPG
      * fetching routine. The EPG fetching routine will be started roughly every 4 hours, unless the
      * channel scanning of tuner input is started.
      */
@@ -52,7 +52,7 @@ public interface EpgFetcher {
     void onChannelScanFinished();
 
     @MainThread
-    boolean executeFetchTaskIfPossible(JobService jobService, JobParameters params);
+    boolean executeFetchTaskIfPossible(@Nullable JobCompletionCallback callback);
 
     @MainThread
     void stopFetchingJob();

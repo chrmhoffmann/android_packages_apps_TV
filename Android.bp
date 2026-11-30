@@ -65,6 +65,8 @@ java_defaults {
     ],
 
     static_libs: [
+        "androidx.concurrent_concurrent-futures",
+        "androidx.work_work-runtime",
         "androidx-constraintlayout_constraintlayout",
         "androidx.activity_activity",
         "androidx.annotation_annotation",

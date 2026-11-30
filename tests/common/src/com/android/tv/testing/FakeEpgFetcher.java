@@ -16,8 +16,7 @@
 
 package com.android.tv.testing;
 
-import android.app.job.JobParameters;
-import android.app.job.JobService;
+import com.android.tv.common.util.JobCompletionCallback;
 import com.android.tv.data.epg.EpgFetcher;
 
 /** Fake {@link EpgFetcher} for testing. */
@@ -42,7 +41,7 @@ public class FakeEpgFetcher implements EpgFetcher {
     public void onChannelScanFinished() {}
 
     @Override
-    public boolean executeFetchTaskIfPossible(JobService jobService, JobParameters params) {
+    public boolean executeFetchTaskIfPossible(JobCompletionCallback callback) {
         return false;
     }
 

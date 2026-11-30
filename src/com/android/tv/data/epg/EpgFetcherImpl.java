@@ -16,11 +16,6 @@
 
 package com.android.tv.data.epg;
 
-import android.app.job.JobInfo;
-import android.app.job.JobParameters;
-import android.app.job.JobScheduler;
-import android.app.job.JobService;
-import android.content.ComponentName;
 import android.content.Context;
 import android.database.Cursor;
 import android.media.tv.TvContract;
@@ -33,6 +28,10 @@ import android.os.Message;
 import androidx.annotation.AnyThread;
 import androidx.annotation.MainThread;
 import androidx.annotation.Nullable;
+import androidx.work.BackoffPolicy;
+import androidx.work.ExistingPeriodicWorkPolicy;
+import androidx.work.PeriodicWorkRequest;
+import androidx.work.WorkManager;
 import androidx.annotation.VisibleForTesting;
 import androidx.annotation.WorkerThread;
 import android.text.TextUtils;
@@ -46,6 +45,8 @@ import com.android.tv.common.dagger.annotations.ApplicationContext;
 import com.android.tv.common.util.BackgroundTask;
 import com.android.tv.common.util.Clock;
 import com.android.tv.common.util.CommonUtils;
+import com.android.tv.common.util.JobCompletionCallback;
+import com.android.tv.common.util.LegacyJobs;
 import com.android.tv.common.util.LocationUtils;
 import com.android.tv.common.util.NetworkTrafficTags;
 import com.android.tv.common.util.PermissionUtils;
@@ -94,7 +95,11 @@ public class EpgFetcherImpl implements EpgFetcher {
     private static final String TAG = "EpgFetcherImpl";
     private static final boolean DEBUG = false;
 
-    private static final int EPG_ROUTINELY_FETCHING_JOB_ID = 101;
+    private static final String EPG_ROUTINE_WORK_NAME = "epg_routine_fetch";
+    // The JobScheduler job used before WorkManager; canceled so it doesn't linger after updates.
+    private static final int LEGACY_EPG_ROUTINELY_FETCHING_JOB_ID = 101;
+    private static final String LEGACY_EPG_FETCH_SERVICE_CLASS =
+            "com.android.tv.data.epg.EpgFetchService";
 
     private static final long INITIAL_BACKOFF_MS = TimeUnit.SECONDS.toMillis(10);
 
@@ -209,22 +214,21 @@ public class EpgFetcherImpl implements EpgFetcher {
     @Override
     @MainThread
     public void startRoutineService() {
-        JobScheduler jobScheduler =
-                (JobScheduler) mContext.getSystemService(Context.JOB_SCHEDULER_SERVICE);
-        for (JobInfo job : jobScheduler.getAllPendingJobs()) {
-            if (job.getId() == EPG_ROUTINELY_FETCHING_JOB_ID) {
-                return;
-            }
-        }
-        JobInfo job =
-                new JobInfo.Builder(
-                                EPG_ROUTINELY_FETCHING_JOB_ID,
-                                new ComponentName(mContext, EpgFetchService.class))
-                        .setPeriodic(getRoutineIntervalMs())
-                        .setBackoffCriteria(INITIAL_BACKOFF_MS, JobInfo.BACKOFF_POLICY_EXPONENTIAL)
-                        .setPersisted(true)
+        LegacyJobs.cancel(
+                mContext, LEGACY_EPG_ROUTINELY_FETCHING_JOB_ID, LEGACY_EPG_FETCH_SERVICE_CLASS);
+        PeriodicWorkRequest request =
+                new PeriodicWorkRequest.Builder(
+                                EpgFetchWorker.class,
+                                getRoutineIntervalMs(),
+                                TimeUnit.MILLISECONDS)
+                        .setBackoffCriteria(
+                                BackoffPolicy.EXPONENTIAL,
+                                INITIAL_BACKOFF_MS,
+                                TimeUnit.MILLISECONDS)
                         .build();
-        jobScheduler.schedule(job);
+        WorkManager.getInstance(mContext)
+                .enqueueUniquePeriodicWork(
+                        EPG_ROUTINE_WORK_NAME, ExistingPeriodicWorkPolicy.KEEP, request);
         Log.i(TAG, "EPG fetching routine service started.");
     }
 
@@ -262,7 +266,7 @@ public class EpgFetcherImpl implements EpgFetcher {
                         @Override
                         public void onLoadFinished() {
                             mChannelDataManager.removeListener(this);
-                            executeFetchTaskIfPossible(null, null);
+                            executeFetchTaskIfPossible(null);
                         }
 
                         @Override
@@ -272,7 +276,7 @@ public class EpgFetcherImpl implements EpgFetcher {
                         public void onChannelBrowsableChanged() {}
                     });
         } else {
-            executeFetchTaskIfPossible(null, null);
+            executeFetchTaskIfPossible(null);
         }
     }
 
@@ -318,11 +322,11 @@ public class EpgFetcherImpl implements EpgFetcher {
 
     @MainThread
     @Override
-    public boolean executeFetchTaskIfPossible(JobService service, JobParameters params) {
+    public boolean executeFetchTaskIfPossible(@Nullable JobCompletionCallback callback) {
         if (DEBUG) Log.d(TAG, "executeFetchTaskIfPossible");
         SoftPreconditions.checkState(mChannelDataManager.isDbLoadFinished());
         if (!CommonUtils.isRunningInTest() && checkFetchPrerequisite()) {
-            mFetchTask = createFetchTask(service, params);
+            mFetchTask = createFetchTask(callback);
             mFetchTask.executeOnExecutor(BackgroundTask.THREAD_POOL_EXECUTOR);
             return true;
         }
@@ -330,8 +334,8 @@ public class EpgFetcherImpl implements EpgFetcher {
     }
 
     @VisibleForTesting
-    FetchAsyncTask createFetchTask(JobService service, JobParameters params) {
-        return new FetchAsyncTask(service, params);
+    FetchAsyncTask createFetchTask(@Nullable JobCompletionCallback callback) {
+        return new FetchAsyncTask(callback);
     }
 
     @MainThread
@@ -530,14 +534,12 @@ public class EpgFetcherImpl implements EpgFetcher {
 
     @VisibleForTesting
     class FetchAsyncTask extends BackgroundTask<Void, Void, Integer> {
-        private final JobService mService;
-        private final JobParameters mParams;
+        @Nullable private final JobCompletionCallback mCallback;
         private Set<Channel> mCurrentChannels;
         private TimerEvent mTimerEvent;
 
-        private FetchAsyncTask(JobService service, JobParameters params) {
-            mService = service;
-            mParams = params;
+        private FetchAsyncTask(@Nullable JobCompletionCallback callback) {
+            mCallback = callback;
         }
 
         @Override
@@ -727,9 +729,9 @@ public class EpgFetcherImpl implements EpgFetcher {
         }
 
         private void jobFinished(boolean reschedule) {
-            if (mService != null && mParams != null) {
-                // Task is executed from JobService, need to report jobFinished.
-                mService.jobFinished(mParams, reschedule);
+            if (mCallback != null) {
+                // Task is executed from the scheduled worker, which needs to know it's done.
+                mCallback.onJobFinished(reschedule);
             }
         }
     }

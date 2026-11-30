@@ -19,7 +19,9 @@ package com.android.tv.common;
 import android.app.Application;
 import android.content.Context;
 import android.os.StrictMode;
+import androidx.annotation.NonNull;
 import androidx.annotation.VisibleForTesting;
+import androidx.work.Configuration;
 
 import com.android.tv.common.dagger.android.AndroidInjector;
 import com.android.tv.common.dagger.android.DispatchingAndroidInjector;
@@ -37,7 +39,7 @@ import javax.inject.Inject;
 
 /** The base application class for TV applications. */
 public abstract class BaseApplication extends Application
-        implements BaseSingletons, HasAndroidInjector {
+        implements BaseSingletons, HasAndroidInjector, Configuration.Provider {
     @Inject DispatchingAndroidInjector<Object> mAndroidInjector;
     private volatile boolean mInjected;
     @Inject Lazy<RecordingStorageStatusManager> mRecordingStorageStatusManager;
@@ -118,6 +120,16 @@ public abstract class BaseApplication extends Application
                 }
             }
         }
+    }
+
+    /**
+     * Lets WorkManager initialize on demand in every process. The androidx-startup provider only
+     * runs in the default process, but tuner TV input services run in their own process.
+     */
+    @NonNull
+    @Override
+    public Configuration getWorkManagerConfiguration() {
+        return new Configuration.Builder().setDefaultProcessName(getPackageName()).build();
     }
 
     @Override

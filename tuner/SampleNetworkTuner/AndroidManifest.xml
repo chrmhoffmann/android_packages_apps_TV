@@ -79,10 +79,16 @@
             <meta-data android:name="android.media.tv.input"
                  android:resource="@xml/sample_network_tvinputservice"/>
         </service>
-        <service android:name="com.android.tv.tuner.tvinput.TunerStorageCleanUpService"
+        <!-- Disable WorkManager auto-init so every process uses BaseApplication.getWorkManagerConfiguration(). -->
+        <provider
+             android:name="androidx.startup.InitializationProvider"
+             android:authorities="${applicationId}.androidx-startup"
              android:exported="false"
-             android:permission="android.permission.BIND_JOB_SERVICE"
-             android:process="com.android.tv.tuner"/>
+             tools:node="merge">
+            <meta-data android:name="androidx.work.WorkManagerInitializer"
+                 android:value="androidx.startup"
+                 tools:node="remove"/>
+        </provider>
     </application>
 
 </manifest>

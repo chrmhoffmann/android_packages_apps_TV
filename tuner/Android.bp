@@ -24,6 +24,7 @@ android_library {
     sdk_version: "system_current",
     resource_dirs: ["res"],
     libs: [
+        "androidx.work_work-runtime",
         "androidx.activity_activity",
         "androidx.annotation_annotation",
         "androidx.appcompat_appcompat",

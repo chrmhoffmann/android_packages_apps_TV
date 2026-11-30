@@ -31,7 +31,7 @@ import com.android.tv.common.concurrent.NamedThreadFactory;
 import com.android.tv.common.dagger.ApplicationModule;
 import com.android.tv.common.dagger.annotations.ApplicationContext;
 import com.android.tv.data.ChannelDataManager;
-import com.android.tv.data.epg.EpgFetchService;
+import com.android.tv.data.epg.EpgFetchWorker;
 import com.android.tv.data.epg.EpgFetcher;
 import com.android.tv.data.epg.EpgFetcherImpl;
 import com.android.tv.dialog.PinDialogFragment;
@@ -138,9 +138,9 @@ public abstract class TvApplicationModule {
 
     @Provides
     @IntoMap
-    @ClassKey(EpgFetchService.class)
-    static AndroidInjector<Object> contributesEpgFetchService(
-            MembersInjector<EpgFetchService> injector) {
+    @ClassKey(EpgFetchWorker.class)
+    static AndroidInjector<Object> contributesEpgFetchWorker(
+            MembersInjector<EpgFetchWorker> injector) {
         return AndroidInjector.of(injector);
     }
 }

@@ -39,6 +39,8 @@ android_app {
     required: ["com.android.tv.dvbtuner.xml"],
 
     static_libs: [
+        "androidx.concurrent_concurrent-futures",
+        "androidx.work_work-runtime",
         "live-tv-tuner",
         "live-tv-tuner-proto",
         "tv-common",

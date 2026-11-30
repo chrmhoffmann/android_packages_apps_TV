@@ -16,11 +16,19 @@
 
 package com.android.tv.recommendation;
 
-import android.app.job.JobInfo;
-import android.app.job.JobParameters;
-import android.app.job.JobScheduler;
-import android.app.job.JobService;
-import android.content.ComponentName;
+import android.os.Handler;
+import android.os.Looper;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.concurrent.futures.CallbackToFutureAdapter;
+import androidx.work.ExistingPeriodicWorkPolicy;
+import androidx.work.ListenableWorker;
+import androidx.work.PeriodicWorkRequest;
+import androidx.work.WorkManager;
+import androidx.work.WorkerParameters;
+import com.android.tv.common.util.JobCompletionCallback;
+import com.android.tv.common.util.LegacyJobs;
+import com.google.common.util.concurrent.ListenableFuture;
 import android.content.Context;
 import android.text.TextUtils;
 import android.util.Log;
@@ -48,7 +56,11 @@ public class ChannelPreviewUpdater {
     private static final String TAG = "ChannelPreviewUpdater";
     private static final boolean DEBUG = false;
 
-    private static final int UPATE_PREVIEW_PROGRAMS_JOB_ID = 1000001;
+    private static final String UPDATE_PREVIEW_PROGRAMS_WORK_NAME = "update_preview_programs";
+    // The JobScheduler job used before WorkManager; canceled so it doesn't linger after updates.
+    private static final int LEGACY_UPDATE_PREVIEW_PROGRAMS_JOB_ID = 1000001;
+    private static final String LEGACY_UPDATE_SERVICE_CLASS =
+            "com.android.tv.recommendation.ChannelPreviewUpdater$ChannelPreviewUpdateService";
     private static final long ROUTINE_INTERVAL_MS = TimeUnit.MINUTES.toMillis(10);
     // The left time of a program should meet the threshold so that it could be recommended.
     private static final long RECOMMENDATION_THRESHOLD_LEFT_TIME_MS = TimeUnit.MINUTES.toMillis(10);
@@ -69,8 +81,7 @@ public class ChannelPreviewUpdater {
     private final Context mContext;
     private final Recommender mRecommender;
     private final PreviewDataManager mPreviewDataManager;
-    private JobService mJobService;
-    private JobParameters mJobParams;
+    @Nullable private JobCompletionCallback mJobCompletion;
 
     private final ParentalControlSettings mParentalControlSettings;
 
@@ -107,29 +118,26 @@ public class ChannelPreviewUpdater {
 
     /** Starts the routine service for updating the preview programs. */
     public void startRoutineService() {
-        JobScheduler jobScheduler =
-                (JobScheduler) mContext.getSystemService(Context.JOB_SCHEDULER_SERVICE);
-        if (jobScheduler.getPendingJob(UPATE_PREVIEW_PROGRAMS_JOB_ID) != null) {
-            if (DEBUG) Log.d(TAG, "UPDATE_PREVIEW_JOB already exists");
-            return;
-        }
-        JobInfo job =
-                new JobInfo.Builder(
-                                UPATE_PREVIEW_PROGRAMS_JOB_ID,
-                                new ComponentName(mContext, ChannelPreviewUpdateService.class))
-                        .setPeriodic(ROUTINE_INTERVAL_MS)
-                        .setPersisted(true)
+        LegacyJobs.cancel(
+                mContext, LEGACY_UPDATE_PREVIEW_PROGRAMS_JOB_ID, LEGACY_UPDATE_SERVICE_CLASS);
+        // WorkManager raises intervals below 15 minutes to 15 minutes, as JobScheduler did.
+        PeriodicWorkRequest request =
+                new PeriodicWorkRequest.Builder(
+                                ChannelPreviewUpdateWorker.class,
+                                ROUTINE_INTERVAL_MS,
+                                TimeUnit.MILLISECONDS)
                         .build();
-        if (jobScheduler.schedule(job) < 0) {
-            Log.i(TAG, "JobScheduler failed to schedule the job");
-        }
+        WorkManager.getInstance(mContext)
+                .enqueueUniquePeriodicWork(
+                        UPDATE_PREVIEW_PROGRAMS_WORK_NAME,
+                        ExistingPeriodicWorkPolicy.KEEP,
+                        request);
     }
 
-    /** Called when {@link ChannelPreviewUpdateService} is started. */
-    void onStartJob(JobService service, JobParameters params) {
+    /** Called when {@link ChannelPreviewUpdateWorker} is started. */
+    void onStartJob(JobCompletionCallback completion) {
         if (DEBUG) Log.d(TAG, "onStartJob");
-        mJobService = service;
-        mJobParams = params;
+        mJobCompletion = completion;
         updatePreviewDataForChannelsImmediately();
     }
 
@@ -157,11 +165,18 @@ public class ChannelPreviewUpdater {
         updatePreviewDataForChannels();
     }
 
-    /** Called when {@link ChannelPreviewUpdateService} is stopped. */
+    /** Called when {@link ChannelPreviewUpdateWorker} is stopped. */
     void onStopJob() {
         if (DEBUG) Log.d(TAG, "onStopJob");
-        mJobService = null;
-        mJobParams = null;
+        mJobCompletion = null;
+    }
+
+    private void finishJob() {
+        if (mJobCompletion != null) {
+            JobCompletionCallback completion = mJobCompletion;
+            mJobCompletion = null;
+            completion.onJobFinished(false);
+        }
     }
 
     private void updatePreviewDataForChannels() {
@@ -246,7 +261,7 @@ public class ChannelPreviewUpdater {
                                 }
                             }
                         });
-            } else if (mJobService != null && mJobParams != null) {
+            } else if (mJobCompletion != null) {
                 if (DEBUG) {
                     Log.d(
                             TAG,
@@ -254,9 +269,7 @@ public class ChannelPreviewUpdater {
                                     + programs.size()
                                     + " programs");
                 }
-                mJobService.jobFinished(mJobParams, false);
-                mJobService = null;
-                mJobParams = null;
+                finishJob();
             }
         } else {
             updatePreviewProgramsForPreviewChannel(
@@ -288,15 +301,8 @@ public class ChannelPreviewUpdater {
                     @Override
                     public void onPreviewDataUpdateFinished() {
                         mPreviewDataManager.removeListener(this);
-                        if (mJobService != null && mJobParams != null) {
-                            if (DEBUG) Log.d(TAG, "UpdateAsyncTask.onPostExecute with JobService");
-                            mJobService.jobFinished(mJobParams, false);
-                            mJobService = null;
-                            mJobParams = null;
-                        } else {
-                            if (DEBUG)
-                                Log.d(TAG, "UpdateAsyncTask.onPostExecute without JobService");
-                        }
+                        if (DEBUG) Log.d(TAG, "UpdateAsyncTask.onPostExecute");
+                        finishJob();
                     }
                 };
         mPreviewDataManager.updatePreviewProgramsForChannel(
@@ -304,31 +310,37 @@ public class ChannelPreviewUpdater {
     }
 
     /** Job to execute the update of preview programs. */
-    public static class ChannelPreviewUpdateService extends JobService {
-        private ChannelPreviewUpdater mChannelPreviewUpdater;
+    /** Periodically updates the preview programs; see {@link #startRoutineService()}. */
+    public static class ChannelPreviewUpdateWorker extends ListenableWorker {
+        private final Handler mMainHandler = new Handler(Looper.getMainLooper());
 
+        public ChannelPreviewUpdateWorker(
+                @NonNull Context context, @NonNull WorkerParameters params) {
+            super(context, params);
+        }
+
+        /** Called on the main thread. */
+        @NonNull
         @Override
-        public void onCreate() {
-            Starter.start(this);
-            if (DEBUG) Log.d(TAG, "ChannelPreviewUpdateService.onCreate");
-            mChannelPreviewUpdater = ChannelPreviewUpdater.getInstance(this);
+        public ListenableFuture<Result> startWork() {
+            Starter.start(getApplicationContext());
+            ChannelPreviewUpdater updater =
+                    ChannelPreviewUpdater.getInstance(getApplicationContext());
+            return CallbackToFutureAdapter.getFuture(
+                    completer -> {
+                        updater.onStartJob(
+                                retry ->
+                                        completer.set(
+                                                retry ? Result.retry() : Result.success()));
+                        return "ChannelPreviewUpdateWorker";
+                    });
         }
 
         @Override
-        public boolean onStartJob(JobParameters params) {
-            mChannelPreviewUpdater.onStartJob(this, params);
-            return true;
-        }
-
-        @Override
-        public boolean onStopJob(JobParameters params) {
-            mChannelPreviewUpdater.onStopJob();
-            return false;
-        }
-
-        @Override
-        public void onDestroy() {
-            if (DEBUG) Log.d(TAG, "ChannelPreviewUpdateService.onDestroy");
+        public void onStopped() {
+            // May be called on a background thread; the updater is used on the main thread.
+            mMainHandler.post(
+                    () -> ChannelPreviewUpdater.getInstance(getApplicationContext()).onStopJob());
         }
     }
 }

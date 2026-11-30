@@ -19,6 +19,7 @@ import android.app.Activity;
 import android.app.Application;
 import android.app.Service;
 import android.content.ContentProvider;
+import android.content.Context;
 
 import java.util.Objects;
 
@@ -45,6 +46,16 @@ public final class AndroidInjection {
     public static void inject(ContentProvider contentProvider) {
         Objects.requireNonNull(contentProvider, "contentProvider");
         inject(contentProvider, contentProvider.getContext().getApplicationContext());
+    }
+
+    /**
+     * Injects {@code target}, which the framework or a library created and which has no
+     * dedicated overload (for example a WorkManager worker), using the application of {@code
+     * context}.
+     */
+    public static void inject(Object target, Context context) {
+        Objects.requireNonNull(target, "target");
+        inject(target, (Object) context.getApplicationContext());
     }
 
     private static void inject(Object target, Object application) {
