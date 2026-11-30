@@ -17,18 +17,18 @@ package com.android.tv.tuner.modules;
 
 import com.android.tv.tuner.cc.CaptionTrackRenderer;
 import com.android.tv.tuner.cc.CaptionWindowLayout;
-import com.android.tv.tuner.exoplayer2.ExoPlayerSampleExtractor;
-import com.android.tv.tuner.exoplayer2.FileSampleExtractor;
-import com.android.tv.tuner.exoplayer2.MpegTsSampleExtractor;
-import com.android.tv.tuner.exoplayer2.MpegTsSampleExtractor.FactoryImpl;
-import com.android.tv.tuner.exoplayer2.buffer.RecordingSampleBuffer;
-import com.android.tv.tuner.exoplayer2.buffer.SampleChunkIoHelper;
+import com.android.tv.tuner.player.ExoPlayerSampleExtractor;
+import com.android.tv.tuner.player.FileSampleExtractor;
+import com.android.tv.tuner.player.MpegTsSampleExtractor;
+import com.android.tv.tuner.player.MpegTsSampleExtractor.FactoryImpl;
+import com.android.tv.tuner.player.buffer.RecordingSampleBuffer;
+import com.android.tv.tuner.player.buffer.SampleChunkIoHelper;
 import com.android.tv.tuner.source.TunerSourceModule;
-import com.android.tv.tuner.tvinput.TunerRecordingSessionExoV2FactoryImpl;
-import com.android.tv.tuner.tvinput.TunerRecordingSessionWorkerExoV2;
-import com.android.tv.tuner.tvinput.TunerSessionExoV2Factory;
+import com.android.tv.tuner.tvinput.TunerRecordingSessionFactoryImpl;
+import com.android.tv.tuner.tvinput.TunerRecordingSessionWorker;
+import com.android.tv.tuner.tvinput.TunerSessionFactoryImpl;
 import com.android.tv.tuner.tvinput.TunerSessionOverlay;
-import com.android.tv.tuner.tvinput.TunerSessionWorkerExoV2;
+import com.android.tv.tuner.tvinput.TunerSessionWorker;
 import com.android.tv.tuner.tvinput.factory.TunerRecordingSessionFactory;
 import com.android.tv.tuner.tvinput.factory.TunerSessionFactory;
 
@@ -41,11 +41,11 @@ public abstract class TunerModule {
 
     @Binds
     abstract TunerSessionFactory tunerSessionFactory(
-            TunerSessionExoV2Factory tunerSessionExoV2Factory);
+            TunerSessionFactoryImpl tunerSessionFactory);
 
     @Binds
     abstract TunerRecordingSessionFactory tunerRecordingSessionFactory(
-            TunerRecordingSessionExoV2FactoryImpl tunerRecordingSessionExoV2FactoryImpl);
+            TunerRecordingSessionFactoryImpl tunerRecordingSessionFactoryImpl);
 
     @Binds
     abstract MpegTsSampleExtractor.Factory mpegTsSampleExtractorFactory(

@@ -152,7 +152,7 @@ public class BaseTunerTvInputService extends TvInputService {
 
     private Uri getRecordingUri(Uri channelUri) {
         for (RecordingSession session : mTunerRecordingSession) {
-            TunerRecordingSessionExoV2 tunerSession = (TunerRecordingSessionExoV2) session;
+            TunerRecordingSession tunerSession = (TunerRecordingSession) session;
             if (tunerSession.getChannelUri().equals(channelUri)) {
                 return tunerSession.getRecordingUri();
             }
