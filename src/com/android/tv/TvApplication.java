@@ -133,7 +133,7 @@ public abstract class TvApplication extends BaseApplication implements TvSinglet
     public void onCreate() {
         if (getSystemService(TvInputManager.class) == null) {
             String msg = "Not an Android TV device.";
-            Toast.makeText(this, msg, Toast.LENGTH_LONG);
+            Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
             Log.wtf(TAG, msg);
             throw new IllegalStateException(msg);
         }

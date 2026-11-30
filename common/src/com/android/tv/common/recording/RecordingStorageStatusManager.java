@@ -243,7 +243,8 @@ public class RecordingStorageStatusManager {
         filter.addAction(Intent.ACTION_MEDIA_REMOVED);
         filter.addAction(Intent.ACTION_MEDIA_BAD_REMOVAL);
         filter.addDataScheme(ContentResolver.SCHEME_FILE);
-        mContext.registerReceiver(new StorageStatusBroadcastReceiver(), filter);
+        mContext.registerReceiver(
+                new StorageStatusBroadcastReceiver(), filter, Context.RECEIVER_EXPORTED);
         CommonPreferences.addCommonPreferencesChangedListener(() -> refreshStorageStatus(true));
     }
 

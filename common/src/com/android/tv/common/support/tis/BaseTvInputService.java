@@ -75,7 +75,7 @@ public abstract class BaseTvInputService extends TvInputService {
     @Override
     public void onCreate() {
         super.onCreate();
-        registerReceiver(broadcastReceiver, INTENT_FILTER);
+        registerReceiver(broadcastReceiver, INTENT_FILTER, Context.RECEIVER_EXPORTED);
     }
 
     @Override

@@ -81,7 +81,4 @@ public class CommonFeatures {
     // TODO(b/74197177): remove when UI and API finalized.
     /** Show channel signal strength. */
     public static final Feature TUNER_SIGNAL_STRENGTH = ENG_ONLY_FEATURE;
-
-    /** Use AudioOnlyTvService for audio-only inputs. */
-    public static final Feature ENABLE_TV_SERVICE = ENG_ONLY_FEATURE;
 }

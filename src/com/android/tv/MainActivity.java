@@ -76,7 +76,6 @@ import android.widget.Toast;
 import com.android.tv.MainActivity.MySingletons;
 import com.android.tv.analytics.Tracker;
 import com.android.tv.audio.AudioManagerHelper;
-import com.android.tv.audiotvservice.AudioOnlyTvServiceUtil;
 import com.android.tv.common.BuildConfig;
 import com.android.tv.common.CommonConstants;
 import com.android.tv.common.CommonPreferences;
@@ -940,10 +939,6 @@ public class MainActivity extends FragmentActivity
         }
         if (mDvrConflictChecker != null) {
             mDvrConflictChecker.start();
-        }
-        if (CommonFeatures.ENABLE_TV_SERVICE.isEnabled(this) && isAudioOnlyInput()) {
-            // TODO(b/110969180): figure out when to call AudioOnlyTvServiceUtil.stopAudioOnlyInput
-            AudioOnlyTvServiceUtil.startAudioOnlyInput(this, mLastInputIdFromIntent);
         }
         Debug.getTimer(Debug.TAG_START_UP_TIMER).log("MainActivity.onResume end");
     }
@@ -2786,15 +2781,6 @@ public class MainActivity extends FragmentActivity
 
     private void initMenuItemViews() {
         mOverlayManager.getMenu().preloadItemViews();
-    }
-
-    private boolean isAudioOnlyInput() {
-        if (mLastInputIdFromIntent == null) {
-            return false;
-        }
-        TvInputInfoCompat inputInfo =
-                mTvInputManagerHelper.getTvInputInfoCompat(mLastInputIdFromIntent);
-        return inputInfo != null && inputInfo.isAudioOnly();
     }
 
     @Nullable

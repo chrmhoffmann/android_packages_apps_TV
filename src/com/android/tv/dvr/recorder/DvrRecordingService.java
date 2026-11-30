@@ -22,6 +22,7 @@ import android.app.NotificationManager;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.ServiceInfo;
 import android.os.IBinder;
 import androidx.annotation.MainThread;
 import androidx.annotation.Nullable;
@@ -183,7 +184,10 @@ public class DvrRecordingService extends Service {
                                 hasUpcomingRecording ? mContentTextRecording : mContentTextLoading)
                         .setSmallIcon(R.drawable.ic_dvr)
                         .build();
-        startForeground(ONGOING_NOTIFICATION_ID, notification);
+        startForeground(
+                ONGOING_NOTIFICATION_ID,
+                notification,
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
     }
 
     @VisibleForTesting
