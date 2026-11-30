@@ -16,6 +16,10 @@
 
 package com.android.tv.dvr.provider;
 
+import dagger.assisted.Assisted;
+import dagger.assisted.AssistedFactory;
+import dagger.assisted.AssistedInject;
+
 import android.annotation.SuppressLint;
 import android.content.ContentUris;
 import android.content.Context;
@@ -40,8 +44,6 @@ import com.android.tv.dvr.recorder.SeriesRecordingScheduler;
 import com.android.tv.util.AsyncDbTask.AsyncQueryProgramTask;
 import com.android.tv.util.AsyncDbTask.DbExecutor;
 import com.android.tv.util.TvUriMatcher;
-import com.google.auto.factory.AutoFactory;
-import com.google.auto.factory.Provided;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -146,22 +148,20 @@ public class DvrDbSync {
 
     /**
      * Factory for {@link DvrDbSync}.
-     *
-     * <p>This wrapper class keeps other classes from needing to reference the {@link AutoFactory}
-     * generated class.
      */
+    @AssistedFactory
     public interface Factory {
         public DvrDbSync create(Context context, WritableDvrDataManager dataManager);
     }
 
-    @AutoFactory(implementing = Factory.class)
+    @AssistedInject
     public DvrDbSync(
-            Context context,
-            WritableDvrDataManager dataManager,
-            @Provided DvrFlags dvrFlags,
-            @Provided ChannelDataManager channelDataManager,
-            @Provided DvrManager dvrManager,
-            @Provided @DbExecutor Executor dbExecutor) {
+            @Assisted Context context,
+            @Assisted WritableDvrDataManager dataManager,
+            DvrFlags dvrFlags,
+            ChannelDataManager channelDataManager,
+            DvrManager dvrManager,
+            @DbExecutor Executor dbExecutor) {
         this(
                 context,
                 dataManager,

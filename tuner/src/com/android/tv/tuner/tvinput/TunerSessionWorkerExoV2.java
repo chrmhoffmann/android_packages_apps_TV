@@ -16,6 +16,10 @@
 
 package com.android.tv.tuner.tvinput;
 
+import dagger.assisted.Assisted;
+import dagger.assisted.AssistedFactory;
+import dagger.assisted.AssistedInject;
+
 import android.content.ContentResolver;
 import android.content.ContentUris;
 import android.content.Context;
@@ -81,8 +85,6 @@ import com.android.tv.tuner.util.StatusTextUtils;
 import com.google.android.exoplayer2.Format;
 import com.google.android.exoplayer2.audio.AudioCapabilities;
 import com.google.android.exoplayer2.source.MediaSource;
-import com.google.auto.factory.AutoFactory;
-import com.google.auto.factory.Provided;
 import com.google.common.collect.ImmutableList;
 
 import java.io.File;
@@ -251,10 +253,8 @@ public class TunerSessionWorkerExoV2 implements
 
     /**
      * Factory for {@link TunerSessionWorkerExoV2}.
-     *
-     * <p>This wrapper class keeps other classes from needing to reference the {@link AutoFactory}
-     * generated class.
      */
+    @AssistedFactory
     public interface Factory {
         public TunerSessionWorkerExoV2 create(
                 Context context,
@@ -263,15 +263,15 @@ public class TunerSessionWorkerExoV2 implements
                 TunerSessionOverlay tunerSessionOverlay);
     }
 
-    @AutoFactory(implementing = Factory.class)
+    @AssistedInject
     public TunerSessionWorkerExoV2(
-            Context context,
-            ChannelDataManager channelDataManager,
-            TunerSessionExoV2 tunerSession,
-            TunerSessionOverlay tunerSessionOverlay,
-            @Provided LegacyFlags legacyFlags,
-            @Provided MpegTsSampleExtractor.Factory mpegTsSampleExtractorFactory,
-            @Provided TsDataSourceManager.Factory tsDataSourceManagerFactory) {
+            @Assisted Context context,
+            @Assisted ChannelDataManager channelDataManager,
+            @Assisted TunerSessionExoV2 tunerSession,
+            @Assisted TunerSessionOverlay tunerSessionOverlay,
+            LegacyFlags legacyFlags,
+            MpegTsSampleExtractor.Factory mpegTsSampleExtractorFactory,
+            TsDataSourceManager.Factory tsDataSourceManagerFactory) {
         this(
                 context,
                 channelDataManager,

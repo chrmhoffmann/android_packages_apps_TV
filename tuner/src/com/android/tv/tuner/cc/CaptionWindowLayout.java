@@ -16,6 +16,10 @@
 
 package com.android.tv.tuner.cc;
 
+import dagger.assisted.Assisted;
+import dagger.assisted.AssistedFactory;
+import dagger.assisted.AssistedInject;
+
 import android.content.Context;
 import android.graphics.Paint;
 import android.graphics.Rect;
@@ -49,7 +53,6 @@ import com.android.tv.tuner.layout.ScaledLayout;
 import com.google.android.exoplayer2.text.CaptionStyleCompat;
 import com.google.android.exoplayer2.text.Cue;
 import com.google.android.exoplayer2.ui.SubtitleView;
-import com.google.auto.factory.AutoFactory;
 
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
@@ -128,16 +131,14 @@ public class CaptionWindowLayout extends RelativeLayout implements View.OnLayout
 
     /**
      * Factory for {@link CaptionWindowLayout}.
-     *
-     * <p>This wrapper class keeps other classes from needing to reference the {@link AutoFactory}
-     * generated class.
      */
+    @AssistedFactory
     public interface Factory {
         public CaptionWindowLayout create(Context context);
     }
 
-    @AutoFactory(implementing = Factory.class)
-    public CaptionWindowLayout(Context context) {
+    @AssistedInject
+    public CaptionWindowLayout(@Assisted Context context) {
         this(context, null);
     }
 

@@ -35,11 +35,8 @@ import com.android.tv.tuner.tvinput.factory.TunerSessionFactory;
 import com.android.tv.tuner.tvinput.factory.TunerSessionFactory.SessionRecordingCallback;
 import com.android.tv.tuner.tvinput.factory.TunerSessionFactory.SessionReleasedCallback;
 
-import com.google.auto.factory.AutoFactory;
-import com.google.auto.factory.Provided;
 
 /** Provides a tuner TV input session. */
-@AutoFactory(className = "TunerSessionExoV2Factory", implementing = TunerSessionFactory.class)
 public class TunerSessionExoV2 extends TisSessionCompat
         implements CommonPreferencesChangedListener {
 
@@ -54,12 +51,12 @@ public class TunerSessionExoV2 extends TisSessionCompat
     private long mTuneStartTimestamp;
 
     public TunerSessionExoV2(
-            @Provided @ApplicationContext Context context,
+            @ApplicationContext Context context,
             ChannelDataManager channelDataManager,
             SessionReleasedCallback releasedCallback,
             SessionRecordingCallback recordingCallback,
-            @Provided TunerSessionWorkerExoV2.Factory tunerSessionWorkerExoV2Factory,
-            @Provided TunerSessionOverlay.Factory tunerSessionOverlay) {
+            TunerSessionWorkerExoV2.Factory tunerSessionWorkerExoV2Factory,
+            TunerSessionOverlay.Factory tunerSessionOverlay) {
         super(context);
         mReleasedCallback = releasedCallback;
         mRecordingCallback = recordingCallback;

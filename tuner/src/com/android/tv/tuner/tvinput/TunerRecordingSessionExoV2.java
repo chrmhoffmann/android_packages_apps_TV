@@ -29,13 +29,8 @@ import com.android.tv.tuner.tvinput.datamanager.ChannelDataManager;
 import com.android.tv.tuner.tvinput.factory.TunerRecordingSessionFactory;
 import com.android.tv.tuner.tvinput.factory.TunerRecordingSessionFactory.RecordingSessionReleasedCallback;
 
-import com.google.auto.factory.AutoFactory;
-import com.google.auto.factory.Provided;
 
 /** Processes DVR recordings, and deletes the previously recorded contents. */
-@AutoFactory(
-        className = "TunerRecordingSessionExoV2FactoryImpl",
-        implementing = TunerRecordingSessionFactory.class)
 public class TunerRecordingSessionExoV2 extends RecordingSessionCompat {
     private static final String TAG = "TunerRecordingSessionExoV2";
     private static final boolean DEBUG = false;
@@ -46,11 +41,11 @@ public class TunerRecordingSessionExoV2 extends RecordingSessionCompat {
     private Uri mRecordingUri;
 
     public TunerRecordingSessionExoV2(
-            @Provided @ApplicationContext Context context,
+            @ApplicationContext Context context,
             String inputId,
             RecordingSessionReleasedCallback releasedCallback,
             ChannelDataManager channelDataManager,
-            @Provided TunerRecordingSessionWorkerExoV2.Factory tunerRecordingSessionWorkerFactory) {
+            TunerRecordingSessionWorkerExoV2.Factory tunerRecordingSessionWorkerFactory) {
         super(context);
         mReleasedCallback = releasedCallback;
         mSessionWorker =

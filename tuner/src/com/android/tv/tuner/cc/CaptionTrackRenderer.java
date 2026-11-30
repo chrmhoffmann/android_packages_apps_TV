@@ -16,6 +16,10 @@
 
 package com.android.tv.tuner.cc;
 
+import dagger.assisted.Assisted;
+import dagger.assisted.AssistedFactory;
+import dagger.assisted.AssistedInject;
+
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Message;
@@ -31,8 +35,6 @@ import com.android.tv.tuner.data.Cea708Data.CaptionWindowAttr;
 import com.android.tv.tuner.data.Cea708Parser;
 import com.android.tv.tuner.data.Track.AtscCaptionTrack;
 import com.google.android.exoplayer2.text.Cue;
-import com.google.auto.factory.AutoFactory;
-import com.google.auto.factory.Provided;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -75,18 +77,16 @@ public class CaptionTrackRenderer implements Handler.Callback {
 
     /**
      * Factory for {@link CaptionTrackRenderer}.
-     *
-     * <p>This wrapper class keeps other classes from needing to reference the {@link AutoFactory}
-     * generated class.
      */
+    @AssistedFactory
     public interface Factory {
         public CaptionTrackRenderer create(CaptionLayout captionLayout);
     }
 
-    @AutoFactory(implementing = Factory.class)
+    @AssistedInject
     public CaptionTrackRenderer(
-            CaptionLayout captionLayout,
-            @Provided CaptionWindowLayout.Factory captionWindowLayoutFactory) {
+            @Assisted CaptionLayout captionLayout,
+            CaptionWindowLayout.Factory captionWindowLayoutFactory) {
         mCaptionLayout = captionLayout;
         mHandler = new Handler(Looper.getMainLooper(), this);
         mCaptionWindowLayoutFactory = captionWindowLayoutFactory;

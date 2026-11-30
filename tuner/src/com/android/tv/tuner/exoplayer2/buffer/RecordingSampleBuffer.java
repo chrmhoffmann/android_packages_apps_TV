@@ -16,6 +16,10 @@
 
 package com.android.tv.tuner.exoplayer2.buffer;
 
+import dagger.assisted.Assisted;
+import dagger.assisted.AssistedFactory;
+import dagger.assisted.AssistedInject;
+
 import android.os.ConditionVariable;
 import androidx.annotation.IntDef;
 import androidx.annotation.NonNull;
@@ -28,8 +32,6 @@ import com.google.android.exoplayer2.C;
 import com.google.android.exoplayer2.Format;
 import com.google.android.exoplayer2.decoder.DecoderInputBuffer;
 import com.google.android.exoplayer2.util.Assertions;
-import com.google.auto.factory.AutoFactory;
-import com.google.auto.factory.Provided;
 
 import java.io.IOException;
 import java.lang.annotation.Retention;
@@ -101,10 +103,8 @@ public class RecordingSampleBuffer
 
     /**
      * Factory for {@link RecordingSampleBuffer}.
-     *
-     * <p>This wrapper class keeps other classes from needing to reference the {@link AutoFactory}
-     * generated class.
      */
+    @AssistedFactory
     public interface Factory {
         RecordingSampleBuffer create(
                 BufferManager bufferManager,
@@ -122,13 +122,13 @@ public class RecordingSampleBuffer
      * @param enableTrickplay {@code true} when trickplay should be enabled
      * @param bufferReason the reason for caching samples {@link BufferReason}
      */
-    @AutoFactory(implementing = Factory.class)
+    @AssistedInject
     public RecordingSampleBuffer(
-            BufferManager bufferManager,
-            PlaybackBufferListener bufferListener,
-            boolean enableTrickplay,
-            @BufferReason int bufferReason,
-            @Provided SampleChunkIoHelper.Factory sampleChunkIoHelperFactory) {
+            @Assisted BufferManager bufferManager,
+            @Assisted PlaybackBufferListener bufferListener,
+            @Assisted boolean enableTrickplay,
+            @Assisted @BufferReason int bufferReason,
+            SampleChunkIoHelper.Factory sampleChunkIoHelperFactory) {
         mBufferManager = bufferManager;
         mBufferListener = bufferListener;
         if (bufferListener != null) {

@@ -16,6 +16,9 @@
 
 package com.android.tv.tuner.exoplayer2;
 
+import javax.inject.Inject;
+import javax.inject.Provider;
+
 import android.media.MediaFormat;
 import android.net.Uri;
 import android.os.Handler;
@@ -32,8 +35,6 @@ import com.google.android.exoplayer2.decoder.DecoderInputBuffer;
 import com.google.android.exoplayer2.source.TrackGroupArray;
 import com.google.android.exoplayer2.upstream.DataSource;
 import com.google.android.exoplayer2.util.MimeTypes;
-import com.google.auto.factory.AutoFactory;
-import com.google.auto.factory.Provided;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -71,9 +72,6 @@ public final class MpegTsSampleExtractor implements SampleExtractor, SampleExtra
 
     /**
      * Factory for {@link MpegTsSampleExtractor}.
-     *
-     * <p>This wrapper class keeps other classes from needing to reference the {@link AutoFactory}
-     * generated class.
      */
     public interface Factory {
         MpegTsSampleExtractor create(
@@ -87,6 +85,38 @@ public final class MpegTsSampleExtractor implements SampleExtractor, SampleExtra
                 PlaybackBufferListener bufferListener);
     }
 
+    /** Default {@link Factory}, choosing the live or recorded-playback constructor. */
+    public static final class FactoryImpl implements Factory {
+        private final Provider<ExoPlayerSampleExtractor.Factory> mExoPlayerSampleExtractorFactory;
+        private final Provider<FileSampleExtractor.Factory> mFileSampleExtractorFactory;
+
+        @Inject
+        FactoryImpl(
+                Provider<ExoPlayerSampleExtractor.Factory> exoPlayerSampleExtractorFactory,
+                Provider<FileSampleExtractor.Factory> fileSampleExtractorFactory) {
+            mExoPlayerSampleExtractorFactory = exoPlayerSampleExtractorFactory;
+            mFileSampleExtractorFactory = fileSampleExtractorFactory;
+        }
+
+        @Override
+        public MpegTsSampleExtractor create(
+                BufferManager bufferManager,
+                PlaybackBufferListener bufferListener,
+                long durationMs) {
+            return new MpegTsSampleExtractor(
+                    bufferManager, bufferListener, durationMs, mFileSampleExtractorFactory.get());
+        }
+
+        @Override
+        public MpegTsSampleExtractor create(
+                DataSource source,
+                @Nullable BufferManager bufferManager,
+                PlaybackBufferListener bufferListener) {
+            return new MpegTsSampleExtractor(
+                    source, bufferManager, bufferListener, mExoPlayerSampleExtractorFactory.get());
+        }
+    }
+
     /**
      * Creates MpegTsSampleExtractor for a {@link DataSource}.
      *
@@ -94,12 +124,11 @@ public final class MpegTsSampleExtractor implements SampleExtractor, SampleExtra
      * @param bufferManager the manager for reading & writing samples backed by physical storage
      * @param bufferListener the {@link PlaybackBufferListener} to notify buffer storage status
      */
-    @AutoFactory(implementing = Factory.class)
     public MpegTsSampleExtractor(
             DataSource source,
             @Nullable BufferManager bufferManager,
             PlaybackBufferListener bufferListener,
-            @Provided ExoPlayerSampleExtractor.Factory exoPlayerSampleExtractorFactory) {
+            ExoPlayerSampleExtractor.Factory exoPlayerSampleExtractorFactory) {
         mSampleExtractor =
                 exoPlayerSampleExtractorFactory.create(
                         Uri.EMPTY, source, bufferManager, bufferListener, false);
@@ -114,12 +143,11 @@ public final class MpegTsSampleExtractor implements SampleExtractor, SampleExtra
      *     change
      * @param durationMs the duration of recording in Milliseconds
      */
-    @AutoFactory(implementing = Factory.class)
     public MpegTsSampleExtractor(
             BufferManager bufferManager,
             PlaybackBufferListener bufferListener,
             long durationMs,
-            @Provided FileSampleExtractor.Factory fileSampleExtractorFactory) {
+            FileSampleExtractor.Factory fileSampleExtractorFactory) {
         mSampleExtractor =
                 fileSampleExtractorFactory.create(bufferManager, bufferListener, durationMs);
         init();

@@ -16,6 +16,10 @@
 
 package com.android.tv.dvr.provider;
 
+import dagger.assisted.Assisted;
+import dagger.assisted.AssistedFactory;
+import dagger.assisted.AssistedInject;
+
 import android.database.Cursor;
 import androidx.annotation.Nullable;
 import android.util.Log;
@@ -28,8 +32,6 @@ import com.android.tv.dvr.provider.DvrContract.Schedules;
 import com.android.tv.dvr.provider.DvrContract.SeriesRecordings;
 import com.android.tv.util.MainThreadExecutor;
 
-import com.google.auto.factory.AutoFactory;
-import com.google.auto.factory.Provided;
 import com.google.common.util.concurrent.FutureCallback;
 import com.google.common.util.concurrent.Futures;
 import com.google.common.util.concurrent.ListenableFuture;
@@ -117,16 +119,14 @@ public abstract class DvrDbFuture<ParamsT, ResultT> {
 
         /**
          * Factory for {@link DvrQueryScheduleFuture}.
-         *
-         * <p>This wrapper class keeps other classes from needing to reference the
-         * {@link AutoFactory} generated class.
          */
+        @AssistedFactory
         public interface Factory {
             public DvrQueryScheduleFuture create(DvrDatabaseHelper dbHelper);
         }
 
-        @AutoFactory(implementing = Factory.class, className = "DvrQueryScheduleFutureFactory")
-        public DvrQueryScheduleFuture(DvrDatabaseHelper dbHelper, @Provided DvrFlags dvrFlags) {
+        @AssistedInject
+        public DvrQueryScheduleFuture(@Assisted DvrDatabaseHelper dbHelper, DvrFlags dvrFlags) {
             super(dbHelper);
             mDvrFlags = dvrFlags;
         }

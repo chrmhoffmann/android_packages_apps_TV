@@ -16,6 +16,10 @@
 
 package com.android.tv.tuner.exoplayer2;
 
+import dagger.assisted.Assisted;
+import dagger.assisted.AssistedFactory;
+import dagger.assisted.AssistedInject;
+
 import android.net.Uri;
 import android.os.ConditionVariable;
 import android.os.Handler;
@@ -44,8 +48,6 @@ import com.google.android.exoplayer2.trackselection.FixedTrackSelection;
 import com.google.android.exoplayer2.trackselection.TrackSelection;
 import com.google.android.exoplayer2.upstream.DataSource;
 import com.google.android.exoplayer2.upstream.DefaultAllocator;
-import com.google.auto.factory.AutoFactory;
-import com.google.auto.factory.Provided;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -100,10 +102,8 @@ public class ExoPlayerSampleExtractor implements SampleExtractor {
 
     /**
      * Factory for {@link ExoPlayerSampleExtractor}.
-     *
-     * <p>This wrapper class keeps other classes from needing to reference the {@link AutoFactory}
-     * generated class.
      */
+    @AssistedFactory
     public interface Factory {
         ExoPlayerSampleExtractor create(
                 Uri uri,
@@ -113,14 +113,14 @@ public class ExoPlayerSampleExtractor implements SampleExtractor {
                 boolean isRecording);
     }
 
-    @AutoFactory(implementing = Factory.class)
+    @AssistedInject
     public ExoPlayerSampleExtractor(
-            Uri uri,
-            DataSource source,
-            @Nullable BufferManager bufferManager,
-            PlaybackBufferListener bufferListener,
-            boolean isRecording,
-            @Provided RecordingSampleBuffer.Factory recordingSampleBufferFactory) {
+            @Assisted Uri uri,
+            @Assisted DataSource source,
+            @Assisted @Nullable BufferManager bufferManager,
+            @Assisted PlaybackBufferListener bufferListener,
+            @Assisted boolean isRecording,
+            RecordingSampleBuffer.Factory recordingSampleBufferFactory) {
         this(
                 uri,
                 source,

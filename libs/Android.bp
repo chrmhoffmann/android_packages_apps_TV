@@ -27,11 +27,3 @@ android_library_import {
     aars: ["exoplayer-ui-2.10.1.aar"],
     sdk_version: "current",
 }
-
-// AOSP's auto_factory_annotations has no sdk_version, so SDK-built modules can't depend on it
-// directly. The annotations have CLASS retention and are only needed at compile time.
-java_import {
-    name: "tv-auto-factory-annotations",
-    jars: [":auto_factory_annotations"],
-    sdk_version: "core_current",
-}

@@ -46,8 +46,6 @@ import com.android.tv.util.AsyncDbTask;
 import com.android.tv.util.AsyncDbTask.DbExecutor;
 import com.android.tv.util.TvInputManagerHelper;
 import com.android.tv.util.Utils;
-import com.google.auto.factory.AutoFactory;
-import com.google.auto.factory.Provided;
 import java.io.FileNotFoundException;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -67,7 +65,6 @@ import javax.inject.Singleton;
  * methods are called in only the main thread.
  */
 @AnyThread
-@AutoFactory
 @Singleton
 public class ChannelDataManager {
     private static final String TAG = "ChannelDataManager";
@@ -149,10 +146,10 @@ public class ChannelDataManager {
 
     @MainThread
     public ChannelDataManager(
-            @Provided @ApplicationContext Context context,
-            @Provided TvInputManagerHelper inputManager,
-            @Provided @DbExecutor Executor executor,
-            @Provided ContentResolver contentResolver) {
+            @ApplicationContext Context context,
+            TvInputManagerHelper inputManager,
+            @DbExecutor Executor executor,
+            ContentResolver contentResolver) {
         mContext = context;
         mInputManager = inputManager;
         mDbExecutor = executor;

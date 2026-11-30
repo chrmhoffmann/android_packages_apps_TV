@@ -15,6 +15,8 @@
  */
 package com.android.tv.modules;
 
+import android.content.ContentResolver;
+import com.android.tv.util.AsyncDbTask.DbExecutor;
 import android.content.Context;
 import dagger.multibindings.IntoMap;
 import dagger.multibindings.ClassKey;
@@ -29,7 +31,6 @@ import com.android.tv.common.concurrent.NamedThreadFactory;
 import com.android.tv.common.dagger.ApplicationModule;
 import com.android.tv.common.dagger.annotations.ApplicationContext;
 import com.android.tv.data.ChannelDataManager;
-import com.android.tv.data.ChannelDataManagerFactory;
 import com.android.tv.data.epg.EpgFetchService;
 import com.android.tv.data.epg.EpgFetcher;
 import com.android.tv.data.epg.EpgFetcherImpl;
@@ -40,13 +41,9 @@ import com.android.tv.dvr.DvrManager;
 import com.android.tv.dvr.WritableDvrDataManager;
 import com.android.tv.dvr.provider.DvrDbFuture.DvrQueryScheduleFuture;
 import com.android.tv.dvr.provider.DvrDbSync;
-import com.android.tv.dvr.provider.DvrDbSyncFactory;
-import com.android.tv.dvr.provider.DvrQueryScheduleFutureFactory;
 import com.android.tv.dvr.ui.playback.DvrPlaybackActivity;
 import com.android.tv.menu.MenuRowFactory;
-import com.android.tv.menu.MenuRowFactoryFactory;
 import com.android.tv.menu.TvOptionsRowAdapter;
-import com.android.tv.menu.TvOptionsRowAdapterFactory;
 import com.android.tv.onboarding.OnboardingActivity;
 import com.android.tv.onboarding.SetupSourcesFragment;
 import com.android.tv.setup.SystemSetupActivity;
@@ -101,8 +98,13 @@ public abstract class TvApplicationModule {
 
     @Provides
     @Singleton
-    static ChannelDataManager providesChannelDataManager(ChannelDataManagerFactory factory) {
-        ChannelDataManager channelDataManager = factory.create();
+    static ChannelDataManager providesChannelDataManager(
+            @ApplicationContext Context context,
+            TvInputManagerHelper inputManager,
+            @DbExecutor Executor dbExecutor,
+            ContentResolver contentResolver) {
+        ChannelDataManager channelDataManager =
+                new ChannelDataManager(context, inputManager, dbExecutor, contentResolver);
         channelDataManager.start();
         // Since this is injected as a Lazy in the application start is delayed.
         return channelDataManager;
@@ -125,20 +127,6 @@ public abstract class TvApplicationModule {
     @Binds
     @Singleton
     abstract EpgFetcher epgFetcher(EpgFetcherImpl impl);
-
-    @Binds
-    abstract DvrDbSync.Factory dvrDbSyncFactory(DvrDbSyncFactory dvrDbSyncFactory);
-
-    @Binds
-    abstract DvrQueryScheduleFuture.Factory dvrQueryScheduleFutureFactory(
-            DvrQueryScheduleFutureFactory dvrQueryScheduleFutureFactory);
-
-    @Binds
-    abstract TvOptionsRowAdapter.Factory tvOptionsRowAdapterFactory(
-            TvOptionsRowAdapterFactory impl);
-
-    @Binds
-    abstract MenuRowFactory.Factory menuRowFactoryFactory(MenuRowFactoryFactory impl);
 
     @Provides
     @IntoMap

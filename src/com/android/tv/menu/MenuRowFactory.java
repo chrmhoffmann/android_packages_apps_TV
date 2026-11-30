@@ -16,6 +16,10 @@
 
 package com.android.tv.menu;
 
+import dagger.assisted.Assisted;
+import dagger.assisted.AssistedFactory;
+import dagger.assisted.AssistedInject;
+
 import android.content.Context;
 import androidx.annotation.Nullable;
 import android.text.TextUtils;
@@ -27,16 +31,14 @@ import com.android.tv.common.customization.CustomizationManager;
 import com.android.tv.menu.MenuRowFactory.Factory;
 import com.android.tv.ui.TunableTvView;
 
-import com.google.auto.factory.AutoFactory;
-import com.google.auto.factory.Provided;
 
 import java.util.List;
 
 /** A factory class to create menu rows. */
-@AutoFactory(implementing = Factory.class)
 public class MenuRowFactory {
 
     /** Factory for a {@link MenuRowFactory}. */
+    @AssistedFactory
     public interface Factory {
         /** Creates a {@link MenuRowFactory} */
         MenuRowFactory create(MainActivity mainActivity, TunableTvView tvView);
@@ -48,10 +50,11 @@ public class MenuRowFactory {
     private final TvOptionsRowAdapter.Factory mTvOptionsRowAdapterFactory;
 
     /** A constructor. */
+    @AssistedInject
     public MenuRowFactory(
-            MainActivity mainActivity,
-            TunableTvView tvView,
-            @Provided TvOptionsRowAdapter.Factory tvOptionsRowAdapterFactory) {
+            @Assisted MainActivity mainActivity,
+            @Assisted TunableTvView tvView,
+            TvOptionsRowAdapter.Factory tvOptionsRowAdapterFactory) {
         mMainActivity = mainActivity;
         mTvView = tvView;
         mCustomizationManager = new CustomizationManager(mainActivity);

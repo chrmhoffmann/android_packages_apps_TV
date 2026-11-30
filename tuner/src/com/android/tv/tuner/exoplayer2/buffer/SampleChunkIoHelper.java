@@ -16,6 +16,10 @@
 
 package com.android.tv.tuner.exoplayer2.buffer;
 
+import dagger.assisted.Assisted;
+import dagger.assisted.AssistedFactory;
+import dagger.assisted.AssistedInject;
+
 import android.media.MediaFormat;
 import android.os.ConditionVariable;
 import android.os.Handler;
@@ -33,7 +37,6 @@ import com.google.android.exoplayer2.decoder.DecoderInputBuffer;
 import com.google.android.exoplayer2.mediacodec.MediaFormatUtil;
 import com.google.android.exoplayer2.util.MimeTypes;
 import com.google.android.exoplayer2.util.Util;
-import com.google.auto.factory.AutoFactory;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -118,10 +121,8 @@ public class SampleChunkIoHelper implements Handler.Callback {
 
     /**
      * Factory for {@link SampleChunkIoHelper}.
-     *
-     * <p>This wrapper class keeps other classes from needing to reference the {@link AutoFactory}
-     * generated class.
      */
+    @AssistedFactory
     public interface Factory {
         SampleChunkIoHelper create(
                 List<String> ids,
@@ -142,14 +143,14 @@ public class SampleChunkIoHelper implements Handler.Callback {
      * @param inputBufferPool allocator for a sample
      * @param ioCallback listeners for I/O events
      */
-    @AutoFactory(implementing = Factory.class)
+    @AssistedInject
     public SampleChunkIoHelper(
-            List<String> ids,
-            List<Format> formats,
-            @BufferReason int bufferReason,
-            BufferManager bufferManager,
-            InputBufferPool inputBufferPool,
-            IoCallback ioCallback) {
+            @Assisted List<String> ids,
+            @Assisted List<Format> formats,
+            @Assisted @BufferReason int bufferReason,
+            @Assisted BufferManager bufferManager,
+            @Assisted InputBufferPool inputBufferPool,
+            @Assisted IoCallback ioCallback) {
         mTrackCount = ids.size();
         mIds = ids;
         mFormats = formats;

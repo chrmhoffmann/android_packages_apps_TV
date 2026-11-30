@@ -69,8 +69,8 @@ dependencies {
     implementation      'com.google.android.exoplayer:exoplayer-ui:2.10.1'
     annotationProcessor 'com.google.auto.value:auto-value:1.5.3'
     implementation      'com.google.auto.value:auto-value:1.5.3'
-    implementation      'com.google.dagger:dagger:2.23'
-    annotationProcessor 'com.google.dagger:dagger-compiler:2.23'
+    implementation      'com.google.dagger:dagger:2.51'
+    annotationProcessor 'com.google.dagger:dagger-compiler:2.51'
 
     implementation      project(':common')
     implementation      project(':tuner')

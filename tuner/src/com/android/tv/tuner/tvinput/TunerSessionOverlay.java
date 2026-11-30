@@ -16,6 +16,10 @@
 
 package com.android.tv.tuner.tvinput;
 
+import dagger.assisted.Assisted;
+import dagger.assisted.AssistedFactory;
+import dagger.assisted.AssistedInject;
+
 import android.content.Context;
 import android.media.tv.TvInputService.Session;
 import android.os.Handler;
@@ -35,8 +39,6 @@ import com.android.tv.tuner.data.Cea708Data.CaptionEvent;
 import com.android.tv.tuner.data.Track.AtscCaptionTrack;
 import com.android.tv.tuner.util.GlobalSettingsUtils;
 import com.android.tv.tuner.util.StatusTextUtils;
-import com.google.auto.factory.AutoFactory;
-import com.google.auto.factory.Provided;
 
 /** Executes {@link Session} overlay changes on the main thread. */
 public final class TunerSessionOverlay implements Handler.Callback {
@@ -82,10 +84,8 @@ public final class TunerSessionOverlay implements Handler.Callback {
 
     /**
      * Factory for {@link TunerSessionOverlay}.
-     *
-     * <p>This wrapper class keeps other classes from needing to reference the {@link AutoFactory}
-     * generated class.
      */
+    @AssistedFactory
     public interface Factory {
         public TunerSessionOverlay create(Context context);
     }
@@ -95,10 +95,10 @@ public final class TunerSessionOverlay implements Handler.Callback {
      *
      * @param context The {@link Context} of the {@link Session}.
      */
-    @AutoFactory(implementing = Factory.class)
+    @AssistedInject
     public TunerSessionOverlay(
-            Context context,
-            @Provided CaptionTrackRenderer.Factory captionTrackRendererFactory) {
+            @Assisted Context context,
+            CaptionTrackRenderer.Factory captionTrackRendererFactory) {
         mContext = context;
         mHandler = new Handler(Looper.getMainLooper(), this);
         LayoutInflater inflater =

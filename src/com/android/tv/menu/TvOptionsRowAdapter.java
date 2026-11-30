@@ -16,6 +16,10 @@
 
 package com.android.tv.menu;
 
+import dagger.assisted.Assisted;
+import dagger.assisted.AssistedFactory;
+import dagger.assisted.AssistedInject;
+
 import android.content.Context;
 import android.media.tv.TvTrackInfo;
 import android.text.TextUtils;
@@ -33,8 +37,6 @@ import com.android.tv.ui.sidepanel.DeveloperOptionFragment;
 import com.android.tv.ui.sidepanel.DisplayModeFragment;
 import com.android.tv.ui.sidepanel.MultiAudioFragment;
 
-import com.google.auto.factory.AutoFactory;
-import com.google.auto.factory.Provided;
 
 import com.android.tv.common.flags.LegacyFlags;
 import com.android.tv.common.flags.UiFlags;
@@ -45,22 +47,23 @@ import java.util.List;
 /*
  * An adapter of options.
  */
-@AutoFactory(implementing = TvOptionsRowAdapter.Factory.class)
 public class TvOptionsRowAdapter extends CustomizableOptionsRowAdapter {
     private final LegacyFlags mLegacyFlags;
     private final UiFlags mUiFlags;
 
     /** Factory for a {@link TvOptionsRowAdapter}. */
+    @AssistedFactory
     public interface Factory {
         /** Creates a {@link TvOptionsRowAdapter} */
         TvOptionsRowAdapter create(Context context, @Nullable List<CustomAction> customActions);
     }
 
+    @AssistedInject
     public TvOptionsRowAdapter(
-            Context context,
-            @Nullable List<CustomAction> customActions,
-            @Provided LegacyFlags mLegacyFlags,
-            @Provided UiFlags uiFlags) {
+            @Assisted Context context,
+            @Assisted @Nullable List<CustomAction> customActions,
+            LegacyFlags mLegacyFlags,
+            UiFlags uiFlags) {
         super(context, customActions);
         this.mLegacyFlags = mLegacyFlags;
         mUiFlags = uiFlags;

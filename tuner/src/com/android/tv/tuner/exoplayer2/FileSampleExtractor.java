@@ -16,6 +16,10 @@
 
 package com.android.tv.tuner.exoplayer2;
 
+import dagger.assisted.Assisted;
+import dagger.assisted.AssistedFactory;
+import dagger.assisted.AssistedInject;
+
 import android.media.MediaFormat;
 import android.os.Handler;
 import androidx.annotation.Nullable;
@@ -31,8 +35,6 @@ import com.google.android.exoplayer2.decoder.DecoderInputBuffer;
 import com.google.android.exoplayer2.source.TrackGroup;
 import com.google.android.exoplayer2.source.TrackGroupArray;
 import com.google.android.exoplayer2.util.MimeTypes;
-import com.google.auto.factory.AutoFactory;
-import com.google.auto.factory.Provided;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
@@ -63,10 +65,8 @@ public class FileSampleExtractor implements SampleExtractor {
 
     /**
      * Factory for {@link FileSampleExtractor}}.
-     *
-     * <p>This wrapper class keeps other classes from needing to reference the {@link AutoFactory}
-     * generated class.
      */
+    @AssistedFactory
     public interface Factory {
         FileSampleExtractor create(
                 BufferManager bufferManager,
@@ -74,12 +74,12 @@ public class FileSampleExtractor implements SampleExtractor {
                 long durationMs);
     }
 
-    @AutoFactory(implementing = Factory.class)
+    @AssistedInject
     public FileSampleExtractor(
-            BufferManager bufferManager,
-            PlaybackBufferListener bufferListener,
-            long durationMs,
-            @Provided RecordingSampleBuffer.Factory recordingSampleBufferFactory) {
+            @Assisted BufferManager bufferManager,
+            @Assisted PlaybackBufferListener bufferListener,
+            @Assisted long durationMs,
+            RecordingSampleBuffer.Factory recordingSampleBufferFactory) {
         mBufferManager = bufferManager;
         mBufferListener = bufferListener;
         mRecordingSampleBufferFactory = recordingSampleBufferFactory;

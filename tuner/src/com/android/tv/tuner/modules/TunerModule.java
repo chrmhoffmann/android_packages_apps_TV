@@ -16,28 +16,19 @@
 package com.android.tv.tuner.modules;
 
 import com.android.tv.tuner.cc.CaptionTrackRenderer;
-import com.android.tv.tuner.cc.CaptionTrackRendererFactory;
 import com.android.tv.tuner.cc.CaptionWindowLayout;
-import com.android.tv.tuner.cc.CaptionWindowLayoutFactory;
 import com.android.tv.tuner.exoplayer2.ExoPlayerSampleExtractor;
-import com.android.tv.tuner.exoplayer2.ExoPlayerSampleExtractorFactory;
 import com.android.tv.tuner.exoplayer2.FileSampleExtractor;
-import com.android.tv.tuner.exoplayer2.FileSampleExtractorFactory;
 import com.android.tv.tuner.exoplayer2.MpegTsSampleExtractor;
-import com.android.tv.tuner.exoplayer2.MpegTsSampleExtractorFactory;
+import com.android.tv.tuner.exoplayer2.MpegTsSampleExtractor.FactoryImpl;
 import com.android.tv.tuner.exoplayer2.buffer.RecordingSampleBuffer;
-import com.android.tv.tuner.exoplayer2.buffer.RecordingSampleBufferFactory;
 import com.android.tv.tuner.exoplayer2.buffer.SampleChunkIoHelper;
-import com.android.tv.tuner.exoplayer2.buffer.SampleChunkIoHelperFactory;
 import com.android.tv.tuner.source.TunerSourceModule;
 import com.android.tv.tuner.tvinput.TunerRecordingSessionExoV2FactoryImpl;
 import com.android.tv.tuner.tvinput.TunerRecordingSessionWorkerExoV2;
-import com.android.tv.tuner.tvinput.TunerRecordingSessionWorkerExoV2Factory;
 import com.android.tv.tuner.tvinput.TunerSessionExoV2Factory;
 import com.android.tv.tuner.tvinput.TunerSessionOverlay;
-import com.android.tv.tuner.tvinput.TunerSessionOverlayFactory;
 import com.android.tv.tuner.tvinput.TunerSessionWorkerExoV2;
-import com.android.tv.tuner.tvinput.TunerSessionWorkerExoV2Factory;
 import com.android.tv.tuner.tvinput.factory.TunerRecordingSessionFactory;
 import com.android.tv.tuner.tvinput.factory.TunerSessionFactory;
 
@@ -57,42 +48,6 @@ public abstract class TunerModule {
             TunerRecordingSessionExoV2FactoryImpl tunerRecordingSessionExoV2FactoryImpl);
 
     @Binds
-    abstract TunerRecordingSessionWorkerExoV2.Factory tunerRecordingSessionWorkerExoV2Factory(
-            TunerRecordingSessionWorkerExoV2Factory tunerRecordingSessionWorkerExoV2Factory);
-
-    @Binds
-    abstract TunerSessionWorkerExoV2.Factory tunerSessionWorkerExoV2Factory(
-            TunerSessionWorkerExoV2Factory tunerSessionWorkerExoV2Factory);
-
-    @Binds
-    abstract TunerSessionOverlay.Factory tunerSessionOverlayFactory(
-            TunerSessionOverlayFactory tunerSessionOverlayFactory);
-
-    @Binds
-    abstract CaptionTrackRenderer.Factory captionTrackRendererFactory(
-            CaptionTrackRendererFactory captionTrackRendererFactory);
-
-    @Binds
-    abstract CaptionWindowLayout.Factory captionWindowLayoutFactory(
-            CaptionWindowLayoutFactory captionWindowLayoutFactory);
-
-    @Binds
     abstract MpegTsSampleExtractor.Factory mpegTsSampleExtractorFactory(
-            MpegTsSampleExtractorFactory mpegTsSampleExtractorFactory);
-
-    @Binds
-    abstract ExoPlayerSampleExtractor.Factory exoPlayerSampleExtractorFactory(
-            ExoPlayerSampleExtractorFactory exoPlayerSampleExtractorFactory);
-
-    @Binds
-    abstract FileSampleExtractor.Factory fileSampleExtractorFactory(
-            FileSampleExtractorFactory fileSampleExtractorFactory);
-
-    @Binds
-    abstract RecordingSampleBuffer.Factory recordingSampleBufferFactory(
-            RecordingSampleBufferFactory recordingSampleBufferFactory);
-
-    @Binds
-    abstract SampleChunkIoHelper.Factory sampleChunkIoHelperFactory(
-            SampleChunkIoHelperFactory sampleChunkIoHelperFactory);
+            MpegTsSampleExtractor.FactoryImpl mpegTsSampleExtractorFactory);
 }

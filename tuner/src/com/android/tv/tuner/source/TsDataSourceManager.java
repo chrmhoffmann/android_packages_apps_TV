@@ -22,8 +22,6 @@ import com.android.tv.tuner.api.Tuner;
 import com.android.tv.tuner.data.Channel;
 import com.android.tv.tuner.data.TunerChannel;
 import com.android.tv.tuner.ts.EventDetector.EventListener;
-import com.google.auto.factory.AutoFactory;
-import com.google.auto.factory.Provided;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -35,7 +33,6 @@ import javax.inject.Provider;
  * Tuner} and {@link TsStreamer} from other classes. One TsDataSourceManager should be created for
  * per session.
  */
-@AutoFactory
 public class TsDataSourceManager {
     private static final Map<TsDataSource, TsStreamer> sTsStreamers = new ConcurrentHashMap<>();
 
@@ -47,27 +44,22 @@ public class TsDataSourceManager {
 
     private boolean mKeepTuneStatus;
 
-    /**
-     * Factory for {@link }TsDataSourceManager}.
-     *
-     * <p>This wrapper class keeps other classes from needing to reference the {@link AutoFactory}
-     * generated class.
-     */
+    /** Factory for {@link TsDataSourceManager}. */
     public static final class Factory {
-        private final TsDataSourceManagerFactory mDelegate;
+        private final Provider<TunerTsStreamerManager> mTunerStreamerManagerProvider;
 
         @Inject
         public Factory(Provider<TunerTsStreamerManager> tunerStreamerManagerProvider) {
-            mDelegate = new TsDataSourceManagerFactory(tunerStreamerManagerProvider);
+            mTunerStreamerManagerProvider = tunerStreamerManagerProvider;
         }
 
         public TsDataSourceManager create(boolean isRecording) {
-            return mDelegate.create(isRecording);
+            return new TsDataSourceManager(isRecording, mTunerStreamerManagerProvider.get());
         }
     }
 
     TsDataSourceManager(
-            boolean isRecording, @Provided TunerTsStreamerManager tunerStreamerManager) {
+            boolean isRecording, TunerTsStreamerManager tunerStreamerManager) {
         mIsRecording = isRecording;
         this.mTunerStreamerManager = tunerStreamerManager;
         mKeepTuneStatus = true;

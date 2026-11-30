@@ -16,6 +16,10 @@
 
 package com.android.tv.ui;
 
+import dagger.assisted.Assisted;
+import dagger.assisted.AssistedFactory;
+import dagger.assisted.AssistedInject;
+
 import android.content.Intent;
 import android.media.tv.TvContentRating;
 import android.media.tv.TvInputInfo;
@@ -74,8 +78,6 @@ import com.android.tv.ui.sidepanel.SideFragmentManager;
 import com.android.tv.ui.sidepanel.parentalcontrols.RatingsFragment;
 import com.android.tv.util.TvInputManagerHelper;
 
-import com.google.auto.factory.AutoFactory;
-import com.google.auto.factory.Provided;
 
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -88,8 +90,23 @@ import java.util.Set;
 
 /** A class responsible for the life cycle and event handling of the pop-ups over TV view. */
 @UiThread
-@AutoFactory
 public class TvOverlayManager implements AccessibilityStateChangeListener {
+    /** Creates {@link TvOverlayManager} instances for {@link MainActivity}. */
+    @AssistedFactory
+    public interface Factory {
+        TvOverlayManager create(
+                MainActivity mainActivity,
+                ChannelTuner channelTuner,
+                TunableTvView tvView,
+                TvOptionsManager optionsManager,
+                KeypadChannelSwitchView keypadChannelSwitchView,
+                ChannelBannerView channelBannerView,
+                InputBannerViewBase inputBannerView,
+                SelectInputView selectInputView,
+                ViewGroup sceneContainer,
+                ProgramGuideSearchFragment searchFragment);
+    }
+
     private static final String TAG = "TvOverlayManager";
     private static final boolean DEBUG = false;
     private static final String INTRO_TRACKER_LABEL = "Intro dialog";
@@ -232,21 +249,22 @@ public class TvOverlayManager implements AccessibilityStateChangeListener {
 
     private OnBackStackChangedListener mOnBackStackChangedListener;
 
+    @AssistedInject
     public TvOverlayManager(
-            MainActivity mainActivity,
-            ChannelTuner channelTuner,
-            TunableTvView tvView,
-            TvOptionsManager optionsManager,
-            KeypadChannelSwitchView keypadChannelSwitchView,
-            ChannelBannerView channelBannerView,
-            InputBannerViewBase inputBannerView,
-            SelectInputView selectInputView,
-            ViewGroup sceneContainer,
-            ProgramGuideSearchFragment searchFragment,
-            @Provided ChannelDataManager channelDataManager,
-            @Provided TvInputManagerHelper tvInputManager,
-            @Provided ProgramDataManager programDataManager,
-            @Provided TvOptionsRowAdapter.Factory mTvOptionsRowAdapterFactory) {
+            @Assisted MainActivity mainActivity,
+            @Assisted ChannelTuner channelTuner,
+            @Assisted TunableTvView tvView,
+            @Assisted TvOptionsManager optionsManager,
+            @Assisted KeypadChannelSwitchView keypadChannelSwitchView,
+            @Assisted ChannelBannerView channelBannerView,
+            @Assisted InputBannerViewBase inputBannerView,
+            @Assisted SelectInputView selectInputView,
+            @Assisted ViewGroup sceneContainer,
+            @Assisted ProgramGuideSearchFragment searchFragment,
+            ChannelDataManager channelDataManager,
+            TvInputManagerHelper tvInputManager,
+            ProgramDataManager programDataManager,
+            TvOptionsRowAdapter.Factory mTvOptionsRowAdapterFactory) {
         mMainActivity = mainActivity;
         mChannelTuner = channelTuner;
         this.mTvOptionsRowAdapterFactory = mTvOptionsRowAdapterFactory;

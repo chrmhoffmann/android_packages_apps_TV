@@ -16,6 +16,10 @@
 
 package com.android.tv.tuner.tvinput;
 
+import dagger.assisted.Assisted;
+import dagger.assisted.AssistedFactory;
+import dagger.assisted.AssistedInject;
+
 import static com.android.tv.tuner.features.TunerFeatures.TVPROVIDER_ALLOWS_COLUMN_CREATION;
 
 import android.content.ContentResolver;
@@ -61,8 +65,6 @@ import com.android.tv.tuner.ts.EventDetector.EventListener;
 import com.android.tv.tuner.tvinput.datamanager.ChannelDataManager;
 
 import com.google.android.exoplayer2.C;
-import com.google.auto.factory.AutoFactory;
-import com.google.auto.factory.Provided;
 
 import java.io.File;
 import java.io.IOException;
@@ -177,10 +179,8 @@ public class TunerRecordingSessionWorkerExoV2
 
     /**
      * Factory for {@link TunerRecordingSessionWorkerExoV2}}.
-     *
-     * <p>This wrapper class keeps other classes from needing to reference the {@link AutoFactory}
-     * generated class.
      */
+    @AssistedFactory
     public interface Factory {
         TunerRecordingSessionWorkerExoV2 create(
                 Context context,
@@ -189,14 +189,14 @@ public class TunerRecordingSessionWorkerExoV2
                 TunerRecordingSessionExoV2 session);
     }
 
-    @AutoFactory(implementing = Factory.class)
+    @AssistedInject
     public TunerRecordingSessionWorkerExoV2(
-            Context context,
-            String inputId,
-            ChannelDataManager dataManager,
-            TunerRecordingSessionExoV2 session,
-            @Provided ExoPlayerSampleExtractor.Factory exoPlayerSampleExtractorFactory,
-            @Provided TsDataSourceManager.Factory tsDataSourceManagerFactory) {
+            @Assisted Context context,
+            @Assisted String inputId,
+            @Assisted ChannelDataManager dataManager,
+            @Assisted TunerRecordingSessionExoV2 session,
+            ExoPlayerSampleExtractor.Factory exoPlayerSampleExtractorFactory,
+            TsDataSourceManager.Factory tsDataSourceManagerFactory) {
         mExoPlayerSampleExtractorFactory = exoPlayerSampleExtractorFactory;
         mRandom.setSeed(System.nanoTime());
         mContext = context;

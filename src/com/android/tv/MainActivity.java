@@ -144,7 +144,6 @@ import com.android.tv.ui.TunableTvView;
 import com.android.tv.ui.TunableTvView.BlockScreenType;
 import com.android.tv.ui.TunableTvView.OnTuneListener;
 import com.android.tv.ui.TvOverlayManager;
-import com.android.tv.ui.TvOverlayManagerFactory;
 import com.android.tv.ui.TvViewUiManager;
 import com.android.tv.ui.sidepanel.ClosedCaptionFragment;
 import com.android.tv.ui.sidepanel.CustomizeChannelListFragment;
@@ -351,7 +350,7 @@ public class MainActivity extends FragmentActivity
     private boolean mIsFilmModeSet;
     private float mDefaultRefreshRate;
 
-    @Inject TvOverlayManagerFactory mOverlayFactory;
+    @Inject TvOverlayManager.Factory mOverlayFactory;
     private TvOverlayManager mOverlayManager;
 
     // mIsCurrentChannelUnblockedByUser and mWasChannelUnblockedBeforeShrunkenByUser are used for

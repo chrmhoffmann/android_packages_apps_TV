@@ -39,7 +39,6 @@ android_library {
         "jsr330",
         "live-tv-tuner-proto",
         "auto_value_annotations",
-        "tv-auto-factory-annotations",
         "tv-common",
         "error_prone_annotations",
         "guava",
@@ -49,10 +48,6 @@ android_library {
     ],
     plugins: [
         "auto_value_plugin",
-        "auto_factory_plugin",
         "dagger2-compiler",
     ],
-
-    // Generate javax.inject (not jakarta.inject) types in AutoFactory classes.
-    javacflags: ["-Acom.google.auto.factory.InjectApi=javax"],
 }
