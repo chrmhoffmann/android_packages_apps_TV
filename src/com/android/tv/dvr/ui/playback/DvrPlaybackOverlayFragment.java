@@ -73,7 +73,7 @@ public class DvrPlaybackOverlayFragment extends PlaybackSupportFragment {
     // mProgram is only used to store program from intent. Don't use it elsewhere.
     private RecordedProgram mProgram;
     private DvrPlayer mDvrPlayer;
-    private DvrPlaybackMediaSessionHelper mMediaSessionHelper;
+    private DvrPlaybackController mPlaybackController;
     private DvrPlaybackControlHelper mPlaybackControlHelper;
     private ArrayObjectAdapter mRowsAdapter;
     private SortedArrayAdapter<BaseProgram> mRelatedRecordingsRowAdapter;
@@ -175,10 +175,11 @@ public class DvrPlaybackOverlayFragment extends PlaybackSupportFragment {
                 buildType != BuildType.ENG && !mLegacyFlags.enableDeveloperFeatures());
         mBlockScreenView = getActivity().findViewById(R.id.block_screen);
         mDvrPlayer = new DvrPlayer(mTvView, getActivity());
-        mMediaSessionHelper =
-                new DvrPlaybackMediaSessionHelper(
+        mPlaybackController =
+                new DvrPlaybackController(
                         getActivity(), MEDIA_SESSION_TAG, mDvrPlayer, this);
-        mPlaybackControlHelper = new DvrPlaybackControlHelper(getActivity(), this);
+        mPlaybackControlHelper =
+                new DvrPlaybackControlHelper(getActivity(), this, mPlaybackController);
         mRelatedRecordingsRow = getRelatedRecordingsRow();
         mDvrPlayer.setOnTracksAvailabilityChangedListener(
                 new DvrPlayer.OnTracksAvailabilityChangedListener() {
@@ -220,7 +221,7 @@ public class DvrPlaybackOverlayFragment extends PlaybackSupportFragment {
                             return;
                         }
                         mBlockScreenView.setVisibility(View.VISIBLE);
-                        getActivity().getMediaController().getTransportControls().pause();
+                        mPlaybackController.pause();
                         ((DvrPlaybackActivity) getActivity())
                                 .setOnPinCheckListener(
                                         new PinDialogFragment.OnPinCheckedListener() {
@@ -233,10 +234,7 @@ public class DvrPlaybackOverlayFragment extends PlaybackSupportFragment {
                                                     mPinChecked = true;
                                                     mTvView.unblockContent(contentRating);
                                                     mBlockScreenView.setVisibility(View.GONE);
-                                                    getActivity()
-                                                            .getMediaController()
-                                                            .getTransportControls()
-                                                            .play();
+                                                    mPlaybackController.play();
                                                 }
                                             }
                                         });
@@ -282,9 +280,9 @@ public class DvrPlaybackOverlayFragment extends PlaybackSupportFragment {
             Log.d(TAG, "onPause");
         }
         super.onPause();
-        if (mMediaSessionHelper.getPlaybackState() == PlaybackState.STATE_FAST_FORWARDING
-                || mMediaSessionHelper.getPlaybackState() == PlaybackState.STATE_REWINDING) {
-            getActivity().getMediaController().getTransportControls().pause();
+        if (mPlaybackController.getPlaybackState() == PlaybackState.STATE_FAST_FORWARDING
+                || mPlaybackController.getPlaybackState() == PlaybackState.STATE_REWINDING) {
+            mPlaybackController.pause();
         }
     }
 
@@ -294,7 +292,7 @@ public class DvrPlaybackOverlayFragment extends PlaybackSupportFragment {
             Log.d(TAG, "onDestroy");
         }
         mPlaybackControlHelper.unregisterCallback();
-        mMediaSessionHelper.release();
+        mPlaybackController.release();
         mAudioManagerHelper.abandonAudioFocus();
         mRelatedRecordingCardPresenter.unbindAllViewHolders();
         mDvrPlayer.release();
@@ -437,10 +435,10 @@ public class DvrPlaybackOverlayFragment extends PlaybackSupportFragment {
     }
 
     private void preparePlayback(Intent intent) {
-        mMediaSessionHelper.setupPlayback(mProgram, getSeekTimeFromIntent(intent));
+        mPlaybackController.setupPlayback(mProgram, getSeekTimeFromIntent(intent));
         mPlaybackControlHelper.updateSecondaryRow(false, false);
         mAudioManagerHelper.requestAudioFocus();
-        getActivity().getMediaController().getTransportControls().prepare();
+        mPlaybackController.prepare();
         updateRelatedRecordingsRow();
     }
 

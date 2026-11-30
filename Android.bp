@@ -89,6 +89,7 @@ java_defaults {
         "tv-ratings-resources",
         "dagger2",
         "tv-lib-media3-exoplayer",
+        "tv-lib-media3-session",
         "tv-lib-media3-ui",
     ],
 

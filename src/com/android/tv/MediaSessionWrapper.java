@@ -19,87 +19,68 @@ package com.android.tv;
 import android.app.Activity;
 import android.app.PendingIntent;
 import android.content.Context;
-import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.media.MediaMetadata;
 import android.media.session.MediaController;
-import android.media.session.MediaSession;
-import android.media.session.PlaybackState;
 import android.media.tv.TvContract;
 import android.media.tv.TvInputInfo;
-import androidx.annotation.NonNull;
+import android.os.Looper;
+import android.text.TextUtils;
+
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
-import android.text.TextUtils;
-import android.util.Log;
+import androidx.media3.common.MediaMetadata;
+import androidx.media3.common.Player;
+import androidx.media3.session.MediaSession;
 
 import com.android.tv.common.util.BackgroundTask;
-
 import com.android.tv.data.api.Channel;
 import com.android.tv.data.api.Program;
+import com.android.tv.session.TvSessionPlayer;
 import com.android.tv.util.Utils;
 import com.android.tv.util.images.ImageLoader;
 
+import java.io.ByteArrayOutputStream;
+
 /**
- * A wrapper class for {@link MediaSession} to support common operations on media sessions for
- * {@link MainActivity}.
+ * Publishes the channel or program being watched in Live TV as a Media3 {@link MediaSession}, so it
+ * shows up as the system "now playing" item. Media buttons are consumed and not handed to other
+ * apps. Must be used on the main thread.
  */
 class MediaSessionWrapper {
-    private static final String TAG = "MediaSessionWrapper";
-    private static final boolean DEBUG = false;
     private static final String MEDIA_SESSION_TAG = "com.android.tv.mediasession";
 
-    @VisibleForTesting
-    static final PlaybackState MEDIA_SESSION_STATE_PLAYING =
-            new PlaybackState.Builder()
-                    .setState(
-                            PlaybackState.STATE_PLAYING,
-                            PlaybackState.PLAYBACK_POSITION_UNKNOWN,
-                            1.0f)
-                    .build();
-
-    @VisibleForTesting
-    static final PlaybackState MEDIA_SESSION_STATE_STOPPED =
-            new PlaybackState.Builder()
-                    .setState(
-                            PlaybackState.STATE_STOPPED,
-                            PlaybackState.PLAYBACK_POSITION_UNKNOWN,
-                            0.0f)
-                    .build();
-
     private final Context mContext;
+    private final TvSessionPlayer mPlayer;
     private final MediaSession mMediaSession;
-    private final MediaController.Callback mMediaControllerCallback =
-            new MediaController.Callback() {
-                @Override
-                public void onPlaybackStateChanged(@Nullable PlaybackState state) {
-                    super.onPlaybackStateChanged(state);
-                    if (DEBUG) {
-                        Log.d(TAG, "onPlaybackStateChanged: " + state);
-                    }
-                    if (isMediaSessionStateStop(state)) {
-                        mMediaSession.setActive(false);
-                    }
-                }
-            };
-    private MediaController mMediaController;
-    private int mNowPlayingCardWidth;
-    private int mNowPlayingCardHeight;
+    private final int mNowPlayingCardWidth;
+    private final int mNowPlayingCardHeight;
+    @Nullable private String mTitle;
 
     MediaSessionWrapper(Context context, PendingIntent pendingIntent) {
         mContext = context;
-        mMediaSession = new MediaSession(context, MEDIA_SESSION_TAG);
-        mMediaSession.setCallback(
-                new MediaSession.Callback() {
-                    @Override
-                    public boolean onMediaButtonEvent(@NonNull Intent mediaButtonIntent) {
-                        // Consume the media button event here. Should not send it to other apps.
-                        return true;
-                    }
-                });
-        mMediaSession.setSessionActivity(pendingIntent);
-
+        mPlayer =
+                new TvSessionPlayer(
+                        Looper.getMainLooper(),
+                        TvSessionPlayer.READ_ONLY_COMMANDS,
+                        new TvSessionPlayer.Controls() {});
+        mMediaSession =
+                new MediaSession.Builder(context, mPlayer)
+                        .setId(MEDIA_SESSION_TAG)
+                        .setSessionActivity(pendingIntent)
+                        .setCallback(
+                                new MediaSession.Callback() {
+                                    @Override
+                                    public boolean onMediaButtonEvent(
+                                            MediaSession session,
+                                            MediaSession.ControllerInfo controllerInfo,
+                                            android.content.Intent intent) {
+                                        // Consume media buttons here; don't send them to other
+                                        // apps.
+                                        return true;
+                                    }
+                                })
+                        .build();
         initMediaController();
         mNowPlayingCardWidth =
                 mContext.getResources().getDimensionPixelSize(R.dimen.notif_card_img_max_width);
@@ -107,29 +88,14 @@ class MediaSessionWrapper {
                 mContext.getResources().getDimensionPixelSize(R.dimen.notif_card_img_height);
     }
 
-    /**
-     * Sets playback state.
-     *
-     * @param isPlaying {@code true} if TV is playing, otherwise {@code false}.
-     */
     void setPlaybackState(boolean isPlaying) {
-        if (isPlaying) {
-            mMediaSession.setActive(true);
-            // setPlaybackState() has to be called after calling setActive(). b/31933276
-            mMediaSession.setPlaybackState(MEDIA_SESSION_STATE_PLAYING);
-        } else if (mMediaSession.isActive()) {
-            mMediaSession.setPlaybackState(MEDIA_SESSION_STATE_STOPPED);
-        }
+        mPlayer.setPlaybackState(
+                isPlaying ? Player.STATE_READY : Player.STATE_IDLE,
+                /* playWhenReady= */ isPlaying,
+                /* positionMs= */ 0,
+                /* speed= */ 1f);
     }
 
-    /**
-     * Updates media session according to the current TV playback status.
-     *
-     * @param blocked {@code true} if the current channel is blocked, either by user settings or the
-     *     current program's content ratings.
-     * @param currentChannel The currently playing channel.
-     * @param currentProgram The currently playing program.
-     */
     void update(boolean blocked, Channel currentChannel, Program currentProgram) {
         if (currentChannel == null) {
             setPlaybackState(false);
@@ -138,12 +104,9 @@ class MediaSessionWrapper {
 
         // If the channel is blocked, display a lock and a short text on the Now Playing Card
         if (blocked) {
-            Bitmap art =
-                    BitmapFactory.decodeResource(
-                            mContext.getResources(), R.drawable.ic_message_lock_preview);
             updateMediaMetadata(
                     mContext.getResources().getString(R.string.channel_banner_locked_channel_title),
-                    art);
+                    R.drawable.ic_message_lock_preview);
             setPlaybackState(true);
             return;
         }
@@ -157,7 +120,7 @@ class MediaSessionWrapper {
         if (TextUtils.isEmpty(cardTitleText)) {
             cardTitleText = getChannelName(currentChannel);
         }
-        updateMediaMetadata(cardTitleText, null);
+        updateMediaMetadata(cardTitleText, (byte[]) null);
         if (posterArtUri == null) {
             posterArtUri = TvContract.buildChannelLogoUri(currentChannel.getId()).toString();
         }
@@ -165,14 +128,9 @@ class MediaSessionWrapper {
         setPlaybackState(true);
     }
 
-    /**
-     * Releases the media session.
-     *
-     * @see MediaSession#release()
-     */
     void release() {
-        unregisterMediaControllerCallback();
         mMediaSession.release();
+        mPlayer.release();
     }
 
     private String getChannelName(Channel channel) {
@@ -209,35 +167,65 @@ class MediaSessionWrapper {
     }
 
     private void updateMediaMetadata(final String title, final Bitmap posterArt) {
-        new BackgroundTask<Void, Void, Void>() {
+        // Publish the title right away; the artwork follows once encoded.
+        updateMediaMetadata(title, (byte[]) null);
+        new BackgroundTask<Void, Void, byte[]>() {
             @Override
-            protected Void doInBackground(Void... arg0) {
-                MediaMetadata.Builder builder = new MediaMetadata.Builder();
-                builder.putString(MediaMetadata.METADATA_KEY_TITLE, title);
-                if (posterArt != null) {
-                    builder.putBitmap(MediaMetadata.METADATA_KEY_ART, posterArt);
+            protected byte[] doInBackground(Void... arg0) {
+                return toArtworkData(posterArt);
+            }
+
+            @Override
+            protected void onPostExecute(byte[] artworkData) {
+                if (TextUtils.equals(title, mTitle)) {
+                    updateMediaMetadata(title, artworkData);
                 }
-                mMediaSession.setMetadata(builder.build());
-                return null;
             }
         }.execute();
     }
 
     private void updateMediaMetadata(final String title, final int imageResId) {
-        new BackgroundTask<Void, Void, Void>() {
+        // Publish the title right away; the artwork follows once encoded.
+        updateMediaMetadata(title, (byte[]) null);
+        new BackgroundTask<Void, Void, byte[]>() {
             @Override
-            protected Void doInBackground(Void... arg0) {
-                MediaMetadata.Builder builder = new MediaMetadata.Builder();
-                builder.putString(MediaMetadata.METADATA_KEY_TITLE, title);
-                Bitmap posterArt =
-                        BitmapFactory.decodeResource(mContext.getResources(), imageResId);
-                if (posterArt != null) {
-                    builder.putBitmap(MediaMetadata.METADATA_KEY_ART, posterArt);
+            protected byte[] doInBackground(Void... arg0) {
+                return toArtworkData(
+                        BitmapFactory.decodeResource(mContext.getResources(), imageResId));
+            }
+
+            @Override
+            protected void onPostExecute(byte[] artworkData) {
+                if (TextUtils.equals(title, mTitle)) {
+                    updateMediaMetadata(title, artworkData);
                 }
-                mMediaSession.setMetadata(builder.build());
-                return null;
             }
         }.execute();
+    }
+
+    private void updateMediaMetadata(String title, @Nullable byte[] artworkData) {
+        mTitle = title;
+        MediaMetadata.Builder builder = new MediaMetadata.Builder().setTitle(title);
+        if (artworkData != null) {
+            builder.setArtworkData(artworkData, MediaMetadata.PICTURE_TYPE_FRONT_COVER);
+        }
+        mPlayer.setMediaItem(/* mediaId= */ null, builder.build(), /* durationMs= */ 0);
+    }
+
+    /** Encodes artwork for {@link MediaMetadata}; may be called on a background thread. */
+    @Nullable
+    static byte[] toArtworkData(@Nullable Bitmap bitmap) {
+        if (bitmap == null) {
+            return null;
+        }
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        bitmap.compress(Bitmap.CompressFormat.PNG, /* quality= */ 100, out);
+        return out.toByteArray();
+    }
+
+    @VisibleForTesting
+    TvSessionPlayer getPlayer() {
+        return mPlayer;
     }
 
     @VisibleForTesting
@@ -245,28 +233,12 @@ class MediaSessionWrapper {
         return mMediaSession;
     }
 
-    @VisibleForTesting
-    MediaController.Callback getMediaControllerCallback() {
-        return mMediaControllerCallback;
-    }
-
+    /** Routes the activity's media keys and volume to this session. */
     @VisibleForTesting
     void initMediaController() {
-        mMediaController = new MediaController(mContext, mMediaSession.getSessionToken());
-        ((Activity) mContext).setMediaController(mMediaController);
-        mMediaController.registerCallback(mMediaControllerCallback);
-    }
-
-    @VisibleForTesting
-    void unregisterMediaControllerCallback() {
-        mMediaController.unregisterCallback(mMediaControllerCallback);
-    }
-
-    private static boolean isMediaSessionStateStop(PlaybackState state) {
-        return state != null
-                && state.getState() == MEDIA_SESSION_STATE_STOPPED.getState()
-                && state.getPosition() == MEDIA_SESSION_STATE_STOPPED.getPosition()
-                && state.getPlaybackSpeed() == MEDIA_SESSION_STATE_STOPPED.getPlaybackSpeed();
+        ((Activity) mContext)
+                .setMediaController(
+                        new MediaController(mContext, mMediaSession.getPlatformToken()));
     }
 
     private static class ProgramPosterArtCallback

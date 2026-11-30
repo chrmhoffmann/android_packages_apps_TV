@@ -126,6 +126,9 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+        <!-- Media3 session: Bluetooth AVRCP validation isn't needed in a TV app. -->
+        <activity android:name="androidx.media3.session.BluetoothValidationActivity"
+             tools:node="remove"/>
         <activity android:name="com.android.tv.LauncherActivity"
              android:exported="false"
              android:configChanges="keyboard|keyboardHidden"

@@ -18,9 +18,6 @@ package com.android.tv.dvr.ui.playback;
 
 import android.app.Activity;
 import android.content.Context;
-import android.media.MediaMetadata;
-import android.media.session.MediaController;
-import android.media.session.MediaController.TransportControls;
 import android.media.session.PlaybackState;
 import android.media.tv.TvTrackInfo;
 import android.os.Bundle;
@@ -68,8 +65,9 @@ class DvrPlaybackControlHelper extends PlaybackBaseControlGlue<PlayerAdapter> {
     private boolean mReadyToControl;
 
     private final DvrPlaybackOverlayFragment mFragment;
-    private final MediaController mMediaController;
-    private final MediaController.Callback mMediaControllerCallback = new MediaControllerCallback();
+    private final DvrPlaybackController mPlaybackHelper;
+    private final DvrPlaybackController.Listener mPlaybackListener =
+            new PlaybackListener();
     private final int mExtraPaddingTopForNoDescription;
     private final RewindAction mRewindAction;
     private final PlayPauseAction mPlayPauseAction;
@@ -80,14 +78,15 @@ class DvrPlaybackControlHelper extends PlaybackBaseControlGlue<PlayerAdapter> {
     private PlaybackControlsRow mPlaybackControlsRow;
     @Nullable private View mPlayPauseButton;
 
-    DvrPlaybackControlHelper(Activity activity, DvrPlaybackOverlayFragment overlayFragment) {
+    DvrPlaybackControlHelper(
+            Activity activity,
+            DvrPlaybackOverlayFragment overlayFragment,
+            DvrPlaybackController playbackHelper) {
         super(
                 activity,
-                new MediaControllerAdapter(
-                        activity.getMediaController(), overlayFragment.getProgramStartTimeMs()));
+                new HelperPlayerAdapter(playbackHelper, overlayFragment.getProgramStartTimeMs()));
         mFragment = overlayFragment;
-        mMediaController = activity.getMediaController();
-        mMediaController.registerCallback(mMediaControllerCallback);
+        mPlaybackHelper = playbackHelper;
         mExtraPaddingTopForNoDescription =
                 activity.getResources()
                         .getDimensionPixelOffset(R.dimen.dvr_playback_controls_extra_padding_top);
@@ -101,6 +100,7 @@ class DvrPlaybackControlHelper extends PlaybackBaseControlGlue<PlayerAdapter> {
             mEnableBuffering = true;
         }
         setPlaybackRowPresenter(onCreateRowPresenter());
+        mPlaybackHelper.addListener(mPlaybackListener);
     }
 
     void createControlsRow() {
@@ -254,7 +254,7 @@ class DvrPlaybackControlHelper extends PlaybackBaseControlGlue<PlayerAdapter> {
 
     /** Unregister media controller's callback. */
     void unregisterCallback() {
-        mMediaController.unregisterCallback(mMediaControllerCallback);
+        mPlaybackHelper.removeListener(mPlaybackListener);
     }
 
     /**
@@ -394,51 +394,43 @@ class DvrPlaybackControlHelper extends PlaybackBaseControlGlue<PlayerAdapter> {
                 .commit();
     }
 
-    private class MediaControllerCallback extends MediaController.Callback {
+    private class PlaybackListener implements DvrPlaybackController.Listener {
         @Override
-        public void onPlaybackStateChanged(PlaybackState state) {
-            if (DEBUG) Log.d(TAG, "Playback state changed: " + state.getState());
-            onStateChanged(state.getState(), state.getPosition(), (int) state.getPlaybackSpeed());
+        public void onPlaybackStateChanged(int state, long positionMs, int speedLevel) {
+            if (DEBUG) Log.d(TAG, "Playback state changed: " + state);
+            if (getControlsRow() == null) {
+                return;
+            }
+            onStateChanged(state, positionMs, speedLevel);
         }
 
         @Override
-        public void onMetadataChanged(MediaMetadata metadata) {
-            String title =
-                    metadata == null ? "" : metadata.getString(MediaMetadata.METADATA_KEY_TITLE);
-            String subtitle =
-                    metadata == null
-                            ? ""
-                            : metadata.getString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE);
+        public void onMetadataChanged(String title, @Nullable String subtitle) {
             setTitle(title != null ? title : "");
             setSubtitle(subtitle != null ? subtitle : "");
         }
     }
 
-    private static class MediaControllerAdapter extends PlayerAdapter {
-        private final MediaController mMediaController;
-        private final TransportControls mTransportControls;
+    /** Leanback {@link PlayerAdapter} that drives {@link DvrPlaybackController}. */
+    private static class HelperPlayerAdapter extends PlayerAdapter {
+        private final DvrPlaybackController mHelper;
         private final long mProgramStartTimeMs;
         private final boolean mEnableBuffering;
 
-        MediaControllerAdapter(MediaController mediaController, long programStartTimeMs) {
-            mMediaController = mediaController;
-            mTransportControls = mediaController.getTransportControls();
+        HelperPlayerAdapter(DvrPlaybackController helper, long programStartTimeMs) {
+            mHelper = helper;
             mProgramStartTimeMs = programStartTimeMs;
             mEnableBuffering = programStartTimeMs != INVALID_TIME;
         }
 
         @Override
         public boolean isPrepared() {
-            return mMediaController.getPlaybackState() != null;
+            return true;
         }
 
         @Override
         public boolean isPlaying() {
-            PlaybackState playbackState = mMediaController.getPlaybackState();
-            if (playbackState == null) {
-                return false;
-            }
-            int state = playbackState.getState();
+            int state = mHelper.getPlaybackState();
             return state != PlaybackState.STATE_NONE
                     && state != PlaybackState.STATE_CONNECTING
                     && state != PlaybackState.STATE_PAUSED;
@@ -446,36 +438,32 @@ class DvrPlaybackControlHelper extends PlaybackBaseControlGlue<PlayerAdapter> {
 
         @Override
         public void play() {
-            mTransportControls.play();
+            mHelper.play();
         }
 
         @Override
         public void pause() {
-            mTransportControls.pause();
+            mHelper.pause();
         }
 
         @Override
         public void fastForward() {
-            mTransportControls.fastForward();
+            mHelper.fastForward();
         }
 
         @Override
         public void rewind() {
-            mTransportControls.rewind();
+            mHelper.rewind();
         }
 
         @Override
         public long getDuration() {
-            MediaMetadata mediaMetadata = mMediaController.getMetadata();
-            return mediaMetadata == null
-                    ? 0
-                    : mediaMetadata.getLong(MediaMetadata.METADATA_KEY_DURATION);
+            return mHelper.getDurationMs();
         }
 
         @Override
         public long getCurrentPosition() {
-            PlaybackState playbackState = mMediaController.getPlaybackState();
-            return playbackState == null ? 0 : playbackState.getPosition();
+            return mHelper.getPlaybackPosition();
         }
 
         @Override

@@ -20,145 +20,112 @@ import static com.google.common.truth.Truth.assertThat;
 
 import android.app.PendingIntent;
 import android.content.Intent;
-import android.media.MediaMetadata;
-import android.media.session.PlaybackState;
+
+import androidx.media3.common.Player;
 
 import com.android.tv.testing.EpgTestData;
-import com.android.tv.testing.TvRobolectricTestRunner;
 import com.android.tv.testing.TestSingletonApp;
+import com.android.tv.testing.TvRobolectricTestRunner;
 import com.android.tv.testing.constants.ConfigConstants;
-import com.android.tv.testing.shadows.ShadowMediaSession;
 
-import com.google.common.collect.Maps;
-
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
-import org.robolectric.shadow.api.Shadow;
 
-import java.util.Map;
-
-/** Tests fpr {@link MediaSessionWrapper}. */
+/** Tests for {@link MediaSessionWrapper}. */
 @RunWith(TvRobolectricTestRunner.class)
-@Config(
-        sdk = ConfigConstants.SDK,
-        application = TestSingletonApp.class,
-        shadows = {ShadowMediaSession.class})
+@Config(sdk = ConfigConstants.SDK, application = TestSingletonApp.class)
 public class MediaSessionWrapperTest {
 
     private static final int TEST_REQUEST_CODE = 1337;
 
-    private ShadowMediaSession mediaSession;
     private MediaSessionWrapper mediaSessionWrapper;
     private PendingIntent pendingIntent;
+    private Player player;
 
     @Before
     public void setUp() {
-        pendingIntent = PendingIntent.getActivity(RuntimeEnvironment.application, TEST_REQUEST_CODE,
-                new Intent(), PendingIntent.FLAG_IMMUTABLE);
+        pendingIntent =
+                PendingIntent.getActivity(
+                        RuntimeEnvironment.application,
+                        TEST_REQUEST_CODE,
+                        new Intent(),
+                        PendingIntent.FLAG_IMMUTABLE);
         mediaSessionWrapper =
                 new MediaSessionWrapper(RuntimeEnvironment.application, pendingIntent) {
                     @Override
                     void initMediaController() {
-                        // Not use MediaController for tests here because:
-                        // 1. it's not allow to shadow MediaController
-                        // 2. The Context TestSingletonApp is not an instance of Activity so
-                        // Activity.setMediaController cannot be called.
-                        // onPlaybackStateChanged() is called in #setPlaybackState instead.
+                        // TestSingletonApp is not an Activity, so setMediaController() can't be
+                        // called.
                     }
-
-                    @Override
-                    void unregisterMediaControllerCallback() {}
                 };
-        mediaSession = Shadow.extract(mediaSessionWrapper.getMediaSession());
+        player = mediaSessionWrapper.getPlayer();
+    }
+
+    @After
+    public void tearDown() {
+        mediaSessionWrapper.release();
     }
 
     @Test
     public void setSessionActivity() {
-        assertThat(mediaSession.mSessionActivity).isEqualTo(this.pendingIntent);
+        assertThat(mediaSessionWrapper.getMediaSession().getSessionActivity())
+                .isEqualTo(pendingIntent);
     }
 
     @Test
-    public void setPlaybackState_true() {
-        setPlaybackState(true);
-        assertThat(mediaSession.mActive).isTrue();
-        assertThat(mediaSession.mPlaybackState.getState()).isEqualTo(PlaybackState.STATE_PLAYING);
+    public void setPlaybackState_true_withChannel() {
+        mediaSessionWrapper.update(false, EpgTestData.toTvChannel(EpgTestData.CHANNEL_10), null);
+        assertThat(player.getPlaybackState()).isEqualTo(Player.STATE_READY);
+        assertThat(player.getPlayWhenReady()).isTrue();
     }
 
     @Test
     public void setPlaybackState_false() {
-        setPlaybackState(false);
-        assertThat(mediaSession.mActive).isFalse();
-        assertThat(mediaSession.mPlaybackState).isNull();
+        mediaSessionWrapper.setPlaybackState(false);
+        assertThat(player.getPlaybackState()).isEqualTo(Player.STATE_IDLE);
+        assertThat(player.getPlayWhenReady()).isFalse();
     }
 
     @Test
-    public void setPlaybackState_trueThenFalse() {
-        setPlaybackState(true);
-        setPlaybackState(false);
-        assertThat(mediaSession.mActive).isFalse();
-        assertThat(mediaSession.mPlaybackState.getState()).isEqualTo(PlaybackState.STATE_STOPPED);
+    public void update_nullChannel_stops() {
+        mediaSessionWrapper.update(false, EpgTestData.toTvChannel(EpgTestData.CHANNEL_10), null);
+        mediaSessionWrapper.update(false, null, null);
+        assertThat(player.getPlayWhenReady()).isFalse();
     }
 
     @Test
     public void update_channel10() {
-
         mediaSessionWrapper.update(false, EpgTestData.toTvChannel(EpgTestData.CHANNEL_10), null);
-        assertThat(asMap(mediaSession.mMediaMetadata))
-                .containsExactly(MediaMetadata.METADATA_KEY_TITLE, "Channel TEN");
+        assertThat(String.valueOf(player.getMediaMetadata().title)).isEqualTo("Channel TEN");
     }
 
     @Test
     public void update_blockedChannel10() {
         mediaSessionWrapper.update(true, EpgTestData.toTvChannel(EpgTestData.CHANNEL_10), null);
-        assertThat(asMap(mediaSession.mMediaMetadata))
-                .containsExactly(
-                        MediaMetadata.METADATA_KEY_TITLE,
-                        "Channel blocked",
-                        MediaMetadata.METADATA_KEY_ART,
-                        null);
+        assertThat(String.valueOf(player.getMediaMetadata().title)).isEqualTo("Channel blocked");
     }
 
     @Test
     public void update_channel10Program2() {
         mediaSessionWrapper.update(
                 false, EpgTestData.toTvChannel(EpgTestData.CHANNEL_10), EpgTestData.PROGRAM_2);
-        assertThat(asMap(mediaSession.mMediaMetadata))
-                .containsExactly(MediaMetadata.METADATA_KEY_TITLE, "Program 2");
+        assertThat(String.valueOf(player.getMediaMetadata().title)).isEqualTo("Program 2");
     }
 
     @Test
     public void update_blockedChannel10Program2() {
         mediaSessionWrapper.update(
                 true, EpgTestData.toTvChannel(EpgTestData.CHANNEL_10), EpgTestData.PROGRAM_2);
-        assertThat(asMap(mediaSession.mMediaMetadata))
-                .containsExactly(
-                        MediaMetadata.METADATA_KEY_TITLE,
-                        "Channel blocked",
-                        MediaMetadata.METADATA_KEY_ART,
-                        null);
+        assertThat(String.valueOf(player.getMediaMetadata().title)).isEqualTo("Channel blocked");
         // TODO(b/70559407): test async loading of images.
     }
 
     @Test
-    public void release() {
-        mediaSessionWrapper.release();
-        assertThat(mediaSession.mReleased).isTrue();
-    }
-
-    private Map<String, Object> asMap(MediaMetadata mediaMetadata) {
-        return Maps.asMap(mediaMetadata.keySet(), key -> mediaMetadata.getString(key));
-    }
-
-    private void setPlaybackState(boolean isPlaying) {
-        mediaSessionWrapper.setPlaybackState(isPlaying);
-        mediaSessionWrapper
-                .getMediaControllerCallback()
-                .onPlaybackStateChanged(
-                        isPlaying
-                                ? MediaSessionWrapper.MEDIA_SESSION_STATE_PLAYING
-                                : MediaSessionWrapper.MEDIA_SESSION_STATE_STOPPED);
+    public void mediaButtons_areNotAvailableAsCommands() {
+        assertThat(player.isCommandAvailable(Player.COMMAND_PLAY_PAUSE)).isFalse();
     }
 }

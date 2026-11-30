@@ -110,3 +110,20 @@ android_library_import {
         "kotlin-stdlib",
     ],
 }
+
+android_library_import {
+    name: "tv-lib-media3-session",
+    aars: ["media3/media3-session-1.11.1.aar"],
+    sdk_version: "current",
+    min_sdk_version: "23",
+    static_libs: [
+        "tv-lib-media3-common",
+        "tv-lib-media3-datasource",
+        "androidx.collection_collection",
+        "androidx.concurrent_concurrent-futures",
+        "androidx.core_core",
+        "androidx.lifecycle_lifecycle-service",
+        "androidx.media_media",
+        "kotlin-stdlib",
+    ],
+}
