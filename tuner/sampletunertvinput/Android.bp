@@ -34,6 +34,8 @@ android_app {
     // product_specific: true,
     // sdk_version: "system_current",
     resource_dirs: ["res"],
+    libs: ["tv-auto-factory-annotations"],
+
     static_libs: [
         "androidx.annotation_annotation",
         "androidx.appcompat_appcompat",
@@ -47,22 +49,23 @@ android_app {
         "com.google.android.material_material",
         "jsr330",
         "live-tv-tuner-proto",
-        "tv-auto-value-jar",
-        "tv-auto-factory-jar",
+        "auto_value_annotations",
         "tv-common",
-        "tv-error-prone-annotations-jar",
-        "tv-guava-android-jar",
-        "tv-javax-annotations-jar",
-        "tv-lib-dagger",
+        "error_prone_annotations",
+        "guava",
+        "dagger2",
         "tv-lib-exoplayer-v2-core",
         "tv-test-common",
     ],
     optional_uses_libs: ["com.android.libraries.tv.tvsystem"],
     aaptflags: ["-0 .ts"],
     plugins: [
-        "tv-auto-value",
-        "tv-auto-factory",
+        "auto_value_plugin",
+        "auto_factory_plugin",
     ],
+
+    // Generate javax.inject (not jakarta.inject) types in AutoFactory classes.
+    javacflags: ["-Acom.google.auto.factory.InjectApi=javax"],
     required: ["com.android.tv.samples.sampletunertvinput.xml"],
     // min_sdk_version: "29",
 }

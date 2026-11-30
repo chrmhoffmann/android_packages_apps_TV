@@ -42,14 +42,14 @@ android_app {
         "live-tv-tuner",
         "live-tv-tuner-proto",
         "tv-common",
-        "tv-lib-dagger",
+        "dagger2",
         "tv-lib-exoplayer-v2-core",
         "tv-lib-exoplayer-v2-ui",
         "live-channels-partner-support",
     ],
 
     plugins: [
-        "tv-lib-dagger-compiler",
+        "dagger2-compiler",
     ],
 
     jni_libs: ["libtunertvinput_jni"],

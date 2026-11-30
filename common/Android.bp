@@ -33,10 +33,9 @@ android_library {
 
     libs: [
         "androidx.annotation_annotation",
-        "tv-auto-value-jar",
-        "tv-auto-factory-jar",
-        "tv-error-prone-annotations-jar",
-        "tv-javax-annotations-jar",
+        "auto_value_annotations",
+        "tv-auto-factory-annotations",
+        "error_prone_annotations",
 
     ],
 
@@ -50,18 +49,20 @@ android_library {
         "androidx.preference_preference",
         "androidx.tvprovider_tvprovider",
         "com.google.android.material_material",
-        "tv-guava-android-jar",
-        "tv-guava-failureaccess-jar",
+        "guava",
         "jsr330",
-        "tv-lib-dagger",
+        "dagger2",
         "tv-lib-exoplayer-v2-core",
     ],
 
     plugins: [
-        "tv-auto-value",
-        "tv-auto-factory",
-        "tv-lib-dagger-compiler",
+        "auto_value_plugin",
+        "auto_factory_plugin",
+        "dagger2-compiler",
     ],
+
+    // Generate javax.inject (not jakarta.inject) types in AutoFactory classes.
+    javacflags: ["-Acom.google.auto.factory.InjectApi=javax"],
 
     // TODO(b/77284273): generate build config after dagger supports libraries
     //include $(LOCAL_PATH)/buildconfig.mk

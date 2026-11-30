@@ -61,7 +61,8 @@ java_defaults {
     required: ["com.android.tv.xml"],
 
     libs: [
-        "tv-guava-android-jar",
+        "tv-auto-factory-annotations",
+        "guava",
     ],
 
     static_libs: [
@@ -83,24 +84,24 @@ java_defaults {
         "live-channels-partner-support",
         "live-tv-tuner-proto",
         "live-tv-tuner",
-        "tv-auto-value-jar",
-        "tv-auto-factory-jar",
+        "auto_value_annotations",
         "tv-common",
-        "tv-error-prone-annotations-jar",
+        "error_prone_annotations",
         "tv-ratings-resources",
-        "tv-javax-annotations-jar",
-        "tv-lib-dagger",
+        "dagger2",
         "tv-lib-exoplayer-v2-core",
         "tv-lib-exoplayer-v2-ui",
     ],
 
     plugins: [
-        "tv-auto-value",
-        "tv-auto-factory",
-        "tv-lib-dagger-compiler",
+        "auto_value_plugin",
+        "auto_factory_plugin",
+        "dagger2-compiler",
     ],
 
     javacflags: [
+        // Generate javax.inject (not jakarta.inject) types in AutoFactory classes.
+        "-Acom.google.auto.factory.InjectApi=javax",
         "-Xlint:deprecation",
         "-Xlint:unchecked",
     ],

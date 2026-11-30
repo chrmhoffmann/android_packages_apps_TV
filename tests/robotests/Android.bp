@@ -31,8 +31,8 @@ android_robolectric_test {
         "src/com/android/tv/guide/ProgramItemViewTest.java",
     ],
     static_libs: [
-        "tv-lib-dagger",
-        "tv-lib-truth",
+        "dagger2",
+        "truth",
         "androidx.annotation_annotation",
         "androidx.leanback_leanback",
         "androidx.test.core",
@@ -41,7 +41,7 @@ android_robolectric_test {
         "tv-test-common-robo",
     ],
     plugins: [
-        "tv-lib-dagger-compiler",
+        "dagger2-compiler",
     ],
     instrumentation_for: "LiveTv",
     test_options: {

@@ -28,8 +28,8 @@ android_library {
 
     static_libs: ["androidx.annotation_annotation"],
 
-    libs: ["tv-auto-value-jar"],
+    libs: ["auto_value_annotations"],
 
-    plugins: ["tv-auto-value"],
+    plugins: ["auto_value_plugin"],
 
 }

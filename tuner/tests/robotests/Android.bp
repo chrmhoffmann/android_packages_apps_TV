@@ -28,13 +28,13 @@ android_robolectric_test {
     ],
     java_resource_dirs: ["config"],
     static_libs: [
-        "tv-lib-dagger",
+        "dagger2",
         "androidx.test.core",
         "tv-test-common",
         "tv-test-common-robo",
     ],
     plugins: [
-        "tv-lib-dagger-compiler",
+        "dagger2-compiler",
     ],
     instrumentation_for: "LiveTv",
     test_options: {

@@ -17,7 +17,6 @@
 package com.android.tv.testing;
 
 import static com.google.common.truth.Truth.assertWithMessage;
-import static com.google.common.truth.Truth.assert_;
 
 import androidx.annotation.Nullable;
 
@@ -189,7 +188,7 @@ public class ComparatorTester {
         if (comparator == null) {
             try {
                 compare(obj, null);
-                assert_().fail("Expected NullPointerException in %s.compare(null)", obj);
+                assertWithMessage("Expected NullPointerException in %s.compare(null)", obj).fail();
             } catch (NullPointerException expected) {
                 // TODO(cpovirk): Consider accepting JavaScriptException under GWT
             }
@@ -201,7 +200,7 @@ public class ComparatorTester {
         if (comparator == null) {
             try {
                 compare(obj, ICanNotBeCompared.INSTANCE);
-                assert_().fail("Expected ClassCastException in %s.compareTo(otherObject)", obj);
+                assertWithMessage("Expected ClassCastException in %s.compareTo(otherObject)", obj).fail();
             } catch (ClassCastException expected) {
             }
         }
