@@ -57,12 +57,14 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * A class that extracts samples from a live broadcast stream while storing the sample on the disk.
- * For demux, this class relies on {@link com.google.android.exoplayer.extractor.ts.TsExtractor}.
+ * For demux, this class relies on {@link com.google.android.exoplayer2.extractor.ts.TsExtractor}.
  */
 public class ExoPlayerSampleExtractor implements SampleExtractor {
     private static final String TAG = "ExoPlayerSampleExtractor";
 
     private static final int INVALID_TRACK_INDEX = -1;
+    /** Reported to completion listeners when no sample position has been extracted. */
+    private static final long UNKNOWN_TIME_US = -1L;
 
     // ATSC/53 allows sample rate to be only 48Khz.
     // One AC3 sample has 1536 frames, and its duration is 32ms.
@@ -144,7 +146,9 @@ public class ExoPlayerSampleExtractor implements SampleExtractor {
         mSourceReaderThread = sourceReaderThread;
         mSourceReaderWorker =
                 new SourceReaderWorker(
-                        new ProgressiveMediaSource.Factory(() -> source).createMediaSource(uri));
+                        new ProgressiveMediaSource.Factory(
+                                        () -> source, new ExoPlayerExtractorsFactory())
+                                .createMediaSource(uri));
         if (isRecording) {
             mSampleBuffer =
                     recordingSampleBufferFactory.create(
@@ -540,7 +544,7 @@ public class ExoPlayerSampleExtractor implements SampleExtractor {
             }
         }
         if (lastExtractedPositionUs == Long.MIN_VALUE) {
-            lastExtractedPositionUs = com.google.android.exoplayer.C.UNKNOWN_TIME_US;
+            lastExtractedPositionUs = UNKNOWN_TIME_US;
         }
         return lastExtractedPositionUs;
     }

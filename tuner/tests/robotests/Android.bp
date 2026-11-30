@@ -33,7 +33,6 @@ android_robolectric_test {
         "tv-lib-dagger-android",
         "tv-test-common",
         "tv-test-common-robo",
-        "tv-tuner-testing",
     ],
     plugins: [
         "tv-lib-dagger-android-processor",

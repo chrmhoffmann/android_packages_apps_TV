@@ -20,7 +20,6 @@ import static com.google.common.truth.Truth.assertThat;
 import com.android.tv.common.compat.TvInputConstantCompat;
 import com.android.tv.testing.TestSingletonApp;
 import com.android.tv.testing.constants.ConfigConstants;
-import com.android.tv.tuner.tvinput.TunerSessionWorker;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -28,7 +27,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
-/** Tests for {@link TunerSessionWorker}. */
+/** Tests for {@link DvbTunerHal}. */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = ConfigConstants.SDK, application = TestSingletonApp.class)
 public class DvbTunerHalTest {

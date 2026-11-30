@@ -17,6 +17,7 @@
 package com.android.tv.tuner.exoplayer2;
 
 import android.content.Context;
+import android.os.Handler;
 import androidx.annotation.IntDef;
 import androidx.annotation.Nullable;
 import android.view.Surface;
@@ -27,14 +28,24 @@ import com.android.tv.tuner.data.Cea708Parser;
 import com.android.tv.tuner.source.TsDataSource;
 import com.android.tv.tuner.tvinput.debug.TunerDebug;
 import com.google.android.exoplayer2.C;
+import com.google.android.exoplayer2.DefaultRenderersFactory;
 import com.google.android.exoplayer2.ExoPlaybackException;
 import com.google.android.exoplayer2.ExoPlayer;
 import com.google.android.exoplayer2.ExoPlayerFactory;
 import com.google.android.exoplayer2.Format;
 import com.google.android.exoplayer2.Player;
+import com.google.android.exoplayer2.Renderer;
 import com.google.android.exoplayer2.SimpleExoPlayer;
 import com.google.android.exoplayer2.Timeline;
+import com.google.android.exoplayer2.audio.AudioCapabilities;
 import com.google.android.exoplayer2.audio.AudioListener;
+import com.google.android.exoplayer2.audio.AudioProcessor;
+import com.google.android.exoplayer2.audio.AudioRendererEventListener;
+import com.google.android.exoplayer2.audio.DefaultAudioSink;
+import com.google.android.exoplayer2.audio.MediaCodecAudioRenderer;
+import com.google.android.exoplayer2.drm.DrmSessionManager;
+import com.google.android.exoplayer2.drm.FrameworkMediaCrypto;
+import com.google.android.exoplayer2.mediacodec.MediaCodecSelector;
 import com.google.android.exoplayer2.source.MediaSource;
 import com.google.android.exoplayer2.source.TrackGroup;
 import com.google.android.exoplayer2.source.TrackGroupArray;
@@ -49,6 +60,7 @@ import com.google.android.exoplayer2.video.VideoRendererEventListener;
 
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
+import java.util.ArrayList;
 import java.util.List;
 
 /** MPEG-2 TS stream player implementation using ExoPlayer2. */
@@ -125,19 +137,41 @@ public class MpegTsPlayerV2
     private boolean mCaptionsAvailable = false;
 
     /**
-     * Creates MPEG2-TS stream player.
+     * Creates MPEG2-TS stream player using the audio capabilities currently reported by the
+     * platform.
      *
      * @param context       the application context
      * @param callback      callback for playback state changes
      */
     public MpegTsPlayerV2(Context context, Callback callback) {
+        this(context, AudioCapabilities.getCapabilities(context), callback);
+    }
+
+    /**
+     * Creates MPEG2-TS stream player.
+     *
+     * <p>When the connected HDMI sink advertises {@code ENCODING_AC3} / {@code ENCODING_E_AC3} in
+     * {@code audioCapabilities}, AC-3 and E-AC-3 tracks are passed through to the sink instead of
+     * being decoded by a framework MediaCodec. This keeps surround passthrough working and avoids
+     * vendor AC-3/E-AC-3 decoders that are passthrough-only stubs without a Dolby license.
+     *
+     * @param context           the application context
+     * @param audioCapabilities the audio capabilities of the output sink, or {@code null} if unknown
+     * @param callback          callback for playback state changes
+     */
+    public MpegTsPlayerV2(
+            Context context, @Nullable AudioCapabilities audioCapabilities, Callback callback) {
         mTrackSelectorParameters = new DefaultTrackSelector.ParametersBuilder()
                                            .setSelectUndeterminedTextLanguage(true)
                                            .build();
         mTrackSelector = new DefaultTrackSelector();
         mTrackSelector.setParameters(mTrackSelectorParameters);
         mLastSeenTrackGroupArray = null;
-        mPlayer = ExoPlayerFactory.newSimpleInstance(context, mTrackSelector);
+        mPlayer =
+                ExoPlayerFactory.newSimpleInstance(
+                        context,
+                        new TunerRenderersFactory(context, audioCapabilities),
+                        mTrackSelector);
         mPlayer.addListener(this);
         mPlayer.addVideoListener(this);
         mPlayer.addAudioListener(this);
@@ -486,6 +520,45 @@ public class MpegTsPlayerV2
         TunerDebug.notifyVideoFrameDrop(count, elapsed);
         if (mCallback != null) {
             mCallback.onSmoothTrickplayForceStopped();
+        }
+    }
+
+    /**
+     * {@link DefaultRenderersFactory} whose audio renderer uses the given {@link AudioCapabilities}
+     * (kept up to date by the session worker's capabilities receiver) rather than a snapshot.
+     */
+    private static final class TunerRenderersFactory extends DefaultRenderersFactory {
+        @Nullable private final AudioCapabilities mAudioCapabilities;
+
+        TunerRenderersFactory(Context context, @Nullable AudioCapabilities audioCapabilities) {
+            super(context);
+            mAudioCapabilities = audioCapabilities;
+        }
+
+        @Override
+        protected void buildAudioRenderers(
+                Context context,
+                @ExtensionRendererMode int extensionRendererMode,
+                MediaCodecSelector mediaCodecSelector,
+                @Nullable DrmSessionManager<FrameworkMediaCrypto> drmSessionManager,
+                boolean playClearSamplesWithoutKeys,
+                AudioProcessor[] audioProcessors,
+                Handler eventHandler,
+                AudioRendererEventListener eventListener,
+                ArrayList<Renderer> out) {
+            // MediaCodecAudioRenderer prefers passthrough over decoding whenever the sink
+            // supports the encoding. DefaultAudioSink sizes passthrough buffers from the maximum
+            // encoded bitrate (40 KB for AC-3, 192 KB for E-AC-3) and copes with variable E-AC-3
+            // frame sizes.
+            out.add(
+                    new MediaCodecAudioRenderer(
+                            context,
+                            mediaCodecSelector,
+                            drmSessionManager,
+                            playClearSamplesWithoutKeys,
+                            eventHandler,
+                            eventListener,
+                            new DefaultAudioSink(mAudioCapabilities, audioProcessors)));
         }
     }
 }

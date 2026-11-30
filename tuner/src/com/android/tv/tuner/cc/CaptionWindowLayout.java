@@ -32,6 +32,7 @@ import android.text.style.SuperscriptSpan;
 import android.text.style.UnderlineSpan;
 import android.util.AttributeSet;
 import android.util.Log;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -40,17 +41,15 @@ import android.view.accessibility.CaptioningManager.CaptionStyle;
 import android.view.accessibility.CaptioningManager.CaptioningChangeListener;
 import android.widget.RelativeLayout;
 
-import com.android.tv.common.flags.TunerFlags;
 import com.android.tv.tuner.data.Cea708Data.CaptionPenAttr;
 import com.android.tv.tuner.data.Cea708Data.CaptionPenColor;
 import com.android.tv.tuner.data.Cea708Data.CaptionWindow;
 import com.android.tv.tuner.data.Cea708Data.CaptionWindowAttr;
-import com.android.tv.tuner.exoplayer.text.SubtitleView;
 import com.android.tv.tuner.layout.ScaledLayout;
-import com.google.android.exoplayer.text.CaptionStyleCompat;
+import com.google.android.exoplayer2.text.CaptionStyleCompat;
 import com.google.android.exoplayer2.text.Cue;
+import com.google.android.exoplayer2.ui.SubtitleView;
 import com.google.auto.factory.AutoFactory;
-import com.google.auto.factory.Provided;
 
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
@@ -97,11 +96,8 @@ public class CaptionWindowLayout extends RelativeLayout implements View.OnLayout
 
     private CaptionLayout mCaptionLayout;
     private CaptionStyleCompat mCaptionStyleCompat;
-    private com.google.android.exoplayer2.text.CaptionStyleCompat mCaptionStyleCompatExoV2;
 
-    // TODO: Replace SubtitleView to {@link com.google.android.exoplayer.text.SubtitleLayout}.
     private final SubtitleView mSubtitleView;
-    private final com.google.android.exoplayer2.ui.SubtitleView mSubtitleViewExoV2;
     private int mRowLimit = 0;
     private final SpannableStringBuilder mBuilder = new SpannableStringBuilder();
     private final List<CharacterStyle> mCharacterStyles = new ArrayList<>();
@@ -114,19 +110,12 @@ public class CaptionWindowLayout extends RelativeLayout implements View.OnLayout
     private int mLastCaptionLayoutHeight;
     private int mWindowJustify;
     private int mPrintDirection;
-    private final TunerFlags mTunerFlags;
 
     private class SystemWideCaptioningChangeListener extends CaptioningChangeListener {
         @Override
         public void onUserStyleChanged(CaptionStyle userStyle) {
-            if (mTunerFlags.useExoplayerV2()) {
-                mCaptionStyleCompatExoV2 = com.google.android.exoplayer2.text.CaptionStyleCompat
-                                                   .createFromCaptionStyle(userStyle);
-                mSubtitleViewExoV2.setStyle(mCaptionStyleCompatExoV2);
-            } else {
-                mCaptionStyleCompat = CaptionStyleCompat.createFromCaptionStyle(userStyle);
-                mSubtitleView.setStyle(mCaptionStyleCompat);
-            }
+            mCaptionStyleCompat = CaptionStyleCompat.createFromCaptionStyle(userStyle);
+            mSubtitleView.setStyle(mCaptionStyleCompat);
             updateWidestChar();
         }
 
@@ -148,22 +137,17 @@ public class CaptionWindowLayout extends RelativeLayout implements View.OnLayout
     }
 
     @AutoFactory(implementing = Factory.class)
-    public CaptionWindowLayout(Context context, @Provided TunerFlags tunerFlags) {
-        this(context, null, tunerFlags);
+    public CaptionWindowLayout(Context context) {
+        this(context, null);
     }
 
-    public CaptionWindowLayout(Context context, AttributeSet attrs, TunerFlags tunerFlags) {
-        this(context, attrs, 0, tunerFlags);
+    public CaptionWindowLayout(Context context, AttributeSet attrs) {
+        this(context, attrs, 0);
     }
 
-    public CaptionWindowLayout(
-            Context context,
-            AttributeSet attrs,
-            int defStyleAttr,
-            TunerFlags tunerFlags) {
+    public CaptionWindowLayout(Context context, AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
 
-        mTunerFlags = tunerFlags;
         LayoutParams params =
                 new RelativeLayout.LayoutParams(
                         ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -173,21 +157,11 @@ public class CaptionWindowLayout extends RelativeLayout implements View.OnLayout
         mFontScale = captioningManager.getFontScale();
 
         // Add a subtitle view to the layout.
-        mSubtitleViewExoV2 = new com.google.android.exoplayer2.ui.SubtitleView(context);
         mSubtitleView = new SubtitleView(context);
-        if (mTunerFlags.useExoplayerV2()) {
-            addView(mSubtitleViewExoV2, params);
-            mCaptionStyleCompatExoV2 =
-                    com.google.android.exoplayer2.text.CaptionStyleCompat
-                            .createFromCaptionStyle(captioningManager.getUserStyle());
-            mSubtitleViewExoV2.setStyle(mCaptionStyleCompatExoV2);
-        } else {
-            addView(mSubtitleView, params);
-            mCaptionStyleCompat =
-                    CaptionStyleCompat.createFromCaptionStyle(captioningManager.getUserStyle());
-            mSubtitleView.setStyle(mCaptionStyleCompat);
-            mSubtitleView.setText("");
-        }
+        addView(mSubtitleView, params);
+        mCaptionStyleCompat =
+                CaptionStyleCompat.createFromCaptionStyle(captioningManager.getUserStyle());
+        mSubtitleView.setStyle(mCaptionStyleCompat);
         captioningManager.addCaptioningChangeListener(new SystemWideCaptioningChangeListener());
         updateWidestChar();
     }
@@ -407,9 +381,7 @@ public class CaptionWindowLayout extends RelativeLayout implements View.OnLayout
                     widestTextBuilder.append(mWidestChar);
                 }
                 Paint paint = new Paint();
-                if (!mTunerFlags.useExoplayerV2()) {
-                    paint.setTypeface(mCaptionStyleCompat.typeface);
-                }
+                paint.setTypeface(mCaptionStyleCompat.typeface);
                 paint.setTextSize(mTextSize);
                 float maxWindowWidth = paint.measureText(widestTextBuilder.toString());
                 float halfMaxWidthScale =
@@ -517,9 +489,7 @@ public class CaptionWindowLayout extends RelativeLayout implements View.OnLayout
             mWidestChar = KOR_ALPHABET;
         } else {
             Paint paint = new Paint();
-            if (!mTunerFlags.useExoplayerV2()) {
-                paint.setTypeface(mCaptionStyleCompat.typeface);
-            }
+            paint.setTypeface(mCaptionStyleCompat.typeface);
             Charset latin1 = Charset.forName("ISO-8859-1");
             float widestCharWidth = 0f;
             for (int i = 0; i < 256; ++i) {
@@ -535,23 +505,17 @@ public class CaptionWindowLayout extends RelativeLayout implements View.OnLayout
     }
 
     private void setCaptionsTextAlignment(Alignment textAlignment){
-        if (mTunerFlags.useExoplayerV2()){
-            switch (textAlignment) {
-                case ALIGN_NORMAL:
-                    mSubtitleViewExoV2.setTextAlignment(View.TEXT_ALIGNMENT_INHERIT);
-                    break;
-                case ALIGN_OPPOSITE:
-                    mSubtitleViewExoV2.setTextAlignment(View.TEXT_ALIGNMENT_TEXT_END);
-                    break;
-                case ALIGN_CENTER:
-                    mSubtitleViewExoV2.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
-                    break;
-                default:
-                    mSubtitleViewExoV2.setTextAlignment(View.TEXT_ALIGNMENT_INHERIT);
-                    break;
-            }
-        } else {
-            mSubtitleView.setTextAlignment(textAlignment);
+        switch (textAlignment) {
+            case ALIGN_OPPOSITE:
+                mSubtitleView.setTextAlignment(View.TEXT_ALIGNMENT_TEXT_END);
+                break;
+            case ALIGN_CENTER:
+                mSubtitleView.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
+                break;
+            case ALIGN_NORMAL:
+            default:
+                mSubtitleView.setTextAlignment(View.TEXT_ALIGNMENT_INHERIT);
+                break;
         }
     }
 
@@ -566,9 +530,7 @@ public class CaptionWindowLayout extends RelativeLayout implements View.OnLayout
         }
         String widestText = widestTextBuilder.toString();
         Paint paint = new Paint();
-        if (!mTunerFlags.useExoplayerV2()) {
-            paint.setTypeface(mCaptionStyleCompat.typeface);
-        }
+        paint.setTypeface(mCaptionStyleCompat.typeface);
         float startFontSize = 0f;
         float endFontSize = 255f;
         Rect boundRect = new Rect();
@@ -589,15 +551,7 @@ public class CaptionWindowLayout extends RelativeLayout implements View.OnLayout
             }
         }
         mTextSize = endFontSize * mFontScale;
-        paint.setTextSize(mTextSize);
-        float whiteSpaceWidth = paint.measureText(" ");
-
-        if (mTunerFlags.useExoplayerV2()) {
-            mSubtitleViewExoV2.setFixedTextSize(0, mTextSize);
-        } else {
-            mSubtitleView.setWhiteSpaceWidth(whiteSpaceWidth);
-            mSubtitleView.setTextSize(mTextSize);
-        }
+        mSubtitleView.setFixedTextSize(TypedValue.COMPLEX_UNIT_PX, mTextSize);
     }
 
     private int getScreenColumnCount() {
@@ -637,15 +591,11 @@ public class CaptionWindowLayout extends RelativeLayout implements View.OnLayout
 
     public void clearText() {
         mBuilder.clear();
-        if (mTunerFlags.useExoplayerV2()) {
-            mSubtitleViewExoV2.setCues(Collections.emptyList());
-        } else {
-            mSubtitleView.setText("");
-        }
+        mSubtitleView.setCues(Collections.emptyList());
     }
 
     public void setCues(List<Cue> cues) {
-        mSubtitleViewExoV2.setCues(cues);
+        mSubtitleView.setCues(cues);
     }
 
     private void updateText(String text, boolean appended) {
@@ -672,47 +622,8 @@ public class CaptionWindowLayout extends RelativeLayout implements View.OnLayout
                 TextUtils.join("\n", Arrays.copyOfRange(lines, startRow, lines.length));
         mBuilder.delete(0, mBuilder.length() - truncatedText.length());
         mCurrentTextRow = lines.length - startRow - 1;
-
-        // Trim the buffer first then set text to {@link SubtitleView}.
-        int start = 0, last = mBuilder.length() - 1;
-        int end = last;
-        while ((start <= end) && (mBuilder.charAt(start) <= ' ')) {
-            ++start;
-        }
-        while (start - 1 >= 0 && start <= end && mBuilder.charAt(start - 1) != '\n') {
-            --start;
-        }
-        while ((end >= start) && (mBuilder.charAt(end) <= ' ')) {
-            --end;
-        }
-        if (start == 0 && end == last) {
-            mSubtitleView.setPrefixSpaces(getPrefixSpaces(mBuilder));
-            mSubtitleView.setText(mBuilder);
-        } else {
-            SpannableStringBuilder trim = new SpannableStringBuilder();
-            trim.append(mBuilder);
-            if (end < last) {
-                trim.delete(end + 1, last + 1);
-            }
-            if (start > 0) {
-                trim.delete(0, start);
-            }
-            mSubtitleView.setPrefixSpaces(getPrefixSpaces(trim));
-            mSubtitleView.setText(trim);
-        }
-    }
-
-    private static ArrayList<Integer> getPrefixSpaces(SpannableStringBuilder builder) {
-        ArrayList<Integer> prefixSpaces = new ArrayList<>();
-        String[] lines = TextUtils.split(builder.toString(), "\n");
-        for (String line : lines) {
-            int start = 0;
-            while (start < line.length() && line.charAt(start) <= ' ') {
-                start++;
-            }
-            prefixSpaces.add(start);
-        }
-        return prefixSpaces;
+        // Rendering is done by the ExoPlayer SubtitleView through setCues(); the builder only
+        // tracks the CEA-708 row position for pen/window commands.
     }
 
     public void setRowLimit(int rowLimit) {

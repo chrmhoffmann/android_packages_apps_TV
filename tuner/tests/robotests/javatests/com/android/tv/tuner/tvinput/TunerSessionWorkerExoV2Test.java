@@ -33,7 +33,6 @@ import com.android.tv.common.CommonPreferences;
 import com.android.tv.common.compat.TvInputConstantCompat;
 import com.android.tv.common.customization.CustomizationManager;
 import com.android.tv.common.flags.impl.DefaultLegacyFlags;
-import com.android.tv.common.flags.impl.DefaultTunerFlags;
 import com.android.tv.testing.TestSingletonApp;
 import com.android.tv.testing.constants.ConfigConstants;
 import com.android.tv.tuner.cc.CaptionTrackRenderer;
@@ -75,13 +74,11 @@ public class TunerSessionWorkerExoV2Test {
     private MpegTsPlayerV2 mPlayer = Mockito.mock(MpegTsPlayerV2.class);
     private Handler mHandler;
     private DefaultLegacyFlags mLegacyFlags;
-    private DefaultTunerFlags mTunerFlags;
 
     @Before
     public void setUp() throws NoSuchFieldException, IllegalAccessException {
         Application context = RuntimeEnvironment.application;
         mLegacyFlags = DefaultLegacyFlags.DEFAULT;
-        mTunerFlags = new DefaultTunerFlags();
         CaptioningManager captioningManager = Mockito.mock(CaptioningManager.class);
 
         // TODO (b/65160115)
@@ -110,9 +107,7 @@ public class TunerSessionWorkerExoV2Test {
                                 context1,
                                 captionLayout ->
                                         new CaptionTrackRenderer(
-                                                captionLayout,
-                                                context2 -> null,
-                                                mTunerFlags));
+                                                captionLayout, context2 -> null));
         MpegTsSampleExtractor.Factory mpegTsSampleExtractorFactory =
                 new MpegTsSampleExtractor.Factory() {
                     @Override
@@ -171,14 +166,14 @@ public class TunerSessionWorkerExoV2Test {
     @Test
     public void doSelectTrack_mPlayerIsNull() {
         Message msg = new Message();
-        msg.what = TunerSessionWorker.MSG_SELECT_TRACK;
+        msg.what = TunerSessionWorkerExoV2.MSG_SELECT_TRACK;
         assertThat(tunerSessionWorker.handleMessage(msg)).isFalse();
     }
 
     @Test
     public void doCheckSignalStrength_mPlayerIsNull() {
         Message msg = new Message();
-        msg.what = TunerSessionWorker.MSG_CHECK_SIGNAL_STRENGTH;
+        msg.what = TunerSessionWorkerExoV2.MSG_CHECK_SIGNAL_STRENGTH;
         assertThat(tunerSessionWorker.handleMessage(msg)).isFalse();
     }
 
@@ -212,8 +207,8 @@ public class TunerSessionWorkerExoV2Test {
     @Test
     public void preparePlayback_playerIsReady() {
         tunerSessionWorker.preparePlayback();
-        assertThat(mHandler.hasMessages(TunerSessionWorker.MSG_RETRY_PLAYBACK)).isFalse();
-        assertThat(mHandler.hasMessages(TunerSessionWorker.MSG_CHECK_SIGNAL_STRENGTH)).isFalse();
-        assertThat(mHandler.hasMessages(TunerSessionWorker.MSG_CHECK_SIGNAL)).isTrue();
+        assertThat(mHandler.hasMessages(TunerSessionWorkerExoV2.MSG_RETRY_PLAYBACK)).isFalse();
+        assertThat(mHandler.hasMessages(TunerSessionWorkerExoV2.MSG_CHECK_SIGNAL_STRENGTH)).isFalse();
+        assertThat(mHandler.hasMessages(TunerSessionWorkerExoV2.MSG_CHECK_SIGNAL)).isTrue();
     }
 }

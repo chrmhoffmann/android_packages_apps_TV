@@ -145,9 +145,9 @@ public class BufferManager {
 
         /**
          * Reads the next sample in the track at index {@code track} into {@code DecoderInputBuffer}
-         * returning {@link com.google.android.exoplayer.SampleSource#SAMPLE_READ} if it is
+         * returning {@link com.google.android.exoplayer2.C#RESULT_BUFFER_READ} if it is
          * available. If the next sample is not available, returns {@link
-         * com.google.android.exoplayer.SampleSource#NOTHING_READ}.
+         * com.google.android.exoplayer2.C#RESULT_NOTHING_READ}.
          */
         int readSample(int index, DecoderInputBuffer outSample);
 

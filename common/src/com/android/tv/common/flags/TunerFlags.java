@@ -26,7 +26,4 @@ public interface TunerFlags {
      * code generation.
      */
     boolean compiled();
-
-    /** Enable using exoplayer V2 */
-    boolean useExoplayerV2();
 }

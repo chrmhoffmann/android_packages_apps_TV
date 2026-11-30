@@ -13,12 +13,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.android.tv.tuner.exoplayer.tests;
+package com.android.tv.tuner.exoplayer2;
 
 import android.content.Context;
 import android.content.res.AssetManager;
 import android.net.Uri;
-import com.google.android.exoplayer.C;
+import com.google.android.exoplayer2.C;
 import com.google.android.exoplayer2.upstream.DataSource;
 import com.google.android.exoplayer2.upstream.DataSpec;
 import com.google.android.exoplayer2.upstream.TransferListener;
@@ -64,7 +64,7 @@ final class AssetDataSource implements DataSource {
                 // asset's data.
                 throw new EOFException();
             }
-            if (dataSpec.length != C.LENGTH_UNBOUNDED) {
+            if (dataSpec.length != C.LENGTH_UNSET) {
                 mBytesRemaining = dataSpec.length;
             } else {
                 mBytesRemaining = mInputStream.available();
@@ -73,7 +73,7 @@ final class AssetDataSource implements DataSource {
                     // implementation returns Integer.MAX_VALUE if the remaining length is greater
                     // than (or equal to) Integer.MAX_VALUE. We don't know the true length in this
                     // case, so treat as unbounded.
-                    mBytesRemaining = C.LENGTH_UNBOUNDED;
+                    mBytesRemaining = C.LENGTH_UNSET;
                 }
             }
         } catch (IOException e) {
@@ -92,7 +92,7 @@ final class AssetDataSource implements DataSource {
             int bytesRead = 0;
             try {
                 int bytesToRead =
-                        mBytesRemaining == C.LENGTH_UNBOUNDED
+                        mBytesRemaining == C.LENGTH_UNSET
                                 ? readLength
                                 : (int) Math.min(mBytesRemaining, readLength);
                 bytesRead = mInputStream.read(buffer, offset, bytesToRead);
@@ -100,7 +100,7 @@ final class AssetDataSource implements DataSource {
                 throw new AssetDataSourceException(e);
             }
 
-            if (bytesRead > 0 && mBytesRemaining != C.LENGTH_UNBOUNDED) {
+            if (bytesRead > 0 && mBytesRemaining != C.LENGTH_UNSET) {
                 mBytesRemaining -= bytesRead;
             }
 

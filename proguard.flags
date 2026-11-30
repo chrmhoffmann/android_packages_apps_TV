@@ -19,7 +19,6 @@
 # platform version.  We know about them, and they are safe.
 -dontwarn android.support.**
 -dontwarn com.ibm.icu.**
--dontwarn com.google.android.exoplayer.**
 -dontwarn com.android.tv.tuner.**
 -dontwarn com.android.tv.dvr.**
 

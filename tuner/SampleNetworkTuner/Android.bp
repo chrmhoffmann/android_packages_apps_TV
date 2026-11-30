@@ -34,7 +34,6 @@ android_app {
         "live-tv-tuner-proto",
         "tv-common",
         "tv-lib-dagger",
-        "tv-lib-exoplayer",
         "tv-lib-exoplayer-v2-core",
         "tv-lib-exoplayer-v2-ui",
         "tv-lib-dagger-android",

@@ -24,9 +24,4 @@ public class DefaultTunerFlags implements TunerFlags {
     public boolean compiled() {
         return true;
     }
-
-    @Override
-    public boolean useExoplayerV2() {
-        return false;
-    }
 }

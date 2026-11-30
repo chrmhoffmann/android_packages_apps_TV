@@ -85,7 +85,6 @@ dependencies {
     implementation      'androidx.recyclerview:recyclerview-selection:1.0.0'
     implementation      'androidx.tvprovider:tvprovider:1.0.0'
 
-    implementation      'com.google.android.exoplayer:exoplayer:r1.5.16'
     implementation      'com.google.android.exoplayer:exoplayer-core:2.10.1'
     annotationProcessor 'com.google.auto.value:auto-value:1.5.3'
     implementation      'com.google.auto.value:auto-value:1.5.3'

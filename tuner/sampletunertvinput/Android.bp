@@ -54,7 +54,6 @@ android_app {
         "tv-guava-android-jar",
         "tv-javax-annotations-jar",
         "tv-lib-dagger",
-        "tv-lib-exoplayer",
         "tv-lib-exoplayer-v2-core",
         "tv-lib-dagger-android",
         "tv-test-common",

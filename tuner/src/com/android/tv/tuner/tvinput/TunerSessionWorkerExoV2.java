@@ -155,6 +155,11 @@ public class TunerSessionWorkerExoV2 implements
     // The following 3s is defined empirically. This should be larger than 2s considering video
     // key frame interval in the TS stream.
     private static final int PLAYBACK_STATE_CHANGED_WAITING_THRESHOLD_MS = 3000;
+    // Start-up buffering with a healthy stream (zap, decoder setup) is not a weak signal. Only
+    // report one when little data arrives, or when buffering goes on for much longer.
+    private static final int WEAK_SIGNAL_VIDEO_PACKETS_PER_SEC = 500;
+    private static final int WEAK_SIGNAL_AUDIO_PACKETS_PER_SEC = 100;
+    private static final int BUFFERING_STUCK_THRESHOLD_MS = 8000;
     private static final int PLAYBACK_RETRY_DELAY_MS = 5000;
     private static final int MAX_IMMEDIATE_RETRY_COUNT = 5;
     private static final long INVALID_TIME = -1;
@@ -224,6 +229,7 @@ public class TunerSessionWorkerExoV2 implements
     private final AudioCapabilitiesReceiverV2Wrapper mAudioCapabilitiesReceiver;
     private AudioCapabilities mAudioCapabilities;
     private long mLastLimitInBytes;
+    private long mLastLimitCheckTimeMs = INVALID_TIME;
     private final TvContentRatingCache mTvContentRatingCache = TvContentRatingCache.getInstance();
     private final TunerSessionExoV2 mSession;
     private final TunerSessionOverlay mTunerSessionOverlay;
@@ -538,6 +544,7 @@ public class TunerSessionWorkerExoV2 implements
         // There maybe some errors that finally raise ExoPlaybackException and will be handled here.
         // If we are playing live stream, retrying playback maybe helpful. But for recorded stream,
         // retrying playback is not helpful.
+        Log.w(TAG, "Player error, retrying playback", e);
         if (mChannel != null) {
             mHandler.obtainMessage(MSG_RETRY_PLAYBACK, System.identityHashCode(mPlayer))
                     .sendToTarget();
@@ -647,6 +654,7 @@ public class TunerSessionWorkerExoV2 implements
 
     @Override
     public void onDiskTooSlow() {
+        Log.w(TAG, "Disk too slow for the time-shift buffer; retrying without trickplay");
         mTrickplayDisabledByStorageIssue = true;
         sendMessage(MSG_RETRY_PLAYBACK, System.identityHashCode(mPlayer));
     }
@@ -1137,8 +1145,16 @@ public class TunerSessionWorkerExoV2 implements
         if (mPlayer == null) {
             return true;
         }
+        long seekPosMs = timeMs;
+        if (mRecordingId != null) {
+            // Don't seek past what has actually been written for an ongoing recording.
+            long systemBufferTime = System.currentTimeMillis() - SEEK_MARGIN_MS;
+            if (seekPosMs > systemBufferTime) {
+                seekPosMs = systemBufferTime;
+            }
+        }
         setTrickplayEnabledIfNeeded();
-        doTimeShiftSeekTo(timeMs);
+        doTimeShiftSeekTo(seekPosMs);
         return true;
     }
 
@@ -1240,7 +1256,21 @@ public class TunerSessionWorkerExoV2 implements
                 mBufferingStartTimeMs != INVALID_TIME
                         ? currentTime - mBufferingStartTimeMs
                         : mBufferingStartTimeMs;
-        boolean isBufferingTooLong = bufferingTimeMs > PLAYBACK_STATE_CHANGED_WAITING_THRESHOLD_MS;
+        long elapsedSinceLastCheckMs =
+                mLastLimitCheckTimeMs != INVALID_TIME
+                        ? Math.max(1, currentTime - mLastLimitCheckTimeMs)
+                        : CHECK_NO_SIGNAL_INITIAL_DELAY_MS;
+        long packetsPerSec =
+                (limitInBytes - mLastLimitInBytes) / TS_PACKET_SIZE * 1000
+                        / elapsedSinceLastCheckMs;
+        boolean isDataStarved =
+                packetsPerSec
+                        < (mChannel.hasVideo()
+                                ? WEAK_SIGNAL_VIDEO_PACKETS_PER_SEC
+                                : WEAK_SIGNAL_AUDIO_PACKETS_PER_SEC);
+        boolean isBufferingTooLong =
+                bufferingTimeMs > PLAYBACK_STATE_CHANGED_WAITING_THRESHOLD_MS
+                        && (isDataStarved || bufferingTimeMs > BUFFERING_STUCK_THRESHOLD_MS);
         boolean isWeakSignal =
                 source != null
                         && mChannel.getType() != Channel.TunerType.TYPE_FILE
@@ -1265,7 +1295,7 @@ public class TunerSessionWorkerExoV2 implements
                     "Notify weak signal due to signal check, "
                             + String.format(
                                     "packetsPerSec:%d, bufferingTimeMs:%d, videoFrameDrop:%d",
-                                    (limitInBytes - mLastLimitInBytes) / TS_PACKET_SIZE,
+                                    packetsPerSec,
                                     bufferingTimeMs,
                                     TunerDebug.getVideoFrameDrop()));
         } else if (!isWeakSignal && mReportedWeakSignal) {
@@ -1288,6 +1318,7 @@ public class TunerSessionWorkerExoV2 implements
             }
         }
         mLastLimitInBytes = limitInBytes;
+        mLastLimitCheckTimeMs = currentTime;
         mHandler.sendEmptyMessageDelayed(MSG_CHECK_SIGNAL, CHECK_NO_SIGNAL_PERIOD_MS);
         return true;
     }
@@ -1426,7 +1457,7 @@ public class TunerSessionWorkerExoV2 implements
                                     mTrickplayBufferDir,
                                     1024L * 1024 * mMaxTrickplayBufferSizeMb));
         }
-        MpegTsPlayerV2 player = new MpegTsPlayerV2(mContext,this);
+        MpegTsPlayerV2 player = new MpegTsPlayerV2(mContext, capabilities, this);
         player.setVideoEventListener(this);
         player.setCaptionServiceNumber(
                 mCaptionTrack != null
@@ -1644,6 +1675,11 @@ public class TunerSessionWorkerExoV2 implements
             mChannelDataManager.removeAllCallbacksAndMessages();
         }
         if (mPlayer != null) {
+            // Return the tuner first; otherwise the next tune finds no free DVB device.
+            TsDataSource source = mPlayer.getDataSource();
+            if (source != null) {
+                mSourceManager.releaseDataSource(source);
+            }
             mPlayer.setPlayWhenReady(false);
             mPlayer.release();
             mPlayer = null;
@@ -1654,6 +1690,7 @@ public class TunerSessionWorkerExoV2 implements
             mBufferingStartTimeMs = INVALID_TIME;
             mReadyStartTimeMs = INVALID_TIME;
             mLastLimitInBytes = 0L;
+            mLastLimitCheckTimeMs = INVALID_TIME;
             mTunerSessionOverlay.sendUiMessage(TunerSessionOverlay.MSG_UI_HIDE_AUDIO_UNPLAYABLE);
             mSession.notifyTimeShiftStatusChanged(TvInputManager.TIME_SHIFT_STATUS_UNAVAILABLE);
         }

@@ -22,7 +22,6 @@ import android.os.Message;
 import android.util.Log;
 import android.view.View;
 
-import com.android.tv.common.flags.TunerFlags;
 import com.android.tv.tuner.data.Cea708Data.CaptionEvent;
 import com.android.tv.tuner.data.Cea708Data.CaptionPenAttr;
 import com.android.tv.tuner.data.Cea708Data.CaptionPenColor;
@@ -67,7 +66,6 @@ public class CaptionTrackRenderer implements Handler.Callback {
 
     private final CaptionLayout mCaptionLayout;
     private final CaptionWindowLayout.Factory mCaptionWindowLayoutFactory;
-    private final TunerFlags mTunerFlags;
     private boolean mIsDelayed = false;
     private CaptionWindowLayout mCurrentWindowLayout;
     private final CaptionWindowLayout[] mCaptionWindowLayouts =
@@ -88,12 +86,10 @@ public class CaptionTrackRenderer implements Handler.Callback {
     @AutoFactory(implementing = Factory.class)
     public CaptionTrackRenderer(
             CaptionLayout captionLayout,
-            @Provided CaptionWindowLayout.Factory captionWindowLayoutFactory,
-            @Provided TunerFlags tunerFlags) {
+            @Provided CaptionWindowLayout.Factory captionWindowLayoutFactory) {
         mCaptionLayout = captionLayout;
         mHandler = new Handler(Looper.getMainLooper(), this);
         mCaptionWindowLayoutFactory = captionWindowLayoutFactory;
-        mTunerFlags = tunerFlags;
     }
 
     @Override
@@ -137,11 +133,7 @@ public class CaptionTrackRenderer implements Handler.Callback {
         }
         switch (event.type) {
             case Cea708Parser.CAPTION_EMIT_TYPE_BUFFER:
-                if (mTunerFlags.useExoplayerV2()) {
-                    sendCuesToCurrentWindow((List<Cue>) event.obj);
-                } else {
-                    sendBufferToCurrentWindow((String) event.obj);
-                }
+                sendCuesToCurrentWindow((List<Cue>) event.obj);
                 break;
             case Cea708Parser.CAPTION_EMIT_TYPE_CONTROL:
                 sendControlToCurrentWindow((char) event.obj);
@@ -343,15 +335,6 @@ public class CaptionTrackRenderer implements Handler.Callback {
     private  void sendCuesToCurrentWindow(List<Cue> cues){
         if (mCurrentWindowLayout != null) {
             mCurrentWindowLayout.setCues(cues);
-            mHandler.removeMessages(MSG_CAPTION_CLEAR);
-            mHandler.sendMessageDelayed(
-                    mHandler.obtainMessage(MSG_CAPTION_CLEAR), CAPTION_CLEAR_INTERVAL_MS);
-        }
-    }
-
-    private void sendBufferToCurrentWindow(String buffer) {
-        if (mCurrentWindowLayout != null) {
-            mCurrentWindowLayout.sendBuffer(buffer);
             mHandler.removeMessages(MSG_CAPTION_CLEAR);
             mHandler.sendMessageDelayed(
                     mHandler.obtainMessage(MSG_CAPTION_CLEAR), CAPTION_CLEAR_INTERVAL_MS);
