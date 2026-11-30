@@ -16,6 +16,10 @@
 package com.android.tv.modules;
 
 import android.content.Context;
+import dagger.multibindings.IntoMap;
+import dagger.multibindings.ClassKey;
+import dagger.MembersInjector;
+import com.android.tv.common.dagger.android.AndroidInjector;
 
 import com.android.tv.MainActivity;
 import com.android.tv.SetupPassthroughActivity;
@@ -53,7 +57,6 @@ import com.android.tv.util.TvInputManagerHelper;
 import dagger.Binds;
 import dagger.Module;
 import dagger.Provides;
-import dagger.android.ContributesAndroidInjector;
 
 import com.android.tv.common.flags.LegacyFlags;
 
@@ -137,9 +140,19 @@ public abstract class TvApplicationModule {
     @Binds
     abstract MenuRowFactory.Factory menuRowFactoryFactory(MenuRowFactoryFactory impl);
 
-    @ContributesAndroidInjector
-    abstract PinDialogFragment contributesPinDialogFragment();
+    @Provides
+    @IntoMap
+    @ClassKey(PinDialogFragment.class)
+    static AndroidInjector<Object> contributesPinDialogFragment(
+            MembersInjector<PinDialogFragment> injector) {
+        return AndroidInjector.of(injector);
+    }
 
-    @ContributesAndroidInjector
-    abstract EpgFetchService contributesEpgFetchService();
+    @Provides
+    @IntoMap
+    @ClassKey(EpgFetchService.class)
+    static AndroidInjector<Object> contributesEpgFetchService(
+            MembersInjector<EpgFetchService> injector) {
+        return AndroidInjector.of(injector);
+    }
 }

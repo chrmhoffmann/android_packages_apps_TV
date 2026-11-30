@@ -17,6 +17,10 @@
 package com.android.tv;
 
 import static com.android.tv.common.feature.SystemAppFeature.SYSTEM_APP_FEATURE;
+import dagger.multibindings.IntoMap;
+import dagger.multibindings.ClassKey;
+import dagger.Provides;
+import dagger.MembersInjector;
 
 import android.app.PendingIntent;
 import android.app.PictureInPictureParams;
@@ -167,11 +171,10 @@ import com.android.tv.util.images.ImageCache;
 
 import com.google.common.base.Optional;
 
-import dagger.android.AndroidInjection;
-import dagger.android.AndroidInjector;
-import dagger.android.ContributesAndroidInjector;
-import dagger.android.DispatchingAndroidInjector;
-import dagger.android.HasAndroidInjector;
+import com.android.tv.common.dagger.android.AndroidInjection;
+import com.android.tv.common.dagger.android.AndroidInjector;
+import com.android.tv.common.dagger.android.DispatchingAndroidInjector;
+import com.android.tv.common.dagger.android.HasAndroidInjector;
 
 import com.android.tv.common.flags.BackendKnobsFlags;
 import com.android.tv.common.flags.LegacyFlags;
@@ -3010,28 +3013,68 @@ public class MainActivity extends FragmentActivity
     /** Exports {@link MainActivity} for Dagger codegen to create the appropriate injector. */
     @dagger.Module
     public abstract static class Module {
-        @ContributesAndroidInjector
-        abstract MainActivity contributesMainActivityActivityInjector();
+        @Provides
+        @IntoMap
+        @ClassKey(MainActivity.class)
+        static AndroidInjector<Object> contributesMainActivityActivityInjector(
+                MembersInjector<MainActivity> injector) {
+            return AndroidInjector.of(injector);
+        }
 
-        @ContributesAndroidInjector
-        abstract DeveloperOptionFragment contributesDeveloperOptionFragment();
+        @Provides
+        @IntoMap
+        @ClassKey(DeveloperOptionFragment.class)
+        static AndroidInjector<Object> contributesDeveloperOptionFragment(
+                MembersInjector<DeveloperOptionFragment> injector) {
+            return AndroidInjector.of(injector);
+        }
 
-        @ContributesAndroidInjector
-        abstract RatingsFragment contributesRatingsFragment();
+        @Provides
+        @IntoMap
+        @ClassKey(RatingsFragment.class)
+        static AndroidInjector<Object> contributesRatingsFragment(
+                MembersInjector<RatingsFragment> injector) {
+            return AndroidInjector.of(injector);
+        }
 
-        @ContributesAndroidInjector
-        abstract ProgramItemView contributesProgramItemView();
+        @Provides
+        @IntoMap
+        @ClassKey(ProgramItemView.class)
+        static AndroidInjector<Object> contributesProgramItemView(
+                MembersInjector<ProgramItemView> injector) {
+            return AndroidInjector.of(injector);
+        }
 
-        @ContributesAndroidInjector
-        abstract DvrAlreadyRecordedFragment contributesDvrAlreadyRecordedFragment();
+        @Provides
+        @IntoMap
+        @ClassKey(DvrAlreadyRecordedFragment.class)
+        static AndroidInjector<Object> contributesDvrAlreadyRecordedFragment(
+                MembersInjector<DvrAlreadyRecordedFragment> injector) {
+            return AndroidInjector.of(injector);
+        }
 
-        @ContributesAndroidInjector
-        abstract DvrAlreadyScheduledFragment contributesDvrAlreadyScheduledFragment();
+        @Provides
+        @IntoMap
+        @ClassKey(DvrAlreadyScheduledFragment.class)
+        static AndroidInjector<Object> contributesDvrAlreadyScheduledFragment(
+                MembersInjector<DvrAlreadyScheduledFragment> injector) {
+            return AndroidInjector.of(injector);
+        }
 
-        @ContributesAndroidInjector
-        abstract DvrScheduleFragment contributesDvrScheduleFragment();
+        @Provides
+        @IntoMap
+        @ClassKey(DvrScheduleFragment.class)
+        static AndroidInjector<Object> contributesDvrScheduleFragment(
+                MembersInjector<DvrScheduleFragment> injector) {
+            return AndroidInjector.of(injector);
+        }
 
-        @ContributesAndroidInjector
-        abstract InteractiveAppDialogFragment contributesInteractiveAppDialogFragment();
+        @Provides
+        @IntoMap
+        @ClassKey(InteractiveAppDialogFragment.class)
+        static AndroidInjector<Object> contributesInteractiveAppDialogFragment(
+                MembersInjector<InteractiveAppDialogFragment> injector) {
+            return AndroidInjector.of(injector);
+        }
     }
 }

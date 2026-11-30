@@ -16,6 +16,9 @@
 package com.android.tv.guide;
 
 import static com.google.android.libraries.testing.truth.TextViewSubject.assertThat;
+import dagger.multibindings.IntoMap;
+import dagger.multibindings.ClassKey;
+import dagger.MembersInjector;
 
 import androidx.annotation.NonNull;
 import android.view.LayoutInflater;
@@ -38,11 +41,10 @@ import com.android.tv.testing.testdata.TestData;
 import dagger.Component;
 import dagger.Module;
 import dagger.Provides;
-import dagger.android.AndroidInjectionModule;
-import dagger.android.AndroidInjector;
-import dagger.android.ContributesAndroidInjector;
-import dagger.android.DispatchingAndroidInjector;
-import dagger.android.HasAndroidInjector;
+import com.android.tv.common.dagger.android.AndroidInjectionModule;
+import com.android.tv.common.dagger.android.AndroidInjector;
+import com.android.tv.common.dagger.android.DispatchingAndroidInjector;
+import com.android.tv.common.dagger.android.HasAndroidInjector;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -97,8 +99,13 @@ public class ProgramItemViewTest {
 
         @Module()
         public abstract static class Contributes {
-            @ContributesAndroidInjector
-            abstract ProgramItemView contributesProgramItemView();
+            @Provides
+            @IntoMap
+            @ClassKey(ProgramItemView.class)
+            static AndroidInjector<Object> contributesProgramItemView(
+                    MembersInjector<ProgramItemView> injector) {
+                return AndroidInjector.of(injector);
+            }
         }
 
         private final TestApp myTestApp;

@@ -77,8 +77,6 @@ dependencies {
     annotationProcessor 'com.google.auto.factory:auto-factory:1.0-beta7'
     implementation      'com.google.auto.factory:auto-factory:1.0-beta7'
     implementation      'com.google.dagger:dagger:2.23'
-    implementation      'com.google.dagger:dagger-android:2.23'
-    annotationProcessor 'com.google.dagger:dagger-android-processor:2.23'
     annotationProcessor 'com.google.dagger:dagger-compiler:2.23'
     implementation      'com.google.guava:guava:28.1-jre'
     implementation      'com.google.protobuf:protobuf-javalite:3.11.0'

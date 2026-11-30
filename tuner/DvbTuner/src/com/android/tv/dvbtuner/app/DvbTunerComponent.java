@@ -16,8 +16,8 @@
 package com.android.tv.dvbtuner.app;
 
 import dagger.Component;
-import dagger.android.AndroidInjectionModule;
-import dagger.android.AndroidInjector;
+import com.android.tv.common.dagger.android.AndroidInjectionModule;
+import com.android.tv.common.dagger.android.AndroidInjector;
 import javax.inject.Singleton;
 
 /** Dagger component for {@link DvbTuner}. */

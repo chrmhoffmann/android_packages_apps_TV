@@ -17,6 +17,11 @@
 package com.android.tv.setup;
 
 import android.app.Activity;
+import dagger.multibindings.IntoMap;
+import dagger.multibindings.ClassKey;
+import dagger.Provides;
+import dagger.MembersInjector;
+import com.android.tv.common.dagger.android.AndroidInjector;
 import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.Intent;
@@ -39,8 +44,7 @@ import com.android.tv.util.OnboardingUtils;
 import com.android.tv.util.SetupUtils;
 import com.android.tv.util.TvInputManagerHelper;
 
-import dagger.android.AndroidInjection;
-import dagger.android.ContributesAndroidInjector;
+import com.android.tv.common.dagger.android.AndroidInjection;
 
 import com.android.tv.common.flags.UiFlags;
 
@@ -152,7 +156,12 @@ public class SystemSetupActivity extends SetupActivity {
      */
     @dagger.Module
     public abstract static class Module {
-        @ContributesAndroidInjector
-        abstract SystemSetupActivity contributeSystemSetupActivity();
+        @Provides
+        @IntoMap
+        @ClassKey(SystemSetupActivity.class)
+        static AndroidInjector<Object> contributeSystemSetupActivity(
+                MembersInjector<SystemSetupActivity> injector) {
+            return AndroidInjector.of(injector);
+        }
     }
 }

@@ -34,7 +34,7 @@ import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import com.google.common.cache.RemovalListener;
 
-import dagger.android.AndroidInjection;
+import com.android.tv.common.dagger.android.AndroidInjection;
 
 import java.util.Collections;
 import java.util.Set;

@@ -52,7 +52,7 @@ import com.android.tv.guide.ProgramManager.TableEntry;
 import com.android.tv.util.ToastUtils;
 import com.android.tv.util.Utils;
 
-import dagger.android.HasAndroidInjector;
+import com.android.tv.common.dagger.android.HasAndroidInjector;
 
 import java.lang.reflect.InvocationTargetException;
 import java.util.concurrent.TimeUnit;

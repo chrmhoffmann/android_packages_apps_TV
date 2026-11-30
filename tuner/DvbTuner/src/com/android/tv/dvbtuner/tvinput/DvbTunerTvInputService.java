@@ -16,7 +16,11 @@
 package com.android.tv.dvbtuner.tvinput;
 
 import com.android.tv.tuner.tvinput.BaseTunerTvInputService;
-import dagger.android.ContributesAndroidInjector;
+import dagger.multibindings.IntoMap;
+import dagger.multibindings.ClassKey;
+import dagger.Provides;
+import dagger.MembersInjector;
+import com.android.tv.common.dagger.android.AndroidInjector;
 
 /** Sample DVB Tuner {@link android.media.tv.TvInputService}. */
 public class DvbTunerTvInputService extends BaseTunerTvInputService {
@@ -27,7 +31,12 @@ public class DvbTunerTvInputService extends BaseTunerTvInputService {
      */
     @dagger.Module
     public abstract static class Module {
-        @ContributesAndroidInjector
-        abstract DvbTunerTvInputService contributesDvbTunerTvInputServiceInjector();
+        @Provides
+        @IntoMap
+        @ClassKey(DvbTunerTvInputService.class)
+        static AndroidInjector<Object> contributesDvbTunerTvInputServiceInjector(
+                MembersInjector<DvbTunerTvInputService> injector) {
+            return AndroidInjector.of(injector);
+        }
     }
 }

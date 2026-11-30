@@ -17,6 +17,11 @@
 package com.android.tv.onboarding;
 
 import android.content.Context;
+import dagger.multibindings.IntoMap;
+import dagger.multibindings.ClassKey;
+import dagger.Provides;
+import dagger.MembersInjector;
+import com.android.tv.common.dagger.android.AndroidInjector;
 import android.graphics.Typeface;
 import android.media.tv.TvInputInfo;
 import android.media.tv.TvInputManager.TvInputCallback;
@@ -47,7 +52,6 @@ import com.android.tv.util.TvInputManagerHelper;
 
 import com.google.common.base.Optional;
 
-import dagger.android.ContributesAndroidInjector;
 
 import com.android.tv.common.flags.UiFlags;
 
@@ -427,8 +431,13 @@ public class SetupSourcesFragment extends SetupMultiPaneFragment {
          */
         @dagger.Module
         public abstract static class Module {
-            @ContributesAndroidInjector
-            abstract ContentFragment contributesContentFragment();
+            @Provides
+            @IntoMap
+            @ClassKey(ContentFragment.class)
+            static AndroidInjector<Object> contributesContentFragment(
+                    MembersInjector<ContentFragment> injector) {
+                return AndroidInjector.of(injector);
+            }
         }
     }
 }

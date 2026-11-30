@@ -32,7 +32,7 @@ import com.android.tv.tunerinputcontroller.BuiltInTunerManager;
 
 import com.google.common.base.Optional;
 
-import dagger.android.AndroidInjector;
+import com.android.tv.common.dagger.android.AndroidInjector;
 
 import javax.inject.Inject;
 

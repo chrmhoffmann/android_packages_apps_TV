@@ -17,6 +17,11 @@
 package com.android.tv.search;
 
 import android.app.SearchManager;
+import dagger.multibindings.IntoMap;
+import dagger.multibindings.ClassKey;
+import dagger.Provides;
+import dagger.MembersInjector;
+import com.android.tv.common.dagger.android.AndroidInjector;
 import android.content.ContentProvider;
 import android.content.ContentValues;
 import android.database.Cursor;
@@ -41,8 +46,7 @@ import com.android.tv.util.TvUriMatcher;
 
 import com.google.auto.value.AutoValue;
 
-import dagger.android.AndroidInjection;
-import dagger.android.ContributesAndroidInjector;
+import com.android.tv.common.dagger.android.AndroidInjection;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -234,8 +238,13 @@ public class LocalSearchProvider extends ContentProvider {
     /** Module for {@link LocalSearchProvider} */
     @dagger.Module
     public abstract static class Module {
-        @ContributesAndroidInjector
-        abstract LocalSearchProvider contributesLocalSearchProviderInjector();
+        @Provides
+        @IntoMap
+        @ClassKey(LocalSearchProvider.class)
+        static AndroidInjector<Object> contributesLocalSearchProviderInjector(
+                MembersInjector<LocalSearchProvider> injector) {
+            return AndroidInjector.of(injector);
+        }
     }
 
     /** A placeholder to a search result. */

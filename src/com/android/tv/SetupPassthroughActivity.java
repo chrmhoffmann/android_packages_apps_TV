@@ -17,6 +17,11 @@
 package com.android.tv;
 
 import android.app.Activity;
+import dagger.multibindings.IntoMap;
+import dagger.multibindings.ClassKey;
+import dagger.Provides;
+import dagger.MembersInjector;
+import com.android.tv.common.dagger.android.AndroidInjector;
 import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.Intent;
@@ -41,8 +46,7 @@ import com.android.tv.util.Utils;
 
 import com.google.android.tv.partner.support.EpgContract;
 
-import dagger.android.AndroidInjection;
-import dagger.android.ContributesAndroidInjector;
+import com.android.tv.common.dagger.android.AndroidInjection;
 
 import java.util.concurrent.TimeUnit;
 
@@ -281,7 +285,12 @@ public class SetupPassthroughActivity extends Activity {
     /** Exports {@link MainActivity} for Dagger codegen to create the appropriate injector. */
     @dagger.Module
     public abstract static class Module {
-        @ContributesAndroidInjector
-        abstract SetupPassthroughActivity contributesSetupPassthroughActivity();
+        @Provides
+        @IntoMap
+        @ClassKey(SetupPassthroughActivity.class)
+        static AndroidInjector<Object> contributesSetupPassthroughActivity(
+                MembersInjector<SetupPassthroughActivity> injector) {
+            return AndroidInjector.of(injector);
+        }
     }
 }

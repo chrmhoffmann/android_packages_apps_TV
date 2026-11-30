@@ -19,10 +19,10 @@ package com.android.tv.common.dagger;
 import android.os.Bundle;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.FragmentActivity;
-import dagger.android.AndroidInjection;
-import dagger.android.AndroidInjector;
-import dagger.android.DispatchingAndroidInjector;
-import dagger.android.HasAndroidInjector;
+import com.android.tv.common.dagger.android.AndroidInjection;
+import com.android.tv.common.dagger.android.AndroidInjector;
+import com.android.tv.common.dagger.android.DispatchingAndroidInjector;
+import com.android.tv.common.dagger.android.HasAndroidInjector;
 import javax.inject.Inject;
 
 /** An {@link FragmentActivity} that injects its members and provides fragment injectors. */

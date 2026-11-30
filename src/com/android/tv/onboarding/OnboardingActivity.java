@@ -17,6 +17,11 @@
 package com.android.tv.onboarding;
 
 import android.content.ActivityNotFoundException;
+import dagger.multibindings.IntoMap;
+import dagger.multibindings.ClassKey;
+import dagger.Provides;
+import dagger.MembersInjector;
+import com.android.tv.common.dagger.android.AndroidInjector;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -42,8 +47,7 @@ import com.android.tv.util.OnboardingUtils;
 import com.android.tv.util.SetupUtils;
 import com.android.tv.util.TvInputManagerHelper;
 
-import dagger.android.AndroidInjection;
-import dagger.android.ContributesAndroidInjector;
+import com.android.tv.common.dagger.android.AndroidInjection;
 
 import com.android.tv.common.flags.UiFlags;
 
@@ -250,7 +254,12 @@ public class OnboardingActivity extends SetupActivity {
     /** Exports {@link OnboardingActivity} for Dagger codegen to create the appropriate injector. */
     @dagger.Module
     public abstract static class Module {
-        @ContributesAndroidInjector
-        abstract OnboardingActivity contributeOnboardingActivityInjector();
+        @Provides
+        @IntoMap
+        @ClassKey(OnboardingActivity.class)
+        static AndroidInjector<Object> contributeOnboardingActivityInjector(
+                MembersInjector<OnboardingActivity> injector) {
+            return AndroidInjector.of(injector);
+        }
     }
 }

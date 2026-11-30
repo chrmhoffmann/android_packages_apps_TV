@@ -125,6 +125,8 @@ java_import_host {
         "m2/dagger-compiler-2.23.jar",
         "m2/dagger-producers-2.23.jar",
         "m2/dagger-spi-2.23.jar",
+        // Previously only on the processor path via the dagger-android processor.
+        "m2/protobuf-java-3.7.0.jar",
     ],
 }
 
@@ -140,6 +142,8 @@ java_plugin {
     static_libs: [
         "tv-lib-dagger-compiler-import",
         "tv-guava-jre-jar",
+        // Previously only on the processor path via the dagger-android processor.
+        "tv-guava-failureaccess-jar",
         "tv-javapoet-jar",
         "jsr330",
         "tv-lib-dagger",

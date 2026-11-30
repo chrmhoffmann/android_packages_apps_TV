@@ -17,6 +17,11 @@
 package com.android.tv.ui;
 
 import android.content.pm.PackageManager;
+import dagger.multibindings.IntoMap;
+import dagger.multibindings.ClassKey;
+import dagger.Provides;
+import dagger.MembersInjector;
+import com.android.tv.common.dagger.android.AndroidInjector;
 import android.os.Bundle;
 import android.os.Parcelable;
 import androidx.annotation.NonNull;
@@ -35,7 +40,6 @@ import com.android.tv.dvr.ui.browse.CurrentRecordingDetailsFragment;
 import com.android.tv.dvr.ui.browse.RecordedProgramDetailsFragment;
 import com.android.tv.dvr.ui.browse.ScheduledRecordingDetailsFragment;
 import com.android.tv.dvr.ui.browse.SeriesRecordingDetailsFragment;
-import dagger.android.ContributesAndroidInjector;
 
 /** Activity to show details view. */
 public class DetailsActivity extends DaggerFragmentActivity
@@ -188,14 +192,28 @@ public class DetailsActivity extends DaggerFragmentActivity
     /** Exports {@link FragmentActivity} for Dagger codegen to create the appropriate injector. */
     @dagger.Module
     public abstract static class Module {
-        @ContributesAndroidInjector
-        abstract DetailsActivity contributesDetailsActivityInjector();
+        @Provides
+        @IntoMap
+        @ClassKey(DetailsActivity.class)
+        static AndroidInjector<Object> contributesDetailsActivityInjector(
+                MembersInjector<DetailsActivity> injector) {
+            return AndroidInjector.of(injector);
+        }
 
-        @ContributesAndroidInjector
-        abstract CurrentRecordingDetailsFragment
-                contributesCurrentRecordingDetailsFragmentInjector();
+        @Provides
+        @IntoMap
+        @ClassKey(CurrentRecordingDetailsFragment.class)
+        static AndroidInjector<Object> contributesCurrentRecordingDetailsFragmentInjector(
+                MembersInjector<CurrentRecordingDetailsFragment> injector) {
+            return AndroidInjector.of(injector);
+        }
 
-        @ContributesAndroidInjector
-        abstract ProgramDetailsFragment contributesProgramDetailsFragmentInjector();
+        @Provides
+        @IntoMap
+        @ClassKey(ProgramDetailsFragment.class)
+        static AndroidInjector<Object> contributesProgramDetailsFragmentInjector(
+                MembersInjector<ProgramDetailsFragment> injector) {
+            return AndroidInjector.of(injector);
+        }
     }
 }

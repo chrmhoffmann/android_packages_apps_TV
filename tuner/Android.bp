@@ -47,12 +47,10 @@ android_library {
         "tv-lib-dagger",
         "tv-lib-exoplayer-v2-core",
         "tv-lib-exoplayer-v2-ui",
-        "tv-lib-dagger-android",
     ],
     plugins: [
         "tv-auto-value",
         "tv-auto-factory",
-        "tv-lib-dagger-android-processor",
         "tv-lib-dagger-compiler",
     ],
 }

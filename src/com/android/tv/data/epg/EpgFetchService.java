@@ -22,7 +22,7 @@ import android.app.job.JobService;
 import com.android.tv.Starter;
 import com.android.tv.data.ChannelDataManager;
 
-import dagger.android.AndroidInjection;
+import com.android.tv.common.dagger.android.AndroidInjection;
 
 import javax.inject.Inject;
 

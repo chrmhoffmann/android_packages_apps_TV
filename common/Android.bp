@@ -55,13 +55,11 @@ android_library {
         "jsr330",
         "tv-lib-dagger",
         "tv-lib-exoplayer-v2-core",
-        "tv-lib-dagger-android",
     ],
 
     plugins: [
         "tv-auto-value",
         "tv-auto-factory",
-        "tv-lib-dagger-android-processor",
         "tv-lib-dagger-compiler",
     ],
 

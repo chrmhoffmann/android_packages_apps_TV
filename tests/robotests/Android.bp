@@ -37,12 +37,10 @@ android_robolectric_test {
         "androidx.leanback_leanback",
         "androidx.test.core",
         "androidx.test.ext.truth",
-        "tv-lib-dagger-android",
         "tv-test-common",
         "tv-test-common-robo",
     ],
     plugins: [
-        "tv-lib-dagger-android-processor",
         "tv-lib-dagger-compiler",
     ],
     instrumentation_for: "LiveTv",

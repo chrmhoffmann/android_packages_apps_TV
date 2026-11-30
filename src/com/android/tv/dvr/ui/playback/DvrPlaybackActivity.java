@@ -17,6 +17,11 @@
 package com.android.tv.dvr.ui.playback;
 
 import android.content.ContentUris;
+import dagger.multibindings.IntoMap;
+import dagger.multibindings.ClassKey;
+import dagger.Provides;
+import dagger.MembersInjector;
+import com.android.tv.common.dagger.android.AndroidInjector;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.net.Uri;
@@ -28,7 +33,6 @@ import com.android.tv.common.dagger.DaggerFragmentActivity;
 import com.android.tv.dialog.PinDialogFragment.OnPinCheckedListener;
 import com.android.tv.dvr.data.RecordedProgram;
 import com.android.tv.util.Utils;
-import dagger.android.ContributesAndroidInjector;
 
 /** Activity to play a {@link RecordedProgram}. */
 public class DvrPlaybackActivity extends DaggerFragmentActivity implements OnPinCheckedListener {
@@ -93,10 +97,20 @@ public class DvrPlaybackActivity extends DaggerFragmentActivity implements OnPin
      */
     @dagger.Module
     public abstract static class Module {
-        @ContributesAndroidInjector
-        abstract DvrPlaybackActivity contributesDvrPlaybackActivity();
+        @Provides
+        @IntoMap
+        @ClassKey(DvrPlaybackActivity.class)
+        static AndroidInjector<Object> contributesDvrPlaybackActivity(
+                MembersInjector<DvrPlaybackActivity> injector) {
+            return AndroidInjector.of(injector);
+        }
 
-        @ContributesAndroidInjector
-        abstract DvrPlaybackOverlayFragment contributesDvrPlaybackOverlayFragment();
+        @Provides
+        @IntoMap
+        @ClassKey(DvrPlaybackOverlayFragment.class)
+        static AndroidInjector<Object> contributesDvrPlaybackOverlayFragment(
+                MembersInjector<DvrPlaybackOverlayFragment> injector) {
+            return AndroidInjector.of(injector);
+        }
     }
 }

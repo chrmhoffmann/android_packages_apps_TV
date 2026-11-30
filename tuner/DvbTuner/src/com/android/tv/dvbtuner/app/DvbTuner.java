@@ -25,7 +25,7 @@ import com.android.tv.common.singletons.HasSingletons;
 import com.android.tv.dvbtuner.singletons.DvbSingletons;
 import com.android.tv.dvbtuner.tvinput.DvbTunerTvInputService;
 
-import dagger.android.AndroidInjector;
+import com.android.tv.common.dagger.android.AndroidInjector;
 
 import com.android.tv.common.flags.CloudEpgFlags;
 

@@ -43,10 +43,10 @@ import com.android.tv.testing.robo.ContentProviders;
 import dagger.Component;
 import dagger.Module;
 import dagger.Provides;
-import dagger.android.AndroidInjectionModule;
-import dagger.android.AndroidInjector;
-import dagger.android.DispatchingAndroidInjector;
-import dagger.android.HasAndroidInjector;
+import com.android.tv.common.dagger.android.AndroidInjectionModule;
+import com.android.tv.common.dagger.android.AndroidInjector;
+import com.android.tv.common.dagger.android.DispatchingAndroidInjector;
+import com.android.tv.common.dagger.android.HasAndroidInjector;
 
 import org.junit.Before;
 import org.junit.Test;

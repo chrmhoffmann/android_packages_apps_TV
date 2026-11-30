@@ -34,7 +34,6 @@ android_robolectric_test {
         "tv-test-common-robo",
     ],
     plugins: [
-        "tv-lib-dagger-android-processor",
         "tv-lib-dagger-compiler",
     ],
     instrumentation_for: "LiveTv",

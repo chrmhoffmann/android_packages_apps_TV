@@ -17,6 +17,11 @@
 package com.android.tv.dvbtuner.setup;
 
 import androidx.fragment.app.FragmentManager;
+import dagger.multibindings.IntoMap;
+import dagger.multibindings.ClassKey;
+import dagger.Provides;
+import dagger.MembersInjector;
+import com.android.tv.common.dagger.android.AndroidInjector;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Intent;
@@ -53,7 +58,6 @@ import com.google.android.tv.partner.support.EpgInputs;
 import com.google.android.tv.partner.support.Lineup;
 import com.google.android.tv.partner.support.Lineups;
 import com.google.android.tv.partner.support.TunerSetupUtils;
-import dagger.android.ContributesAndroidInjector;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -481,8 +485,13 @@ public class DvbTunerSetupActivity extends BaseTunerSetupActivity {
      */
     @dagger.Module
     public abstract static class Module {
-        @ContributesAndroidInjector
-        abstract DvbTunerSetupActivity contributeDvbTunerSetupActivityInjector();
+        @Provides
+        @IntoMap
+        @ClassKey(DvbTunerSetupActivity.class)
+        static AndroidInjector<Object> contributeDvbTunerSetupActivityInjector(
+                MembersInjector<DvbTunerSetupActivity> injector) {
+            return AndroidInjector.of(injector);
+        }
     }
 
     private class QueryEpgInputTask extends BackgroundTask<Void, Void, EpgInput> {

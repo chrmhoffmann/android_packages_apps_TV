@@ -16,10 +16,14 @@
 
 package com.android.tv.common;
 
+import android.app.Application;
 import android.content.Context;
 import android.os.StrictMode;
 import androidx.annotation.VisibleForTesting;
 
+import com.android.tv.common.dagger.android.AndroidInjector;
+import com.android.tv.common.dagger.android.DispatchingAndroidInjector;
+import com.android.tv.common.dagger.android.HasAndroidInjector;
 import com.android.tv.common.dev.DeveloperPreferences;
 import com.android.tv.common.feature.CommonFeatures;
 import com.android.tv.common.recording.RecordingStorageStatusManager;
@@ -28,12 +32,14 @@ import com.android.tv.common.util.CommonUtils;
 import com.android.tv.common.util.Debug;
 
 import dagger.Lazy;
-import dagger.android.DaggerApplication;
 
 import javax.inject.Inject;
 
 /** The base application class for TV applications. */
-public abstract class BaseApplication extends DaggerApplication implements BaseSingletons {
+public abstract class BaseApplication extends Application
+        implements BaseSingletons, HasAndroidInjector {
+    @Inject DispatchingAndroidInjector<Object> mAndroidInjector;
+    private volatile boolean mInjected;
     @Inject Lazy<RecordingStorageStatusManager> mRecordingStorageStatusManager;
 
     /**
@@ -52,9 +58,13 @@ public abstract class BaseApplication extends DaggerApplication implements BaseS
         return sSingletons;
     }
 
+    /** Returns the application component, which injects this application. */
+    protected abstract AndroidInjector<? extends BaseApplication> applicationInjector();
+
     @Override
     public void onCreate() {
         super.onCreate();
+        injectIfNecessary();
         Debug.getTimer(Debug.TAG_START_UP_TIMER).start();
         Debug.getTimer(Debug.TAG_START_UP_TIMER)
                 .log("Start " + this.getClass().getSimpleName() + ".onCreate");
@@ -84,6 +94,29 @@ public abstract class BaseApplication extends DaggerApplication implements BaseS
         }
         if (CommonFeatures.DVR.isEnabled(this)) {
             getRecordingStorageStatusManager();
+        }
+    }
+
+    @Override
+    public AndroidInjector<Object> androidInjector() {
+        // Content providers are created and injected before Application#onCreate().
+        injectIfNecessary();
+        return mAndroidInjector;
+    }
+
+    @SuppressWarnings("unchecked")
+    private void injectIfNecessary() {
+        if (!mInjected) {
+            synchronized (this) {
+                if (!mInjected) {
+                    ((AndroidInjector<BaseApplication>) applicationInjector()).inject(this);
+                    if (mAndroidInjector == null) {
+                        throw new IllegalStateException(
+                                "The application component did not inject " + getClass());
+                    }
+                    mInjected = true;
+                }
+            }
         }
     }
 

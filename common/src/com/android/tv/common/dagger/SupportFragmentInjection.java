@@ -18,8 +18,8 @@ package com.android.tv.common.dagger;
 
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
-import dagger.android.AndroidInjector;
-import dagger.android.HasAndroidInjector;
+import com.android.tv.common.dagger.android.AndroidInjector;
+import com.android.tv.common.dagger.android.HasAndroidInjector;
 import dagger.internal.Preconditions;
 
 /** Injects dependencies into AndroidX {@link Fragment} instances using Dagger's {@link HasAndroidInjector}. */

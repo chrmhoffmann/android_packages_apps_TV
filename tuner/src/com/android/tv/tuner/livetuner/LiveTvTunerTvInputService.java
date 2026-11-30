@@ -17,7 +17,11 @@
 package com.android.tv.tuner.livetuner;
 
 import com.android.tv.tuner.tvinput.BaseTunerTvInputService;
-import dagger.android.ContributesAndroidInjector;
+import dagger.multibindings.IntoMap;
+import dagger.multibindings.ClassKey;
+import dagger.Provides;
+import dagger.MembersInjector;
+import com.android.tv.common.dagger.android.AndroidInjector;
 
 /** Live TV embedded tuner. */
 public class LiveTvTunerTvInputService extends BaseTunerTvInputService {
@@ -28,7 +32,12 @@ public class LiveTvTunerTvInputService extends BaseTunerTvInputService {
      */
     @dagger.Module
     public abstract static class Module {
-        @ContributesAndroidInjector
-        abstract LiveTvTunerTvInputService contributesLiveTvTunerTvInputServiceInjector();
+        @Provides
+        @IntoMap
+        @ClassKey(LiveTvTunerTvInputService.class)
+        static AndroidInjector<Object> contributesLiveTvTunerTvInputServiceInjector(
+                MembersInjector<LiveTvTunerTvInputService> injector) {
+            return AndroidInjector.of(injector);
+        }
     }
 }

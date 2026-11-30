@@ -25,7 +25,7 @@ import com.android.tv.common.singletons.HasSingletons;
 import com.android.tv.tuner.sample.network.singletons.SampleNetworkSingletons;
 import com.android.tv.tuner.sample.network.tvinput.SampleNetworkTunerTvInputService;
 
-import dagger.android.AndroidInjector;
+import com.android.tv.common.dagger.android.AndroidInjector;
 
 import com.android.tv.common.flags.CloudEpgFlags;
 
