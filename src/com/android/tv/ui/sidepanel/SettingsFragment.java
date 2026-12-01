@@ -16,15 +16,10 @@
 
 package com.android.tv.ui.sidepanel;
 
-import android.app.ApplicationErrorReport;
-import android.content.ComponentName;
-import android.content.Intent;
 import android.media.tv.TvInputInfo;
 import android.text.TextUtils;
 import android.view.View;
 import android.widget.Toast;
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import com.android.tv.MainActivity;
 import com.android.tv.R;
 import com.android.tv.TvApplication;
@@ -36,7 +31,6 @@ import com.android.tv.common.recording.RecordingStorageStatusManager;
 import com.android.tv.common.recording.RecordingStorageStatusManager.StorageVolumeInfo;
 import com.android.tv.common.util.PermissionUtils;
 import com.android.tv.dialog.PinDialogFragment;
-import com.android.tv.features.TvFeatures;
 import com.android.tv.license.LicenseSideFragment;
 import com.android.tv.license.Licenses;
 import com.android.tv.util.Utils;
@@ -46,12 +40,6 @@ import java.util.List;
 /** Shows TV app settings. */
 public class SettingsFragment extends SideFragment {
     private static final String TRACKER_LABEL = "settings";
-    private static final String FEEDBACK_PACKAGE = "com.google.android.feedback";
-    private static final String FEEDBACK_CLASS = "com.google.android.feedback.FeedbackActivity";
-
-    private final ActivityResultLauncher<Intent> mFeedbackLauncher =
-            registerForActivityResult(
-                    new ActivityResultContracts.StartActivityForResult(), result -> {});
 
     @Override
     protected String getTitle() {
@@ -193,20 +181,6 @@ public class SettingsFragment extends SideFragment {
                         }
                     });
         }
-        items.add(
-                new ActionItem(getString(R.string.settings_send_feedback)) {
-                    @Override
-                    protected void onSelected() {
-                        Intent intent = new Intent().setComponent(
-                                new ComponentName(FEEDBACK_PACKAGE, FEEDBACK_CLASS));
-                        ApplicationErrorReport report = new ApplicationErrorReport();
-                        report.packageName = report.processName = getContext().getPackageName();
-                        report.time = System.currentTimeMillis();
-                        report.type = ApplicationErrorReport.TYPE_NONE;
-                        intent.putExtra(Intent.EXTRA_BUG_REPORT, report);
-                        mFeedbackLauncher.launch(intent);
-                    }
-                });
         if (Licenses.hasLicenses(getContext())) {
             items.add(
                     new SubMenuItem(
@@ -215,21 +189,6 @@ public class SettingsFragment extends SideFragment {
                         @Override
                         protected SideFragment getFragment() {
                             return new LicenseSideFragment();
-                        }
-                    });
-        }
-
-        //Interactive Application Settings
-        if (TvFeatures.HAS_TIAF.isEnabled(getContext()))
-        {
-            items.add(
-                    new ActionItem(getString(R.string.interactive_app_settings)) {
-                        @Override
-                        protected void onSelected() {
-                            getMainActivity()
-                                    .getOverlayManager()
-                                    .getSideFragmentManager()
-                                    .show(new InteractiveAppSettingsFragment(), false);
                         }
                     });
         }
