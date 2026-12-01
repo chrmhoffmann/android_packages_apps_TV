@@ -38,7 +38,7 @@ public final class EpgInputWhiteList {
     private static final ImmutableSet<String> QA_DEV_INPUTS =
             ImmutableSet.of(
                     "com.example.partnersupportsampletvinput/.SampleTvInputService",
-                    "com.android.tv.tuner.sample.dvb/.tvinput.SampleDvbTunerTvInputService");
+                    "com.android.tv.dvbtuner/.tvinput.DvbTunerTvInputService");
     private final LegacyFlags mLegacyFlags;
 
     /** Returns the package portion of a inputId */

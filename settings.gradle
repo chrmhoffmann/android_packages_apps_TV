@@ -21,7 +21,7 @@
 
 include ':common'
 include ':tuner'
-include ':SampleDvbTuner'
-project(":SampleDvbTuner").projectDir = file("tuner/SampleDvbTuner")
+include ':DvbTuner'
+project(":DvbTuner").projectDir = file("tuner/DvbTuner")
 include ':SampleNetworkTuner'
 project(":SampleNetworkTuner").projectDir = file("tuner/SampleNetworkTuner")

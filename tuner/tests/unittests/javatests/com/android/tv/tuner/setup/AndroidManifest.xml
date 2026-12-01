@@ -22,7 +22,7 @@
 
     <instrumentation
         android:name="androidx.test.runner.AndroidJUnitRunner"
-        android:targetPackage="com.android.tv.tuner.sample.dvb" />
+        android:targetPackage="com.android.tv.dvbtuner" />
 
     <application android:label="TunerTvInputTests" >
         <uses-library android:name="android.test.runner" />
