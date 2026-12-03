@@ -2085,8 +2085,10 @@ public class MainActivity extends FragmentActivity
         }
         if (!mChannelTuner.isCurrentChannelPassthrough()) {
             switch (keyCode) {
+                // D-pad up/down walk the channel list like a list on screen: down goes to the
+                // next number. CH+/CH- keep their usual meaning.
                 case KeyEvent.KEYCODE_CHANNEL_UP:
-                case KeyEvent.KEYCODE_DPAD_UP:
+                case KeyEvent.KEYCODE_DPAD_DOWN:
                     if (event.getRepeatCount() == 0
                             && mChannelTuner.getBrowsableChannelCount() > 0) {
 
@@ -2094,7 +2096,7 @@ public class MainActivity extends FragmentActivity
                     }
                     return true;
                 case KeyEvent.KEYCODE_CHANNEL_DOWN:
-                case KeyEvent.KEYCODE_DPAD_DOWN:
+                case KeyEvent.KEYCODE_DPAD_UP:
                     if (event.getRepeatCount() == 0
                             && mChannelTuner.getBrowsableChannelCount() > 0) {
                         channelDownPressed();
