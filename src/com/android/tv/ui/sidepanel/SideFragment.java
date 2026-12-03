@@ -185,6 +185,11 @@ public abstract class SideFragment<T extends Item> extends Fragment implements H
         mAdapter.notifyDataSetChanged();
     }
 
+    /** Notifies that the item at {@code fromPosition} moved to {@code toPosition}. */
+    protected void notifyItemMoved(int fromPosition, int toPosition) {
+        mAdapter.notifyItemMoved(fromPosition, toPosition);
+    }
+
     /*
      * HACK: The following methods bypass the updating mechanism of RecyclerView.Adapter and
      * directly updates each item. This works around a bug in the base libraries where calling

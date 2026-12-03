@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ SPDX-FileCopyrightText: 2026 The LineageOS Project
+  ~ SPDX-License-Identifier: Apache-2.0
+  -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="horizontal"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingStart="@dimen/side_panel_padding_start"
+    android:paddingEnd="@dimen/side_panel_padding_end"
+    android:focusable="true"
+    android:background="?android:attr/selectableItemBackground" >
+
+    <ImageView
+        android:id="@+id/reorder_icon"
+        android:layout_width="@dimen/option_item_compound_button_width"
+        android:layout_height="match_parent"
+        android:scaleType="center"
+        android:src="@drawable/ic_reorder_channel"
+        android:importantForAccessibility="no"
+        android:visibility="invisible" />
+
+    <include layout="@layout/option_item_channel_common"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1" />
+
+</LinearLayout>

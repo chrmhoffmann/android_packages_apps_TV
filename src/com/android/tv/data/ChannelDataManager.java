@@ -16,9 +16,11 @@
 
 package com.android.tv.data;
 
+import android.content.ContentProviderOperation;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
+import android.content.OperationApplicationException;
 import android.content.SharedPreferences;
 import android.content.SharedPreferences.Editor;
 import android.content.res.AssetFileDescriptor;
@@ -29,6 +31,7 @@ import android.media.tv.TvInputManager.TvInputCallback;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Message;
+import android.os.RemoteException;
 import androidx.annotation.AnyThread;
 import androidx.annotation.MainThread;
 import androidx.annotation.NonNull;
@@ -424,6 +427,48 @@ public class ChannelDataManager {
             }
             channelWrapper.notifyChannelUpdated();
         }
+    }
+
+    /**
+     * Changes the display numbers of channels, for example after the user reordered them. The
+     * change is applied in memory right away and written to DB in the background.
+     *
+     * @param displayNumbers the new display number for each channel ID
+     */
+    public void updateDisplayNumbers(Map<Long, String> displayNumbers) {
+        if (displayNumbers.isEmpty() || !PermissionUtils.hasAccessAllEpg(mContext)) {
+            return;
+        }
+        for (Map.Entry<Long, String> entry : displayNumbers.entrySet()) {
+            ChannelWrapper channelWrapper = mData.channelWrapperMap.get(entry.getKey());
+            if (channelWrapper != null && channelWrapper.mChannel instanceof ChannelImpl) {
+                ((ChannelImpl) channelWrapper.mChannel).setDisplayNumber(entry.getValue());
+                channelWrapper.notifyChannelUpdated();
+            }
+        }
+        // The list is sorted by number, so channel up/down must see the new order. The DB reload
+        // that follows finds nothing changed and won't notify.
+        ChannelData data = new ChannelData(mData);
+        Collections.sort(data.channels, mChannelComparator);
+        mData = new UnmodifiableChannelData(data);
+        notifyChannelListUpdated();
+        final Map<Long, String> numbers = new HashMap<>(displayNumbers);
+        mDbExecutor.execute(
+                () -> {
+                    ArrayList<ContentProviderOperation> operations = new ArrayList<>();
+                    for (Map.Entry<Long, String> entry : numbers.entrySet()) {
+                        operations.add(
+                                ContentProviderOperation.newUpdate(
+                                                TvContract.buildChannelUri(entry.getKey()))
+                                        .withValue(Channels.COLUMN_DISPLAY_NUMBER, entry.getValue())
+                                        .build());
+                    }
+                    try {
+                        mContentResolver.applyBatch(TvContract.AUTHORITY, operations);
+                    } catch (RemoteException | OperationApplicationException e) {
+                        Log.e(TAG, "Failed to update channel numbers", e);
+                    }
+                });
     }
 
     /** Applies the changed values by {@link #updateBrowsable} and {@link #updateLocked} to DB. */

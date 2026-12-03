@@ -160,6 +160,7 @@ public class CustomizeChannelListFragment extends SideFragment {
         mItems.clear();
         mChannels.clear();
         mChannels.addAll(getChannelDataManager().getChannelList());
+        mItems.add(new ReorderSubMenu());
         if (sGroupingType == GROUP_BY_SOURCE) {
             addItemForGroupBySource(mItems);
         } else {
@@ -382,6 +383,27 @@ public class CustomizeChannelListFragment extends SideFragment {
                                     SharedPreferencesUtils.SHARED_PREF_UI_SETTINGS,
                                     Context.MODE_PRIVATE);
             sharedPreferences.edit().putInt(PREF_KEY_GROUP_SETTINGS, groupingType).apply();
+        }
+    }
+
+    private class ReorderSubMenu extends SubMenuItem {
+        public ReorderSubMenu() {
+            super(
+                    getString(R.string.edit_channels_item_reorder),
+                    getString(R.string.edit_channels_item_reorder_description),
+                    getMainActivity().getOverlayManager().getSideFragmentManager());
+        }
+
+        @Override
+        protected SideFragment getFragment() {
+            return new ChannelReorderFragment();
+        }
+
+        @Override
+        protected void onSelected() {
+            // Like Group by, keep the shrunken TV view and selection when coming back.
+            mGroupByFragmentRunning = true;
+            super.onSelected();
         }
     }
 

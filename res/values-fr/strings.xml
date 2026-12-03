@@ -58,6 +58,10 @@
     <string name="edit_channels_item_select_group" msgid="4953000352257999703">"Sélectionner groupe"</string>
     <string name="edit_channels_item_deselect_group" msgid="5092649099546997807">"Désélectionner groupe"</string>
     <string name="edit_channels_item_group_by" msgid="7794571851966798199">"Grouper par :"</string>
+    <string name="edit_channels_item_reorder">"Réorganiser les chaînes"</string>
+    <string name="edit_channels_item_reorder_description">"Déplacez les chaînes vers le haut ou vers le bas. Les numéros suivent le nouvel ordre."</string>
+    <string name="side_panel_title_reorder_channels">"Réorganiser les chaînes"</string>
+    <string name="reorder_channels_hint">"Appuyez sur OK pour saisir une chaîne, déplacez-la avec haut et bas, puis appuyez de nouveau sur OK pour la déposer."</string>
     <string name="edit_channels_group_by_sources" msgid="5481053601210461217">"Source de la chaîne"</string>
     <string name="edit_channels_group_by_hd_sd" msgid="5582719665718278819">"HD/SD"</string>
     <string name="edit_channels_group_divider_for_hd" msgid="5311355566660389423">"HD"</string>

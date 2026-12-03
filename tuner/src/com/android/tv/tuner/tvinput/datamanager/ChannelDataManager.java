@@ -45,6 +45,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentSkipListMap;
 import java.util.concurrent.ConcurrentSkipListSet;
@@ -118,6 +119,8 @@ public class ChannelDataManager implements Handler.Callback {
     // Used for scanning
     private final ConcurrentSkipListSet<TunerChannel> mScannedChannels;
     private final ConcurrentSkipListSet<TunerChannel> mPreviousScannedChannels;
+    // IDs of the channels that existed before the current scan.
+    private final Set<Long> mChannelIdsBeforeScan = ConcurrentHashMap.newKeySet();
     private final AtomicBoolean mIsScanning;
     private final AtomicBoolean scanCompleted = new AtomicBoolean();
 
@@ -287,6 +290,7 @@ public class ChannelDataManager implements Handler.Callback {
         mChannelMapLoaded = false;
         mScannedChannels.clear();
         mPreviousScannedChannels.clear();
+        mChannelIdsBeforeScan.clear();
         try (Cursor cursor =
                 mContext.getContentResolver()
                         .query(mChannelsUri, CHANNEL_DATA_SELECTION_ARGS, null, null, null)) {
@@ -295,6 +299,7 @@ public class ChannelDataManager implements Handler.Callback {
                     TunerChannel channel = TunerChannel.fromCursor(cursor);
                     if (channel != null) {
                         mPreviousScannedChannels.add(channel);
+                        mChannelIdsBeforeScan.add(channel.getChannelId());
                     }
                 } while (cursor.moveToNext());
             }
@@ -330,10 +335,92 @@ public class ChannelDataManager implements Handler.Callback {
                 Log.e(TAG, "Error deleting obsolete channels", e);
             }
         }
+        renumberChannels();
         if (mChannelHandlingDoneListener != null && mChannelScanHandler != null) {
             mChannelScanHandler.post(() -> mChannelHandlingDoneListener.onChannelHandlingDone());
         } else {
             Log.e(TAG, "Error. mChannelHandlingDoneListener is null.");
+        }
+    }
+
+    /**
+     * Numbers the channels 1, 2, 3, ... after a scan. Channels that existed before keep their
+     * order (the user may have reordered them in Live TV); new channels follow, sorted by their
+     * broadcast number.
+     */
+    private void renumberChannels() {
+        class Row {
+            long id;
+            boolean isNew;
+            String number;
+        }
+        List<Row> rows = new ArrayList<>();
+        try (Cursor cursor =
+                mContext.getContentResolver()
+                        .query(
+                                mChannelsUri,
+                                new String[] {
+                                    TvContract.Channels._ID, TvContract.Channels.COLUMN_DISPLAY_NUMBER
+                                },
+                                null,
+                                null,
+                                null)) {
+            while (cursor != null && cursor.moveToNext()) {
+                Row row = new Row();
+                row.id = cursor.getLong(0);
+                row.number = cursor.getString(1);
+                row.isNew = !mChannelIdsBeforeScan.contains(row.id);
+                rows.add(row);
+            }
+        }
+        rows.sort(
+                (a, b) -> {
+                    if (a.isNew != b.isNew) {
+                        return a.isNew ? 1 : -1;
+                    }
+                    int result = compareChannelNumbers(a.number, b.number);
+                    return result != 0 ? result : Long.compare(a.id, b.id);
+                });
+        ArrayList<ContentProviderOperation> ops = new ArrayList<>();
+        for (int i = 0; i < rows.size(); i++) {
+            String number = String.valueOf(i + 1);
+            if (!number.equals(rows.get(i).number)) {
+                ops.add(
+                        ContentProviderOperation.newUpdate(
+                                        TvContract.buildChannelUri(rows.get(i).id))
+                                .withValue(TvContract.Channels.COLUMN_DISPLAY_NUMBER, number)
+                                .build());
+            }
+        }
+        if (ops.isEmpty()) {
+            return;
+        }
+        try {
+            mContext.getContentResolver().applyBatch(TvContract.AUTHORITY, ops);
+        } catch (RemoteException | OperationApplicationException e) {
+            Log.e(TAG, "Error renumbering channels", e);
+        }
+    }
+
+    /** Compares channel numbers like "5", "5-1" or "5.1" by their numeric parts. */
+    private static int compareChannelNumbers(@Nullable String a, @Nullable String b) {
+        String[] partsA = a == null ? new String[0] : a.split("[-.]");
+        String[] partsB = b == null ? new String[0] : b.split("[-.]");
+        for (int i = 0; i < Math.max(partsA.length, partsB.length); i++) {
+            long numberA = i < partsA.length ? parseNumber(partsA[i]) : -1;
+            long numberB = i < partsB.length ? parseNumber(partsB[i]) : -1;
+            if (numberA != numberB) {
+                return Long.compare(numberA, numberB);
+            }
+        }
+        return 0;
+    }
+
+    private static long parseNumber(String part) {
+        try {
+            return Long.parseLong(part.trim());
+        } catch (NumberFormatException e) {
+            return Long.MAX_VALUE;
         }
     }
 
@@ -687,7 +774,6 @@ public class ChannelDataManager implements Handler.Callback {
         values.put(TvContract.Channels.COLUMN_NETWORK_AFFILIATION, channel.getShortName());
         values.put(TvContract.Channels.COLUMN_SERVICE_TYPE, channel.getServiceTypeName());
         values.put(TvContract.Channels.COLUMN_TRANSPORT_STREAM_ID, channel.getTsid());
-        values.put(TvContract.Channels.COLUMN_DISPLAY_NUMBER, channel.getDisplayNumber());
         values.put(TvContract.Channels.COLUMN_DISPLAY_NAME, channel.getName());
         values.put(TvContract.Channels.COLUMN_INTERNAL_PROVIDER_DATA, channel.toByteArray());
         values.put(TvContract.Channels.COLUMN_DESCRIPTION, channel.getDescription());
@@ -698,6 +784,9 @@ public class ChannelDataManager implements Handler.Callback {
                 channel.isRecordingProhibited() ? 1 : 0);
 
         if (channelId <= 0) {
+            // Only new channels get a number: the user may have renumbered existing ones in
+            // Live TV, and channels are detected again on every tune.
+            values.put(TvContract.Channels.COLUMN_DISPLAY_NUMBER, channel.getDisplayNumber());
             values.put(TvContract.Channels.COLUMN_INPUT_ID, mInputId);
             String channelType;
             switch (channel.getDeliverySystemType()) {

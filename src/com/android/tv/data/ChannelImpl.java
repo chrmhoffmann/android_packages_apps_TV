@@ -311,6 +311,10 @@ public final class ChannelImpl implements Channel {
         mLocked = locked;
     }
 
+    public void setDisplayNumber(String displayNumber) {
+        mDisplayNumber = normalizeDisplayNumber(displayNumber);
+    }
+
     /** Sets channel logo uri which is got from cloud. */
     public void setLogoUri(String logoUri) {
         mLogoUri = logoUri;

@@ -185,6 +185,14 @@
     <string name="edit_channels_item_deselect_group">Deselect group</string>
     <!-- Label of "Group by" item to regroup channels [CHAR LIMIT=30] -->
     <string name="edit_channels_item_group_by">Group by</string>
+    <!-- Item in the customize channel list side panel that opens the screen to change the channel order. [CHAR LIMIT=40] -->
+    <string name="edit_channels_item_reorder">Reorder channels</string>
+    <!-- Description of the reorder channels item. [CHAR LIMIT=NONE] -->
+    <string name="edit_channels_item_reorder_description">Move channels up or down. Channel numbers follow the new order.</string>
+    <!-- Title of the side panel to change the channel order. [CHAR LIMIT=40] -->
+    <string name="side_panel_title_reorder_channels">Reorder channels</string>
+    <!-- Hint on top of the reorder channels side panel. [CHAR LIMIT=NONE] -->
+    <string name="reorder_channels_hint">Press OK to pick up a channel, move it with up and down, and press OK again to drop it.</string>
     <!-- Type of grouping by channel source [CHAR LIMIT=30] -->
     <string name="edit_channels_group_by_sources">Channel source</string>
     <!-- Type of grouping by video quality [CHAR LIMIT=30] -->
