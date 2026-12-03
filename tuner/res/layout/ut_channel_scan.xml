@@ -111,6 +111,8 @@
             android:paddingStart="@dimen/ut_scan_channellist_padding_start"
             android:divider="@android:color/transparent"
             android:scrollbars="none"
+            android:requiresFadingEdge="vertical"
+            android:fadingEdgeLength="48dp"
             android:dividerHeight="7dp"
             android:transcriptMode="alwaysScroll" />
     </LinearLayout>
