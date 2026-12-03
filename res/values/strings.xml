@@ -365,6 +365,12 @@
     <!-- Description of "Channel sources" item only when new inputs are available.
          [CHAR LIMIT=NONE] -->
     <string name="settings_channel_source_item_setup_new_inputs">New channels available</string>
+    <!-- Settings item that opens the side panel to scan, reorder and hide channels. [CHAR LIMIT=40] -->
+    <string name="settings_channels">Channels</string>
+    <!-- Description of the Channels settings item. [CHAR LIMIT=NONE] -->
+    <string name="settings_channels_description">Scan, reorder and hide channels</string>
+    <!-- Item in the Channels side panel that starts a channel scan. [CHAR LIMIT=40] -->
+    <string name="edit_channels_item_scan">Scan for channels</string>
     <!-- Label of "Parental controls" item. [CHAR LIMIT=30] -->
     <string name="settings_parental_controls">Parental controls</string>
     <!-- Label of "Timeshift" item. Record while watching so you can pause or rewind live

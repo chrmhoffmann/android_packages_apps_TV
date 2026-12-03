@@ -134,6 +134,9 @@
     <string name="settings_channel_source_item_customize_channels_description" msgid="8966243790328235580">"Choisir des chaînes pour le guide des programmes"</string>
     <string name="settings_channel_source_item_setup" msgid="4566190088656419070">"Sources des chaînes"</string>
     <string name="settings_channel_source_item_setup_new_inputs" msgid="4845822152617430787">"Nouvelles chaînes disponibles"</string>
+    <string name="settings_channels">"Chaînes"</string>
+    <string name="settings_channels_description">"Rechercher, réorganiser et masquer les chaînes"</string>
+    <string name="edit_channels_item_scan">"Rechercher des chaînes"</string>
     <string name="settings_parental_controls" msgid="5449397921700749317">"Contrôle parental"</string>
     <string name="settings_trickplay" msgid="7762730842781251582">"Contrôle du direct"</string>
     <string name="settings_trickplay_description" msgid="3060323976172182519">"Enregistrez des programmes en direct tout en les regardant afin de pouvoir les mettre en pause ou les rembobiner.\nAvertissement : Cette opération peut réduire la durée de vie de la mémoire de stockage interne en raison de son utilisation intensive."</string>

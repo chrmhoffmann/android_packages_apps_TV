@@ -19,6 +19,7 @@ package com.android.tv.ui.sidepanel;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.media.tv.TvContract.Channels;
+import android.media.tv.TvInputInfo;
 import android.os.Bundle;
 import androidx.leanback.widget.VerticalGridView;
 import android.view.KeyEvent;
@@ -147,7 +148,7 @@ public class CustomizeChannelListFragment extends SideFragment {
 
     @Override
     protected String getTitle() {
-        return getString(R.string.side_panel_title_edit_channels_for_an_input);
+        return getString(R.string.settings_channels);
     }
 
     @Override
@@ -160,6 +161,10 @@ public class CustomizeChannelListFragment extends SideFragment {
         mItems.clear();
         mChannels.clear();
         mChannels.addAll(getChannelDataManager().getChannelList());
+        mItems.add(new ScanItem());
+        if (mChannels.isEmpty()) {
+            return mItems;
+        }
         mItems.add(new ReorderSubMenu());
         if (sGroupingType == GROUP_BY_SOURCE) {
             addItemForGroupBySource(mItems);
@@ -384,6 +389,32 @@ public class CustomizeChannelListFragment extends SideFragment {
                                     Context.MODE_PRIVATE);
             sharedPreferences.edit().putInt(PREF_KEY_GROUP_SETTINGS, groupingType).apply();
         }
+    }
+
+    /**
+     * Starts the channel scan. With a single channel source its setup starts directly; otherwise
+     * the channel sources page lets the user pick one.
+     */
+    private class ScanItem extends ActionItem {
+        ScanItem() {
+            super(getString(R.string.edit_channels_item_scan), getSourceLabel());
+        }
+
+        @Override
+        protected void onSelected() {
+            List<TvInputInfo> inputs = mInputManager.getTvInputInfos(true, true);
+            if (inputs.size() == 1) {
+                getMainActivity().startChannelScan(inputs.get(0));
+            } else {
+                closeFragment();
+                getMainActivity().getOverlayManager().showSetupFragment();
+            }
+        }
+    }
+
+    private String getSourceLabel() {
+        List<TvInputInfo> inputs = mInputManager.getTvInputInfos(true, true);
+        return inputs.size() == 1 ? Utils.loadLabel(getActivity(), inputs.get(0)) : null;
     }
 
     private class ReorderSubMenu extends SubMenuItem {

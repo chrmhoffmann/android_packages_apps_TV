@@ -18,7 +18,6 @@ package com.android.tv.ui.sidepanel;
 
 import android.media.tv.TvInputInfo;
 import android.text.TextUtils;
-import android.view.View;
 import android.widget.Toast;
 import com.android.tv.MainActivity;
 import com.android.tv.R;
@@ -54,48 +53,23 @@ public class SettingsFragment extends SideFragment {
     @Override
     protected List<Item> getItemList() {
         List<Item> items = new ArrayList<>();
-        final Item customizeChannelListItem =
+        // One entry for scanning and editing channels; the device has a single channel source.
+        TvSingletons singletons = TvSingletons.getSingletons(getContext());
+        boolean hasNewInput =
+                singletons.getSetupUtils().hasNewInput(getMainActivity().getTvInputManagerHelper());
+        items.add(
                 new SubMenuItem(
-                        getString(R.string.settings_channel_source_item_customize_channels),
-                        getString(
-                                R.string
-                                        .settings_channel_source_item_customize_channels_description),
+                        getString(R.string.settings_channels),
+                        hasNewInput
+                                ? getString(R.string.settings_channel_source_item_setup_new_inputs)
+                                : getString(R.string.settings_channels_description),
                         getMainActivity().getOverlayManager().getSideFragmentManager()) {
                     @Override
                     protected SideFragment getFragment() {
                         return new CustomizeChannelListFragment();
                     }
-
-                    @Override
-                    protected void onBind(View view) {
-                        super.onBind(view);
-                        setEnabled(false);
-                    }
-
-                    @Override
-                    protected void onUpdate() {
-                        super.onUpdate();
-                        setEnabled(getChannelDataManager().getChannelCount() != 0);
-                    }
-                };
-        customizeChannelListItem.setEnabled(false);
-        items.add(customizeChannelListItem);
-        final MainActivity activity = getMainActivity();
-        TvSingletons singletons = TvSingletons.getSingletons(getContext());
-        boolean hasNewInput =
-                singletons.getSetupUtils().hasNewInput(activity.getTvInputManagerHelper());
-        items.add(
-                new ActionItem(
-                        getString(R.string.settings_channel_source_item_setup),
-                        hasNewInput
-                                ? getString(R.string.settings_channel_source_item_setup_new_inputs)
-                                : null) {
-                    @Override
-                    protected void onSelected() {
-                        closeFragment();
-                        activity.getOverlayManager().showSetupFragment();
-                    }
                 });
+        final MainActivity activity = getMainActivity();
         if (PermissionUtils.hasModifyParentalControls(getMainActivity())) {
             items.add(
                     new ActionItem(

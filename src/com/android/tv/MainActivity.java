@@ -333,6 +333,8 @@ public class MainActivity extends FragmentActivity
 
     private String mInputIdUnderSetup;
     private boolean mIsSetupActivityCalledByPopup;
+    // The setup was started from the Channels side panel, which is reopened afterwards.
+    private boolean mReturnToChannelsPanelAfterSetup;
     private AudioManagerHelper mAudioManagerHelper;
     private boolean mTunePending;
     private boolean mDebugNonFullSizeScreen;
@@ -1158,6 +1160,15 @@ public class MainActivity extends FragmentActivity
      *
      * @param calledByPopup If true, startSetupActivity is invoked from the setup fragment.
      */
+    /** Starts the channel scan of {@code input} and comes back to the Channels side panel. */
+    public void startChannelScan(TvInputInfo input) {
+        mReturnToChannelsPanelAfterSetup = true;
+        startSetupActivity(input, false);
+        if (mInputIdUnderSetup == null) {
+            mReturnToChannelsPanelAfterSetup = false;
+        }
+    }
+
     public void startSetupActivity(TvInputInfo input, boolean calledByPopup) {
         Intent intent = mSetupUtils.createSetupIntent(this, input);
         if (intent == null) {
@@ -1418,7 +1429,12 @@ public class MainActivity extends FragmentActivity
         } else {
             mInputIdUnderSetup = null;
         }
-        if (!mIsSetupActivityCalledByPopup) {
+        if (mReturnToChannelsPanelAfterSetup) {
+            // Overlays and the side panel history are cleared when this activity pauses.
+            mReturnToChannelsPanelAfterSetup = false;
+            showSettingsFragment();
+            mOverlayManager.getSideFragmentManager().show(new CustomizeChannelListFragment());
+        } else if (!mIsSetupActivityCalledByPopup) {
             mOverlayManager.getSideFragmentManager().showSidePanel(false);
         }
         showLauncherErrorIfPresent(data);
