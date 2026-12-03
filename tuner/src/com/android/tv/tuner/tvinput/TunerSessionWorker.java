@@ -222,6 +222,7 @@ public class TunerSessionWorker implements
     private boolean mPlayerStarted = false;
     private boolean mReportedDrawnToSurface = false;
     private boolean mReportedWeakSignal = false;
+    private boolean mReportedScrambled = false;
     private EitItem mProgram;
     private List<EitItem> mPrograms;
     private final TvInputManager mTvInputManager;
@@ -1252,6 +1253,12 @@ public class TunerSessionWorker implements
         }
         mTunerSessionOverlay.sendUiMessage(TunerSessionOverlay.MSG_UI_HIDE_MESSAGE);
         long currentTime = SystemClock.elapsedRealtime();
+        if (handleScrambling(source)) {
+            mLastLimitInBytes = limitInBytes;
+            mLastLimitCheckTimeMs = currentTime;
+            mHandler.sendEmptyMessageDelayed(MSG_CHECK_SIGNAL, CHECK_NO_SIGNAL_PERIOD_MS);
+            return true;
+        }
         long bufferingTimeMs =
                 mBufferingStartTimeMs != INVALID_TIME
                         ? currentTime - mBufferingStartTimeMs
@@ -1321,6 +1328,37 @@ public class TunerSessionWorker implements
         mLastLimitCheckTimeMs = currentTime;
         mHandler.sendEmptyMessageDelayed(MSG_CHECK_SIGNAL, CHECK_NO_SIGNAL_PERIOD_MS);
         return true;
+    }
+
+    /**
+     * Reports a scrambled channel instead of a weak signal, and restarts playback once the stream
+     * arrives unscrambled.
+     *
+     * @return {@code true} if the channel is scrambled and the signal check should be skipped
+     */
+    private boolean handleScrambling(TsDataSource source) {
+        boolean isScrambled =
+                source != null
+                        && mChannel.getType() != Channel.TunerType.TYPE_FILE
+                        && source.isScrambled();
+        if (isScrambled) {
+            if (!mReportedScrambled) {
+                mHandler.removeMessages(MSG_RETRY_PLAYBACK);
+                mPlayer.setAudioTrackAndClosedCaption(false);
+                notifyVideoUnavailable(TvInputManager.VIDEO_UNAVAILABLE_REASON_CAS_UNKNOWN);
+                Log.i(TAG, "Notify scrambled channel: " + mChannel);
+            }
+            return true;
+        }
+        if (mReportedScrambled) {
+            // The decoders got no usable data so far; start over with the unscrambled stream.
+            Log.i(TAG, "Channel is no longer scrambled: " + mChannel);
+            mRetryCount = 0;
+            notifyVideoUnavailable(TvInputManager.VIDEO_UNAVAILABLE_REASON_BUFFERING);
+            sendMessage(MSG_RETRY_PLAYBACK, System.identityHashCode(mPlayer));
+            return true;
+        }
+        return false;
     }
 
     private boolean handleMessageSetSurface() {
@@ -1729,8 +1767,8 @@ public class TunerSessionWorker implements
             mPlayer.setVolume(mVolume);
             if (mChannel != null && mPlayer.hasAudio() && !mPlayer.hasVideo()) {
                 notifyVideoUnavailable(TvInputManager.VIDEO_UNAVAILABLE_REASON_AUDIO_ONLY);
-            } else if (!mReportedWeakSignal) {
-                // Doesn't show buffering during weak signal.
+            } else if (!mReportedWeakSignal && !mReportedScrambled) {
+                // Doesn't show buffering during weak signal or on a scrambled channel.
                 notifyVideoUnavailable(TvInputManager.VIDEO_UNAVAILABLE_REASON_BUFFERING);
             }
             mTunerSessionOverlay.sendUiMessage(TunerSessionOverlay.MSG_UI_HIDE_MESSAGE);
@@ -2084,6 +2122,7 @@ public class TunerSessionWorker implements
 
     private void notifyVideoUnavailable(final int reason) {
         mReportedWeakSignal = (reason == TvInputManager.VIDEO_UNAVAILABLE_REASON_WEAK_SIGNAL);
+        mReportedScrambled = (reason == TvInputManager.VIDEO_UNAVAILABLE_REASON_CAS_UNKNOWN);
         if (mSession != null) {
             mSession.notifyVideoUnavailable(reason);
         }
@@ -2091,6 +2130,7 @@ public class TunerSessionWorker implements
 
     private void notifyVideoAvailable() {
         mReportedWeakSignal = false;
+        mReportedScrambled = false;
         if (mSession != null) {
             mSession.notifyVideoAvailable();
         }

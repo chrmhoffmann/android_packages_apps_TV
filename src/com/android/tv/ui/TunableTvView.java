@@ -1140,6 +1140,8 @@ public class TunableTvView extends FrameLayout implements StreamInfo, TunableTvV
                     return res.getString(R.string.tvview_msg_audio_only);
                 case TvInputManager.VIDEO_UNAVAILABLE_REASON_WEAK_SIGNAL:
                     return res.getString(R.string.tvview_msg_weak_signal);
+                case TvInputManager.VIDEO_UNAVAILABLE_REASON_CAS_UNKNOWN:
+                    return res.getString(R.string.tvview_msg_scrambled);
                 case CommonConstants.VIDEO_UNAVAILABLE_REASON_NOT_CONNECTED:
                     return res.getString(R.string.msg_channel_unavailable_not_connected);
                 case VIDEO_UNAVAILABLE_REASON_NO_RESOURCE:

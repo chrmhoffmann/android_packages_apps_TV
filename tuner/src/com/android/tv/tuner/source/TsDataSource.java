@@ -51,4 +51,9 @@ public abstract class TsDataSource implements DataSource {
     public int getSignalStrength() {
         return TvInputConstantCompat.SIGNAL_STRENGTH_NOT_USED;
     }
+
+    /** Returns whether the audio and video streams arrive scrambled. */
+    public boolean isScrambled() {
+        return false;
+    }
 }

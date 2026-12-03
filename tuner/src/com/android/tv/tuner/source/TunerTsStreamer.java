@@ -18,6 +18,7 @@ package com.android.tv.tuner.source;
 
 import android.content.Context;
 import android.net.Uri;
+import android.os.SystemClock;
 import androidx.annotation.Nullable;
 import android.util.Log;
 import android.util.Pair;
@@ -51,6 +52,11 @@ public class TunerTsStreamer implements TsStreamer {
     private static final int BUFFER_UNDERRUN_SLEEP_MS = 10;
     private static final int READ_ERROR_STREAMING_ENDED = -1;
     private static final int READ_ERROR_BUFFER_OVERWRITTEN = -2;
+    private static final byte TS_SYNC_BYTE = 0x47;
+    // Audio/video packets are counted over windows of this length to decide whether the channel
+    // arrives scrambled.
+    private static final long SCRAMBLED_DETECTION_MS = 1000;
+    private static final int MIN_PACKETS_FOR_SCRAMBLING_CHECK = 20;
 
     private final Object mCircularBufferMonitor = new Object();
     private final byte[] mCircularBuffer = new byte[CIRCULAR_BUFFER_SIZE];
@@ -61,6 +67,14 @@ public class TunerTsStreamer implements TsStreamer {
     private final Tuner mTunerHal;
     private TunerChannel mChannel;
     private Thread mStreamingThread;
+    // Elementary stream PIDs whose transport_scrambling_control bits are watched.
+    private volatile int[] mEsPids = new int[0];
+    private volatile boolean mScrambled;
+    // Used only on the streaming thread.
+    private int mNextPacketOffset;
+    private long mWindowStartMs;
+    private int mScrambledPacketsInWindow;
+    private int mClearPacketsInWindow;
     private final EventDetector mEventDetector;
     private final List<Pair<EventListener, Boolean>> mEventListenerActions = new ArrayList<>();
 
@@ -137,6 +151,11 @@ public class TunerTsStreamer implements TsStreamer {
         }
 
         @Override
+        public boolean isScrambled() {
+            return mTsStreamer.isScrambled();
+        }
+
+        @Override
         public void addTransferListener(TransferListener transferListener) {
             // TODO: Implement to support metrics collection.
         }
@@ -208,6 +227,16 @@ public class TunerTsStreamer implements TsStreamer {
                 mBytesFetched = 0;
                 mLastReadPosition.set(0L);
             }
+            if (channel.hasVideo()) {
+                mEsPids = new int[] {channel.getVideoPid()};
+            } else {
+                mEsPids = channel.getAudioPids().stream().mapToInt(Integer::intValue).toArray();
+            }
+            mScrambled = false;
+            mNextPacketOffset = 0;
+            mWindowStartMs = 0;
+            mScrambledPacketsInWindow = 0;
+            mClearPacketsInWindow = 0;
             if (mTsStreamWriter != null) {
                 mTsStreamWriter.setChannel(mChannel);
                 mTsStreamWriter.openFile();
@@ -251,6 +280,7 @@ public class TunerTsStreamer implements TsStreamer {
     @Override
     public void stopStream() {
         mChannel = null;
+        mEsPids = new int[0];
         synchronized (mCircularBufferMonitor) {
             mStreaming = false;
             mCircularBufferMonitor.notifyAll();
@@ -337,6 +367,68 @@ public class TunerTsStreamer implements TsStreamer {
         return mTunerHal.getSignalStrength();
     }
 
+    /**
+     * Returns whether the audio and video streams of the current channel arrive scrambled (for
+     * example a pay channel without a CA module), so the decoders can never produce output.
+     */
+    public boolean isScrambled() {
+        return mScrambled;
+    }
+
+    private void checkScrambling(byte[] data, int length) {
+        int[] esPids = mEsPids;
+        if (esPids.length == 0) {
+            return;
+        }
+        int pos = mNextPacketOffset;
+        while (pos + TS_PACKET_SIZE <= length) {
+            if (data[pos] != TS_SYNC_BYTE
+                    || (pos + TS_PACKET_SIZE < length
+                            && data[pos + TS_PACKET_SIZE] != TS_SYNC_BYTE)) {
+                // Lost packet alignment: resync on two consecutive sync bytes.
+                pos++;
+                continue;
+            }
+            int pid = ((data[pos + 1] & 0x1f) << 8) | (data[pos + 2] & 0xff);
+            boolean hasPayload = (data[pos + 3] & 0x10) != 0;
+            if (hasPayload) {
+                for (int esPid : esPids) {
+                    if (pid == esPid) {
+                        if ((data[pos + 3] & 0xc0) != 0) {
+                            mScrambledPacketsInWindow++;
+                        } else {
+                            mClearPacketsInWindow++;
+                        }
+                        break;
+                    }
+                }
+            }
+            pos += TS_PACKET_SIZE;
+        }
+        // The rest of the last packet continues in the next read.
+        mNextPacketOffset = pos < length ? Math.max(0, pos + TS_PACKET_SIZE - length) : 0;
+        if (pos < length && data[pos] != TS_SYNC_BYTE) {
+            mNextPacketOffset = 0;
+        }
+        long now = SystemClock.elapsedRealtime();
+        if (mWindowStartMs == 0) {
+            mWindowStartMs = now;
+        } else if (now - mWindowStartMs >= SCRAMBLED_DETECTION_MS) {
+            int total = mScrambledPacketsInWindow + mClearPacketsInWindow;
+            if (total >= MIN_PACKETS_FOR_SCRAMBLING_CHECK) {
+                // Mostly scrambled -> scrambled; mostly clear -> clear; otherwise keep state.
+                if (mScrambledPacketsInWindow * 10 >= total * 9) {
+                    mScrambled = true;
+                } else if (mClearPacketsInWindow * 2 >= total) {
+                    mScrambled = false;
+                }
+            }
+            mScrambledPacketsInWindow = 0;
+            mClearPacketsInWindow = 0;
+            mWindowStartMs = now;
+        }
+    }
+
     private class StreamingThread extends Thread {
         @Override
         public void run() {
@@ -383,6 +475,7 @@ public class TunerTsStreamer implements TsStreamer {
                 if (mEventDetector != null) {
                     mEventDetector.feedTSStream(dataBuffer, 0, bytesWritten);
                 }
+                checkScrambling(dataBuffer, bytesWritten);
                 synchronized (mCircularBufferMonitor) {
                     int posInBuffer = (int) (mBytesFetched % CIRCULAR_BUFFER_SIZE);
                     int bytesToCopyInFirstPass = bytesWritten;

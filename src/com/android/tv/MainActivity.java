@@ -2682,6 +2682,7 @@ public class MainActivity extends FragmentActivity
             case TvInputManager.VIDEO_UNAVAILABLE_REASON_BUFFERING:
             case TvInputManager.VIDEO_UNAVAILABLE_REASON_AUDIO_ONLY:
             case TvInputManager.VIDEO_UNAVAILABLE_REASON_WEAK_SIGNAL:
+            case TvInputManager.VIDEO_UNAVAILABLE_REASON_CAS_UNKNOWN:
                 return;
             case CommonConstants.VIDEO_UNAVAILABLE_REASON_NOT_CONNECTED:
                 Toast.makeText(

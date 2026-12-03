@@ -435,6 +435,8 @@
     <string name="tvview_msg_audio_only">Audio only</string>
     <!-- Message displayed when current channel's signal is too weak to use. [CHAR LIMIT=NONE] -->
     <string name="tvview_msg_weak_signal">Weak signal</string>
+    <!-- Message shown on the TV screen when the channel is encrypted and cannot be decoded. [CHAR LIMIT=NONE] -->
+    <string name="tvview_msg_scrambled">This channel is scrambled</string>
     <!-- The text message which is shown when the internet connection fails.
          This message is shown at the center of the screen. [CHAR LIMIT=NONE] -->
     <string name="tvview_msg_no_internet_connection">No internet connection</string>
