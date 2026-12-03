@@ -28,6 +28,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import com.android.tv.R;
 import com.android.tv.util.TvSettings;
+import com.android.tv.util.TvTrackInfoUtils;
 import java.util.List;
 import java.util.Locale;
 
@@ -130,7 +131,9 @@ public class DvrPlaybackSideFragment extends GuidedStepSupportFragment {
 
     private String getTrackLabel(TvTrackInfo track, int trackIndex) {
         if (track.getLanguage() != null) {
-            return Locale.forLanguageTag(track.getLanguage()).getDisplayName();
+            return track.getType() == TvTrackInfo.TYPE_AUDIO
+                    ? TvTrackInfoUtils.getLanguageName(getContext(), track.getLanguage())
+                    : Locale.forLanguageTag(track.getLanguage()).getDisplayName();
         }
         return track.getType() == TvTrackInfo.TYPE_SUBTITLE
                 ? getString(R.string.closed_caption_unknown_language, trackIndex + 1)

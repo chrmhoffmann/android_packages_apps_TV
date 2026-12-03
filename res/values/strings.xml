@@ -136,6 +136,10 @@
 
     <!-- Default string for unknown language used in "Multi Audio" options. [CHAR LIMIT=30] -->
     <string name="multi_audio_unknown_language">Unknown language</string>
+    <!-- Audio track label for the original-language soundtrack (DVB language code "qaa"). [CHAR LIMIT=40] -->
+    <string name="multi_audio_original_version">Original version</string>
+    <!-- Audio track label for the audio description track for visually impaired viewers (DVB language code "qad"). [CHAR LIMIT=40] -->
+    <string name="multi_audio_audio_description">Audio description</string>
 
     <!-- Default string for unknown language used in "Closed Caption" options. [CHAR LIMIT=30] -->
     <string name="closed_caption_unknown_language">Closed captions <xliff:g id="unknown_language_index" example="1">%1$d</xliff:g></string>

@@ -145,6 +145,22 @@ public class TvTrackInfoUtils {
         return false;
     }
 
+    /**
+     * Returns a readable name for an audio language code. Broadcasters use codes from the ISO 639-2
+     * local-use range (qaa-qtz) that Locale doesn't know; French DVB-T uses "qaa" for the original
+     * version and "qad" for audio description.
+     */
+    public static String getLanguageName(Context context, String language) {
+        switch (language.toLowerCase(Locale.ROOT)) {
+            case "qaa":
+                return context.getString(R.string.multi_audio_original_version);
+            case "qad":
+                return context.getString(R.string.multi_audio_audio_description);
+            default:
+                return Locale.forLanguageTag(language).getDisplayName();
+        }
+    }
+
     public static String getMultiAudioString(
             Context context, TvTrackInfo track, boolean showSampleRate) {
         if (track.getType() != TvTrackInfo.TYPE_AUDIO) {
@@ -152,7 +168,7 @@ public class TvTrackInfoUtils {
         }
         String language = context.getString(R.string.multi_audio_unknown_language);
         if (!TextUtils.isEmpty(track.getLanguage())) {
-            language = Locale.forLanguageTag(track.getLanguage()).getDisplayName();
+            language = getLanguageName(context, track.getLanguage());
         } else {
             Log.d(TAG, "No language information found for the audio track: " + toString(track));
         }
