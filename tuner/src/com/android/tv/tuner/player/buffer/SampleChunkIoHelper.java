@@ -207,6 +207,7 @@ public class SampleChunkIoHelper implements Handler.Callback {
                 // Saves meta information for recording.
                 List<BufferManager.TrackFormat> audios = new ArrayList<>(mTrackCount);
                 List<BufferManager.TrackFormat> videos = new ArrayList<>(mTrackCount);
+                List<BufferManager.TrackFormat> subtitles = new ArrayList<>(mTrackCount);
                 for (int i = 0; i < mTrackCount; ++i) {
                     if (MimeTypes.isAudio(mFormats.get(i).sampleMimeType)) {
                         MediaFormat mediaFormat = getAudioMediaFormat(mFormats.get(i));
@@ -225,9 +226,13 @@ public class SampleChunkIoHelper implements Handler.Callback {
                                                     * mFormats.get(i).pixelWidthHeightRatio));
                         }
                         videos.add(new BufferManager.TrackFormat(mIds.get(i), mediaFormat));
+                    } else if (isDvbSubtitle(mFormats.get(i))) {
+                        subtitles.add(
+                                new BufferManager.TrackFormat(
+                                        mIds.get(i), getSubtitleMediaFormat(mFormats.get(i))));
                     }
                 }
-                mBufferManager.writeMetaFilesOnly(audios, videos);
+                mBufferManager.writeMetaFilesOnly(audios, videos, subtitles);
             }
         } catch (Exception e) {
             Log.e(TAG, "Unable to write Meta files for DVR recording.", e);
@@ -249,6 +254,28 @@ public class SampleChunkIoHelper implements Handler.Callback {
         MediaFormatUtil.maybeSetInteger(
                 mediaFormat, MediaFormat.KEY_MAX_INPUT_SIZE, format.maxInputSize);
         mediaFormat.setInteger(MediaFormat.KEY_PRIORITY, 0 /* realtime priority */);
+        return mediaFormat;
+    }
+
+    private static boolean isDvbSubtitle(Format format) {
+        return MimeTypes.APPLICATION_DVBSUBS.equals(format.sampleMimeType);
+    }
+
+    /** Returns whether a recorded track gets an index file, which playback needs to read it. */
+    private static boolean hasIndexFile(Format format) {
+        return MimeTypes.isVideo(format.sampleMimeType)
+                || MimeTypes.isAudio(format.sampleMimeType)
+                || isDvbSubtitle(format);
+    }
+
+    private MediaFormat getSubtitleMediaFormat(Format format) {
+        MediaFormat mediaFormat = new MediaFormat();
+        mediaFormat.setString(MediaFormat.KEY_MIME, format.sampleMimeType);
+        // The composition and ancillary page ids the decoder needs.
+        MediaFormatUtil.setCsdBuffers(mediaFormat, format.initializationData);
+        if (format.language != null) {
+            mediaFormat.setString(MediaFormat.KEY_LANGUAGE, format.language);
+        }
         return mediaFormat;
     }
 
@@ -362,6 +389,7 @@ public class SampleChunkIoHelper implements Handler.Callback {
                 // Saves meta information for recording.
                 List<BufferManager.TrackFormat> audios = new LinkedList<>();
                 List<BufferManager.TrackFormat> videos = new LinkedList<>();
+                List<BufferManager.TrackFormat> subtitles = new LinkedList<>();
                 for (int i = 0; i < mTrackCount; ++i) {
                     if (MimeTypes.isAudio(mFormats.get(i).sampleMimeType)) {
                         MediaFormat mediaFormat = getAudioMediaFormat(mFormats.get(i));
@@ -380,9 +408,13 @@ public class SampleChunkIoHelper implements Handler.Callback {
                                                     * mFormats.get(i).pixelWidthHeightRatio));
                         }
                         videos.add(new BufferManager.TrackFormat(mIds.get(i), mediaFormat));
+                    } else if (isDvbSubtitle(mFormats.get(i))) {
+                        subtitles.add(
+                                new BufferManager.TrackFormat(
+                                        mIds.get(i), getSubtitleMediaFormat(mFormats.get(i))));
                     }
                 }
-                mBufferManager.writeMetaFiles(audios, videos);
+                mBufferManager.writeMetaFiles(audios, videos, subtitles);
             }
         } finally {
             mBufferManager.release();
@@ -459,8 +491,7 @@ public class SampleChunkIoHelper implements Handler.Callback {
     private void doOpenWrite(int index) throws IOException {
         boolean updateIndexFile =
                 (mBufferReason == RecordingSampleBuffer.BUFFER_REASON_RECORDING)
-                        && (MimeTypes.isVideo(mFormats.get(index).sampleMimeType)
-                                || MimeTypes.isAudio(mFormats.get(index).sampleMimeType));
+                        && hasIndexFile(mFormats.get(index));
 
         SampleChunk chunk =
                 mBufferManager.createNewWriteFileIfNeeded(
@@ -556,9 +587,7 @@ public class SampleChunkIoHelper implements Handler.Callback {
                     int currentOffset = (int) mWriteIoStates[params.index].getOffset();
                     boolean updateIndexFile =
                             (mBufferReason == RecordingSampleBuffer.BUFFER_REASON_RECORDING)
-                                    && (MimeTypes.isVideo(mFormats.get(index).sampleMimeType)
-                                            || MimeTypes.isAudio(
-                                                    mFormats.get(index).sampleMimeType));
+                                    && hasIndexFile(mFormats.get(index));
 
                     nextChunk =
                             mBufferManager.createNewWriteFileIfNeeded(

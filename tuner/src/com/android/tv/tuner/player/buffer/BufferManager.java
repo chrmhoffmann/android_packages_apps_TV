@@ -290,6 +290,18 @@ public class BufferManager {
          */
         void writeTrackInfoFiles(List<TrackFormat> formatList, boolean isAudio) throws IOException;
 
+        /** Reads the track names and {@link MediaFormat}s of subtitle tracks from storage. */
+        default List<TrackFormat> readSubtitleInfoFiles() {
+            return new ArrayList<>();
+        }
+
+        /**
+         * Writes subtitle track information to storage.
+         *
+         * @throws IOException if an I/O error occurs.
+         */
+        default void writeSubtitleInfoFiles(List<TrackFormat> formatList) throws IOException {}
+
         /**
          * Writes index file to storage.
          *
@@ -597,6 +609,8 @@ public class BufferManager {
         if (trackFormatList.isEmpty()) {
             throw new IOException("No track information to load");
         }
+        // Subtitles alone are nothing to play.
+        trackFormatList.addAll(mStorageManager.readSubtitleInfoFiles());
         return trackFormatList;
     }
 
@@ -605,9 +619,11 @@ public class BufferManager {
      *
      * @param audios list of audio track information
      * @param videos list of audio track information
+     * @param subtitles list of subtitle track information
      * @throws IOException if an I/O error occurs.
      */
-    public void writeMetaFiles(List<TrackFormat> audios, List<TrackFormat> videos)
+    public void writeMetaFiles(
+            List<TrackFormat> audios, List<TrackFormat> videos, List<TrackFormat> subtitles)
             throws IOException {
         if (audios.isEmpty() && videos.isEmpty()) {
             throw new IOException("No track information to save");
@@ -634,6 +650,16 @@ public class BufferManager {
                 mStorageManager.writeIndexFile(trackFormat.trackId, map);
             }
         }
+        if (!subtitles.isEmpty()) {
+            mStorageManager.writeSubtitleInfoFiles(subtitles);
+            for (TrackFormat trackFormat : subtitles) {
+                SortedMap<Long, Pair<SampleChunk, Integer>> map =
+                        mChunkMap.get(trackFormat.trackId);
+                if (map != null) {
+                    mStorageManager.writeIndexFile(trackFormat.trackId, map);
+                }
+            }
+        }
     }
 
     /**
@@ -641,9 +667,11 @@ public class BufferManager {
      *
      * @param audios list of audio track information
      * @param videos list of audio track information
+     * @param subtitles list of subtitle track information
      * @throws IOException if an I/O error occurs.
      */
-    public void writeMetaFilesOnly(List<TrackFormat> audios, List<TrackFormat> videos)
+    public void writeMetaFilesOnly(
+            List<TrackFormat> audios, List<TrackFormat> videos, List<TrackFormat> subtitles)
             throws IOException {
         if (audios.isEmpty() && videos.isEmpty()) {
             throw new IOException("No track information to save");
@@ -653,6 +681,9 @@ public class BufferManager {
         }
         if (!videos.isEmpty()) {
             mStorageManager.writeTrackInfoFiles(videos, false);
+        }
+        if (!subtitles.isEmpty()) {
+            mStorageManager.writeSubtitleInfoFiles(subtitles);
         }
     }
 

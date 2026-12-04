@@ -45,6 +45,7 @@ public class DvrStorageManager implements BufferManager.StorageManager {
     private static final String META_FILE_TYPE_AUDIO = "audio";
     private static final String META_FILE_TYPE_VIDEO = "video";
     private static final String META_FILE_TYPE_CAPTION = "caption";
+    private static final String META_FILE_TYPE_SUBTITLE = "subtitle";
     private static final String META_FILE_SUFFIX = ".meta";
     private static final String IDX_FILE_SUFFIX = ".idx";
     private static final String IDX_FILE_SUFFIX_V2 = IDX_FILE_SUFFIX + "2";
@@ -164,13 +165,21 @@ public class DvrStorageManager implements BufferManager.StorageManager {
 
     @Override
     public List<BufferManager.TrackFormat> readTrackInfoFiles(boolean isAudio) {
+        return readTrackInfoFiles(isAudio ? META_FILE_TYPE_AUDIO : META_FILE_TYPE_VIDEO);
+    }
+
+    @Override
+    public List<BufferManager.TrackFormat> readSubtitleInfoFiles() {
+        return readTrackInfoFiles(META_FILE_TYPE_SUBTITLE);
+    }
+
+    private List<BufferManager.TrackFormat> readTrackInfoFiles(String type) {
         List<BufferManager.TrackFormat> trackFormatList = new ArrayList<>();
         int index = 0;
         boolean trackNotFound = false;
         do {
             String fileName =
-                    (isAudio ? META_FILE_TYPE_AUDIO : META_FILE_TYPE_VIDEO)
-                            + ((index == 0) ? META_FILE_SUFFIX : (index + META_FILE_SUFFIX));
+                    type + ((index == 0) ? META_FILE_SUFFIX : (index + META_FILE_SUFFIX));
             File file = new File(getBufferDir(), fileName);
             try (DataInputStream in = new DataInputStream(new FileInputStream(file))) {
                 String name = readString(in);
@@ -368,11 +377,21 @@ public class DvrStorageManager implements BufferManager.StorageManager {
     @Override
     public void writeTrackInfoFiles(List<BufferManager.TrackFormat> formatList, boolean isAudio)
             throws IOException {
+        writeTrackInfoFiles(formatList, isAudio ? META_FILE_TYPE_AUDIO : META_FILE_TYPE_VIDEO);
+    }
+
+    @Override
+    public void writeSubtitleInfoFiles(List<BufferManager.TrackFormat> formatList)
+            throws IOException {
+        writeTrackInfoFiles(formatList, META_FILE_TYPE_SUBTITLE);
+    }
+
+    private void writeTrackInfoFiles(List<BufferManager.TrackFormat> formatList, String type)
+            throws IOException {
         for (int i = 0; i < formatList.size(); ++i) {
             BufferManager.TrackFormat trackFormat = formatList.get(i);
             String fileName =
-                    (isAudio ? META_FILE_TYPE_AUDIO : META_FILE_TYPE_VIDEO)
-                            + ((i == 0) ? META_FILE_SUFFIX : (i + META_FILE_SUFFIX));
+                    type + ((i == 0) ? META_FILE_SUFFIX : (i + META_FILE_SUFFIX));
             File file = new File(getBufferDir(), fileName);
             // Write a new file and rename it over the old one, so that being killed halfway
             // leaves the old meta file instead of a cut-off one that can't be played.
