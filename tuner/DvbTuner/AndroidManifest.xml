@@ -78,6 +78,12 @@
             <meta-data android:name="android.media.tv.input"
                  android:resource="@xml/dvb_tvinputservice"/>
         </service>
+        <!-- Pictures of recordings for Live TV's recordings list -->
+        <provider
+             android:name="com.android.tv.tuner.tvinput.RecordingThumbnailProvider"
+             android:authorities="com.android.tv.dvbtuner.recordingthumbnails"
+             android:exported="true"
+             android:readPermission="com.android.providers.tv.permission.READ_EPG_DATA"/>
         <!-- Disable WorkManager auto-init so every process uses BaseApplication.getWorkManagerConfiguration(). -->
         <provider
              android:name="androidx.startup.InitializationProvider"

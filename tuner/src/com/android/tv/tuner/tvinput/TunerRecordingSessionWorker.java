@@ -669,6 +669,7 @@ public class TunerRecordingSessionWorker
         updateRecordedProgramStateFinished(recordEndTime, calculateRecordingSizeInBytes());
         mDvrStorageManager.writeCaptionInfoFiles(mCaptionTracks);
         mSession.onRecordFinished(mRecordedProgramUri);
+        RecordingThumbnails.ensureInBackground(mContext, mStorageDir);
     }
 
     private boolean checkProgramTable() {

@@ -77,6 +77,8 @@ final class InterruptedRecordingRepairer {
                     } catch (IOException | RuntimeException e) {
                         Log.w(TAG, "Failed to repair " + recordingDir, e);
                     }
+                    // Also covers recordings made before pictures were.
+                    RecordingThumbnails.ensure(context, recordingDir);
                 }
             }
         }
