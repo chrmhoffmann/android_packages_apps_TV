@@ -19,6 +19,7 @@ package com.android.tv.tuner.ts;
 import android.util.Log;
 import android.util.SparseArray;
 import android.util.SparseBooleanArray;
+import android.util.SparseIntArray;
 import com.android.tv.tuner.api.Tuner;
 import com.android.tv.tuner.data.Channel.DeliverySystemType;
 import com.android.tv.tuner.data.PsiData;
@@ -39,6 +40,8 @@ public class EventDetector {
     private static final String TAG = "EventDetector";
     private static final boolean DEBUG = false;
     public static final int ALL_PROGRAM_NUMBERS = -1;
+    /** Media3's TS extractor numbers the tracks of one stream in steps of the PID range. */
+    public static final int DVB_SUBTITLE_SERVICE_ID_STEP = 0x2000;
 
     private final Tuner mTunerHal;
 
@@ -82,10 +85,20 @@ public class EventDetector {
                     if (mProgramNumber == ALL_PROGRAM_NUMBERS || programNumber != mProgramNumber) {
                         return;
                     }
+                    SparseIntArray subtitlingTypes = new SparseIntArray();
                     for (PsiData.PmtItem item : items) {
-                        if (item.isDvbSubtitle()) {
-                            startListening(item.getEsPid());
+                        int[] types = item.getDvbSubtitlingTypes();
+                        if (types == null) {
+                            continue;
                         }
+                        startListening(item.getEsPid());
+                        for (int i = 0; i < types.length; i++) {
+                            subtitlingTypes.put(
+                                    i * DVB_SUBTITLE_SERVICE_ID_STEP + item.getEsPid(), types[i]);
+                        }
+                    }
+                    for (EventListener eventListener : mEventListeners) {
+                        eventListener.onDvbSubtitlesDetected(subtitlingTypes);
                     }
                 }
 
@@ -283,6 +296,13 @@ public class EventDetector {
 
     /** Listener for detecting ATSC TV channels and receiving EPG data. */
     public interface EventListener extends com.android.tv.tuner.api.ChannelScanListener {
+
+        /**
+         * Fired with the subtitling_type (EN 300 468) of each DVB subtitle service of the program
+         * being played, keyed like the track ids of Media3's TS extractor: the service's index in
+         * its stream times {@link #DVB_SUBTITLE_SERVICE_ID_STEP}, plus the stream's PID.
+         */
+        default void onDvbSubtitlesDetected(SparseIntArray subtitlingTypes) {}
 
         /**
          * Fired when new program events of an ATSC TV channel arrived.

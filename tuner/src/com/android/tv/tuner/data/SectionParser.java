@@ -836,7 +836,7 @@ public class SectionParser {
                 Log.e(TAG, "Broken PMT.");
                 return false;
             }
-            boolean dvbSubtitle = false;
+            int[] dvbSubtitlingTypes = null;
             if (streamType == STREAM_TYPE_PRIVATE_DATA) {
                 int descPos = pos + 5;
                 int descLimit = pos + 5 + esInfoLen;
@@ -853,7 +853,12 @@ public class SectionParser {
                         streamType = Channel.AudioStreamType.A52AC3AUDIO_VALUE;
                         break;
                     } else if (tag == DVB_DESCRIPTOR_TAG_SUBTITLING) {
-                        dvbSubtitle = true;
+                        // 8 bytes per service: language (3), subtitling_type (1),
+                        // composition_page_id (2), ancillary_page_id (2).
+                        dvbSubtitlingTypes = new int[len / 8];
+                        for (int i = 0; i < dvbSubtitlingTypes.length; i++) {
+                            dvbSubtitlingTypes[i] = data[descPos + 2 + i * 8 + 3] & 0xff;
+                        }
                         break;
                     }
                     descPos += 2 + len;
@@ -863,7 +868,8 @@ public class SectionParser {
             List<AtscAudioTrack> audioTracks = generateAudioTracks(descriptors);
             List<AtscCaptionTrack> captionTracks = generateCaptionTracks(descriptors);
             PmtItem pmtItem =
-                    new PmtItem(streamType, esPid, audioTracks, captionTracks, dvbSubtitle);
+                    new PmtItem(
+                            streamType, esPid, audioTracks, captionTracks, dvbSubtitlingTypes);
             if (DEBUG) {
                 Log.d(TAG, "PMT " + pmtItem + " descriptors size: " + descriptors.size());
             }

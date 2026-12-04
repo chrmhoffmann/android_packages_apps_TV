@@ -143,6 +143,8 @@
 
     <!-- Default string for unknown language used in "Closed Caption" options. [CHAR LIMIT=30] -->
     <string name="closed_caption_unknown_language">Closed captions <xliff:g id="unknown_language_index" example="1">%1$d</xliff:g></string>
+    <!-- Label of a closed caption or subtitle track for the hard of hearing in the closed caption side panel. [CHAR LIMIT=60] -->
+    <string name="closed_caption_hard_of_hearing"><xliff:g id="track_label" example="French">%1$s</xliff:g> (hard of hearing)</string>
 
     <!-- Inside "Closed captions" option side panel -->
     <eat-comment />

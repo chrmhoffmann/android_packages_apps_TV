@@ -46,6 +46,7 @@ import android.text.TextUtils;
 import android.util.Log;
 import android.util.Pair;
 import android.util.SparseArray;
+import android.util.SparseIntArray;
 import android.view.Surface;
 import android.view.accessibility.CaptioningManager;
 
@@ -145,6 +146,7 @@ public class TunerSessionWorker implements
     private static final int MSG_SET_SURFACE = 1024;
     private static final int MSG_NOTIFY_AUDIO_TRACK_UPDATED = 1025;
     @VisibleForTesting protected static final int MSG_CHECK_SIGNAL_STRENGTH = 1026;
+    private static final int MSG_DVB_SUBTITLES_DETECTED = 1027;
 
     private static final int TS_PACKET_SIZE = 188;
     private static final int CHECK_NO_SIGNAL_INITIAL_DELAY_MS = 4000;
@@ -208,6 +210,8 @@ public class TunerSessionWorker implements
     private volatile boolean mCaptionEnabled;
     // Index of the player's text track whose DVB subtitles are shown, or -1.
     private int mDvbSubtitleTrackIndex = -1;
+    // subtitling_type of the program's DVB subtitle services, by Media3 track id.
+    private SparseIntArray mDvbSubtitlingTypes = new SparseIntArray();
     private volatile MpegTsPlayer mPlayer;
     private volatile TunerChannel mChannel;
     private volatile Long mRecordingDuration = 0L;
@@ -661,6 +665,11 @@ public class TunerSessionWorker implements
 
     // EventDetector.EventListener
     @Override
+    public void onDvbSubtitlesDetected(SparseIntArray subtitlingTypes) {
+        sendMessage(MSG_DVB_SUBTITLES_DETECTED, subtitlingTypes);
+    }
+
+    @Override
     public void onChannelDetected(TunerChannel channel, boolean channelArrivedAtFirstTime) {
         mChannelDataManager.notifyChannelDetected(channel, channelArrivedAtFirstTime);
     }
@@ -830,6 +839,10 @@ public class TunerSessionWorker implements
                 return handleMessageAudioTrackUpdated();
             case MSG_CHECK_SIGNAL_STRENGTH:
                 return handleMessageCheckSignalStrength();
+            case MSG_DVB_SUBTITLES_DETECTED:
+                mDvbSubtitlingTypes = (SparseIntArray) msg.obj;
+                notifyAudioTracksUpdated();
+                return true;
             default:
                 return unhandledMessage(msg);
         }
@@ -1469,6 +1482,23 @@ public class TunerSessionWorker implements
         return trackIndex >= 0;
     }
 
+    /** Returns whether a DVB subtitle track of the player is for the hard of hearing. */
+    private boolean isHardOfHearing(Format format) {
+        // Media3's TS extractor gives tracks the id "<program number>/<track id>".
+        if (format.id == null) {
+            return false;
+        }
+        int slash = format.id.indexOf('/');
+        try {
+            int type =
+                    mDvbSubtitlingTypes.get(Integer.parseInt(format.id.substring(slash + 1)), -1);
+            // EN 300 468 component_type 0x20 to 0x25: DVB subtitles for the hard of hearing.
+            return type >= 0x20 && type <= 0x25;
+        } catch (NumberFormatException e) {
+            return false;
+        }
+    }
+
     /** Lists the DVB subtitle tracks of the player among the subtitle tracks. */
     private void updateDvbSubtitleTracks() {
         removeTvTracks(TvTrackInfo.TYPE_SUBTITLE, DVB_SUBTITLE_TRACK_PREFIX);
@@ -1480,6 +1510,7 @@ public class TunerSessionWorker implements
                         new TvTrackInfo.Builder(
                                         TvTrackInfo.TYPE_SUBTITLE, DVB_SUBTITLE_TRACK_PREFIX + i)
                                 .setLanguage(format.language)
+                                .setHardOfHearing(isHardOfHearing(format))
                                 .build());
             }
         }
@@ -1564,6 +1595,7 @@ public class TunerSessionWorker implements
     private void resetTvTracks() {
         mTvTracks.clear();
         mDvbSubtitleTrackIndex = -1;
+        mDvbSubtitlingTypes = new SparseIntArray();
         mTunerSessionOverlay.sendUiMessage(TunerSessionOverlay.MSG_UI_CLEAR_DVB_SUBTITLES);
         mAudioTrackMap.clear();
         mCaptionTrackMap.clear();

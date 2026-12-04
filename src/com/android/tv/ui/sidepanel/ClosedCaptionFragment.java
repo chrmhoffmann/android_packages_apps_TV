@@ -128,10 +128,14 @@ public class ClosedCaptionFragment extends SideFragment {
     private String getLabel(TvTrackInfo track, Integer trackIndex) {
         if (track == null) {
             return getString(R.string.closed_caption_option_item_off);
-        } else if (track.getLanguage() != null) {
-            return Locale.forLanguageTag(track.getLanguage()).getDisplayName();
         }
-        return getString(R.string.closed_caption_unknown_language, trackIndex + 1);
+        String label =
+                track.getLanguage() != null
+                        ? Locale.forLanguageTag(track.getLanguage()).getDisplayName()
+                        : getString(R.string.closed_caption_unknown_language, trackIndex + 1);
+        return track.isHardOfHearing()
+                ? getString(R.string.closed_caption_hard_of_hearing, label)
+                : label;
     }
 
     private class ClosedCaptionOptionItem extends RadioButtonItem {

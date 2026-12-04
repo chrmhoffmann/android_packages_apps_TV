@@ -16,6 +16,7 @@
 
 package com.android.tv.tuner.data;
 
+import androidx.annotation.Nullable;
 import com.android.tv.tuner.data.Track.AtscAudioTrack;
 import com.android.tv.tuner.data.Track.AtscCaptionTrack;
 import java.util.List;
@@ -55,14 +56,14 @@ public class PsiData {
         private final int mEsPid;
         private final List<AtscAudioTrack> mAudioTracks;
         private final List<AtscCaptionTrack> mCaptionTracks;
-        private final boolean mDvbSubtitle;
+        @Nullable private final int[] mDvbSubtitlingTypes;
 
         public PmtItem(
                 int streamType,
                 int esPid,
                 List<AtscAudioTrack> audioTracks,
                 List<AtscCaptionTrack> captionTracks) {
-            this(streamType, esPid, audioTracks, captionTracks, false);
+            this(streamType, esPid, audioTracks, captionTracks, null);
         }
 
         public PmtItem(
@@ -70,17 +71,26 @@ public class PsiData {
                 int esPid,
                 List<AtscAudioTrack> audioTracks,
                 List<AtscCaptionTrack> captionTracks,
-                boolean dvbSubtitle) {
+                @Nullable int[] dvbSubtitlingTypes) {
             mStreamType = streamType;
             mEsPid = esPid;
             mAudioTracks = audioTracks;
             mCaptionTracks = captionTracks;
-            mDvbSubtitle = dvbSubtitle;
+            mDvbSubtitlingTypes = dvbSubtitlingTypes;
         }
 
         /** Returns whether this stream carries DVB subtitles (EN 300 743). */
         public boolean isDvbSubtitle() {
-            return mDvbSubtitle;
+            return mDvbSubtitlingTypes != null;
+        }
+
+        /**
+         * Returns the subtitling_type (EN 300 468) of each subtitle service of this stream, in the
+         * order of its subtitling descriptor, or null if it doesn't carry DVB subtitles.
+         */
+        @Nullable
+        public int[] getDvbSubtitlingTypes() {
+            return mDvbSubtitlingTypes;
         }
 
         public int getStreamType() {
@@ -107,7 +117,7 @@ public class PsiData {
                     mEsPid,
                     mAudioTracks,
                     mCaptionTracks,
-                    mDvbSubtitle ? " DVB subtitles" : "");
+                    mDvbSubtitlingTypes != null ? " DVB subtitles" : "");
         }
     }
 }

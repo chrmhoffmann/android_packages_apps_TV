@@ -45,6 +45,7 @@
     <string name="multi_audio_original_version">"Version originale"</string>
     <string name="multi_audio_audio_description">"Audiodescription"</string>
     <string name="closed_caption_unknown_language" msgid="4745445516930229353">"Sous-titres %1$d"</string>
+    <string name="closed_caption_hard_of_hearing">"%1$s (malentendants)"</string>
     <string name="side_panel_title_closed_caption" msgid="2513905054082568780">"Sous-titres"</string>
     <string name="closed_caption_option_item_off" msgid="4824009036785647753">"Désactivé"</string>
     <string name="closed_caption_system_settings" msgid="1856974607743827178">"Personnaliser le format"</string>
