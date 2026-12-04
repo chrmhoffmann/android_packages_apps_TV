@@ -244,9 +244,6 @@ public class TunerSessionWorker implements
     private boolean mReleaseRequested; // Guarded by mReleaseLock
     private final Object mReleaseLock = new Object();
     private final LegacyFlags mLegacyFlags;
-    private Uri mChannelUri;
-    private Uri mRecordingUri;
-    private boolean mOnTuneUsesRecording = false;
 
     private int mSignalStrength;
     private long mRecordedProgramStartTimeMs;
@@ -312,7 +309,6 @@ public class TunerSessionWorker implements
         mTunerSessionOverlay = tunerSessionOverlay;
         mChannelDataManager = channelDataManager;
         mMpegTsSampleExtractorFactory = mpegTsSampleExtractorFactory;
-        mRecordingUri = null;
         mChannelDataManager.setListener(this);
         mChannelDataManager.checkDataVersion(mContext);
         mSourceManager = tsDataSourceManagerFactory.create(false);
@@ -521,11 +517,6 @@ public class TunerSessionWorker implements
             // Final status
             // notification of STATE_ENDED from MpegTsPlayer will be ignored afterwards.
             Log.i(TAG, "Player ended: end of stream");
-            if (mOnTuneUsesRecording) {
-                mRecordingUri = null;
-                mSession.notifyChannelRetuned(mChannelUri);
-                sendMessage(MSG_TUNE, mChannelUri);
-            }
             if (mChannel != null) {
                 sendMessage(MSG_RETRY_PLAYBACK, System.identityHashCode(mPlayer));
             }
@@ -571,9 +562,6 @@ public class TunerSessionWorker implements
                 mBufferStartTimeMs = mRecordStartTimeMs = 1;
             } else {
                 mBufferStartTimeMs = mRecordStartTimeMs = System.currentTimeMillis();
-            }
-            if (mOnTuneUsesRecording) {
-                mBufferStartTimeMs = mRecordStartTimeMs = mRecordedProgramStartTimeMs;
             }
             notifyVideoAvailable();
             mReportedDrawnToSurface = true;
@@ -869,19 +857,12 @@ public class TunerSessionWorker implements
             mIsActiveSession = true;
         }
         String recording = null;
-        mOnTuneUsesRecording = false;
         long channelId = parseChannel(channelUri);
         TunerChannel channel = (channelId == -1) ? null : mChannelDataManager.getChannel(channelId);
-        mRecordingUri = mSession.getRecordingUri(channelUri);
+        // A channel that is being recorded is tuned live as well: TunerTsStreamerManager hands
+        // this session a second reader on the recording's stream, so both share one tuner.
         if (channelId == -1) {
             recording = parseRecording(channelUri, channelId);
-        } else if (mRecordingUri != null) {
-            mChannelUri = channelUri;
-            recording = parseRecording(mRecordingUri, channelId);
-            if (recording != null) {
-                mOnTuneUsesRecording = true;
-                channel = null;
-            }
         }
         if (channel == null && recording == null) {
             Log.w(TAG, "onTune() is failed. Can't find channel for " + channelUri);
@@ -1851,9 +1832,6 @@ public class TunerSessionWorker implements
         } else {
             mBufferStartTimeMs = mRecordStartTimeMs = System.currentTimeMillis();
         }
-        if (mOnTuneUsesRecording) {
-            mBufferStartTimeMs = mRecordStartTimeMs = mRecordedProgramStartTimeMs;
-        }
         mLastPositionMs = 0;
         mCaptionTrack = null;
         mSignalStrength = TvInputConstantCompat.SIGNAL_STRENGTH_UNKNOWN;
@@ -1861,14 +1839,6 @@ public class TunerSessionWorker implements
             mSession.notifySignalStrength(mSignalStrength);
         }
         mHandler.sendEmptyMessage(MSG_PARENTAL_CONTROLS);
-        if (mOnTuneUsesRecording) {
-            mHandler.obtainMessage(
-                            MSG_TIMESHIFT_SEEK_TO,
-                            1,
-                            0,
-                            System.currentTimeMillis() - SEEK_MARGIN_MS)
-                    .sendToTarget();
-        }
     }
 
     private void doReschedulePrograms() {
