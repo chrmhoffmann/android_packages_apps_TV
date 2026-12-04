@@ -56,6 +56,8 @@ public class DvrRecordingService extends Service {
     @VisibleForTesting static final String EXTRA_START_FOR_RECORDING = "start_for_recording";
 
     private static DvrRecordingService sInstance;
+    private static boolean sStarting;
+    private static boolean sStopPending;
     private NotificationChannel mNotificationChannel;
     private String mContentTitle;
     private String mContentTextRecording;
@@ -70,7 +72,9 @@ public class DvrRecordingService extends Service {
      */
     @MainThread
     static void startForegroundService(Context context, boolean startForRecording) {
+        sStopPending = false;
         if (sInstance == null) {
+            sStarting = true;
             Intent intent = new Intent(context, DvrRecordingService.class);
             intent.putExtra(EXTRA_START_FOR_RECORDING, startForRecording);
             context.startForegroundService(intent);
@@ -83,6 +87,8 @@ public class DvrRecordingService extends Service {
     static void stopForegroundIfNotRecording() {
         if (sInstance != null) {
             sInstance.stopForegroundIfNotRecordingInternal();
+        } else if (sStarting) {
+            sStopPending = true;
         }
     }
 
@@ -118,6 +124,7 @@ public class DvrRecordingService extends Service {
                 (WritableDvrDataManager) singletons.getDvrDataManager();
         mSessionManager = singletons.getInputSessionManager();
         mSessionManager.addOnRecordingSessionChangeListener(mOnRecordingSessionChangeListener);
+        mIsRecording = mSessionManager.getRecordingSessionCount() > 0;
         mReaperRunner =
                 new RecurringRunner(
                         this,
@@ -134,8 +141,14 @@ public class DvrRecordingService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         if (DEBUG) Log.d(TAG, "onStartCommand (" + intent + "," + flags + "," + startId + ")");
+        sInstance = this;
+        sStarting = false;
         if (intent != null) {
             startForeground(intent.getBooleanExtra(EXTRA_START_FOR_RECORDING, false));
+        }
+        if (sStopPending) {
+            sStopPending = false;
+            stopForegroundIfNotRecordingInternal();
         }
         return START_STICKY;
     }
@@ -145,7 +158,9 @@ public class DvrRecordingService extends Service {
         if (DEBUG) Log.d(TAG, "onDestroy");
         mReaperRunner.stop();
         mSessionManager.removeRecordingSessionChangeListener(mOnRecordingSessionChangeListener);
-        sInstance = null;
+        if (sInstance == this) {
+            sInstance = null;
+        }
         super.onDestroy();
     }
 
@@ -155,11 +170,24 @@ public class DvrRecordingService extends Service {
         return null;
     }
 
+    /**
+     * Stops the service unless it is recording. RecordingScheduler calls this when no recording
+     * starts soon, and its alarm starts the service again before the next one. A service that
+     * stayed started would be restarted after every kill and keep Live TV running for nothing.
+     */
     @VisibleForTesting
     protected void stopForegroundIfNotRecordingInternal() {
-        if (mForeground && !mIsRecording) {
+        if (mIsRecording) {
+            return;
+        }
+        if (mForeground) {
             stopForeground();
         }
+        // Start a new instance from now on, not this one that is stopping.
+        if (sInstance == this) {
+            sInstance = null;
+        }
+        stopSelf();
     }
 
     private void startForeground(boolean hasUpcomingRecording) {

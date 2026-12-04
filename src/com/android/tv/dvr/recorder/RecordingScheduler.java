@@ -259,21 +259,27 @@ public class RecordingScheduler extends TvInputCallback implements ScheduledReco
 
     private void handleScheduleChange(ScheduledRecording... schedules) {
         boolean needToUpdateAlarm = false;
+        boolean recordingSoon = false;
         for (ScheduledRecording schedule : schedules) {
             if (schedule.getState() == ScheduledRecording.STATE_RECORDING_NOT_STARTED) {
                 if (startsWithin(schedule, SOON_DURATION_IN_MS)) {
-                    scheduleRecordingSoon(schedule);
+                    if (scheduleRecordingSoon(schedule)) {
+                        recordingSoon = true;
+                    }
                 } else {
                     needToUpdateAlarm = true;
                 }
             }
+        }
+        if (recordingSoon) {
+            DvrRecordingService.startForegroundService(mContext, true);
         }
         if (needToUpdateAlarm) {
             updateNextAlarm();
         }
     }
 
-    private void scheduleRecordingSoon(ScheduledRecording schedule) {
+    private boolean scheduleRecordingSoon(ScheduledRecording schedule) {
         TvInputInfo input = Utils.getTvInputInfoForInputId(mContext, schedule.getInputId());
         if (input == null) {
             Log.e(TAG, "Can't find input for " + schedule);
@@ -281,7 +287,7 @@ public class RecordingScheduler extends TvInputCallback implements ScheduledReco
                     schedule,
                     ScheduledRecording.STATE_RECORDING_FAILED,
                     ScheduledRecording.FAILED_REASON_INPUT_UNAVAILABLE);
-            return;
+            return false;
         }
         if (!input.canRecord() || input.getTunerCount() <= 0) {
             Log.e(TAG, "TV input doesn't support recording: " + input);
@@ -289,7 +295,7 @@ public class RecordingScheduler extends TvInputCallback implements ScheduledReco
                     schedule,
                     ScheduledRecording.STATE_RECORDING_FAILED,
                     ScheduledRecording.FAILED_REASON_INPUT_DVR_UNSUPPORTED);
-            return;
+            return false;
         }
         InputTaskScheduler inputTaskScheduler = mInputSchedulerMap.get(input.getId());
         if (inputTaskScheduler == null) {
@@ -309,6 +315,7 @@ public class RecordingScheduler extends TvInputCallback implements ScheduledReco
         if (mLastStartTimePendingMs < schedule.getStartTimeMs()) {
             mLastStartTimePendingMs = schedule.getStartTimeMs();
         }
+        return true;
     }
 
     private void updateNextAlarm() {

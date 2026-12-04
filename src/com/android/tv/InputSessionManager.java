@@ -161,6 +161,11 @@ public class InputSessionManager {
         mOnRecordingSessionChangeListeners.remove(listener);
     }
 
+    /** Returns the number of active recording sessions. */
+    public int getRecordingSessionCount() {
+        return mRecordingSessions.size();
+    }
+
     /** Returns the current {@link TvView} channel. */
     @MainThread
     public Uri getCurrentTvViewChannelUri() {
