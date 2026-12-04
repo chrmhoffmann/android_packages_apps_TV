@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-FileCopyrightText: 2026 The LineageOS Project
+  SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Matches the DvbTuner icon and the Material 3 palette; toasts show it next to their text. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/tv_palette_surface_container_high" />
+    <foreground android:drawable="@drawable/ic_tv_app_foreground" />
+    <monochrome android:drawable="@drawable/ic_tv_app_foreground" />
+</adaptive-icon>
