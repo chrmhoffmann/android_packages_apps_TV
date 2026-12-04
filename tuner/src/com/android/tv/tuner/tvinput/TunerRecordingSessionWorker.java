@@ -476,6 +476,7 @@ public class TunerRecordingSessionWorker
             Log.w(TAG, "Failed to start recording due to insufficient storage.");
             return false;
         }
+        InterruptedRecordingRepairer.registerSessionRecording(mStorageDir);
         // Since tuning might be happened a while ago, shifts the start position of tuned source.
         mTunerSource.shiftStartPosition(mTunerSource.getBufferedPosition());
         mRecordStartTime = System.currentTimeMillis();

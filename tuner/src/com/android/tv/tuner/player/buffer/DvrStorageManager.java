@@ -374,20 +374,37 @@ public class DvrStorageManager implements BufferManager.StorageManager {
                     (isAudio ? META_FILE_TYPE_AUDIO : META_FILE_TYPE_VIDEO)
                             + ((i == 0) ? META_FILE_SUFFIX : (i + META_FILE_SUFFIX));
             File file = new File(getBufferDir(), fileName);
-            try (DataOutputStream out = new DataOutputStream(new FileOutputStream(file))) {
-                writeString(out, trackFormat.trackId);
-                writeFormatString(out, trackFormat.mediaFormat, MediaFormat.KEY_MIME);
-                writeFormatInt(out, trackFormat.mediaFormat, MediaFormat.KEY_MAX_INPUT_SIZE);
-                writeFormatInt(out, trackFormat.mediaFormat, MediaFormat.KEY_WIDTH);
-                writeFormatInt(out, trackFormat.mediaFormat, MediaFormat.KEY_HEIGHT);
-                writeFormatInt(out, trackFormat.mediaFormat, MediaFormat.KEY_CHANNEL_COUNT);
-                writeFormatInt(out, trackFormat.mediaFormat, MediaFormat.KEY_SAMPLE_RATE);
-                writeFormatFloat(out, trackFormat.mediaFormat, KEY_PIXEL_WIDTH_HEIGHT_RATIO);
-                for (int j = 0; j < 3; ++j) {
-                    writeFormatByteBuffer(out, trackFormat.mediaFormat, "csd-" + j);
+            // Write a new file and rename it over the old one, so that being killed halfway
+            // leaves the old meta file instead of a cut-off one that can't be played.
+            File tempFile = new File(getBufferDir(), fileName + ".tmp");
+            boolean renamed = false;
+            try {
+                try (FileOutputStream fos = new FileOutputStream(tempFile);
+                        DataOutputStream out = new DataOutputStream(fos)) {
+                    writeString(out, trackFormat.trackId);
+                    writeFormatString(out, trackFormat.mediaFormat, MediaFormat.KEY_MIME);
+                    writeFormatInt(out, trackFormat.mediaFormat, MediaFormat.KEY_MAX_INPUT_SIZE);
+                    writeFormatInt(out, trackFormat.mediaFormat, MediaFormat.KEY_WIDTH);
+                    writeFormatInt(out, trackFormat.mediaFormat, MediaFormat.KEY_HEIGHT);
+                    writeFormatInt(out, trackFormat.mediaFormat, MediaFormat.KEY_CHANNEL_COUNT);
+                    writeFormatInt(out, trackFormat.mediaFormat, MediaFormat.KEY_SAMPLE_RATE);
+                    writeFormatFloat(out, trackFormat.mediaFormat, KEY_PIXEL_WIDTH_HEIGHT_RATIO);
+                    for (int j = 0; j < 3; ++j) {
+                        writeFormatByteBuffer(out, trackFormat.mediaFormat, "csd-" + j);
+                    }
+                    writeFormatLong(out, trackFormat.mediaFormat, MediaFormat.KEY_DURATION);
+                    writeFormatString(out, trackFormat.mediaFormat, MediaFormat.KEY_LANGUAGE);
+                    out.flush();
+                    fos.getFD().sync();
                 }
-                writeFormatLong(out, trackFormat.mediaFormat, MediaFormat.KEY_DURATION);
-                writeFormatString(out, trackFormat.mediaFormat, MediaFormat.KEY_LANGUAGE);
+                if (!tempFile.renameTo(file)) {
+                    throw new IOException("Unable to rename " + tempFile + " to " + file);
+                }
+                renamed = true;
+            } finally {
+                if (!renamed) {
+                    tempFile.delete();
+                }
             }
         }
     }

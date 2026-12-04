@@ -101,6 +101,7 @@ public class BaseTunerTvInputService extends TvInputService {
                             new PeriodicWorkRequest.Builder(
                                             TunerStorageCleanUpWorker.class, 1, TimeUnit.DAYS)
                                     .build());
+            InterruptedRecordingRepairer.start(this);
         }
     }
 
