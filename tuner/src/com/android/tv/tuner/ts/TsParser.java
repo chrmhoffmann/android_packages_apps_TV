@@ -104,6 +104,9 @@ public class TsParser {
         void onAllVctItemsParsed();
 
         void onSdtItemParsed(SdtItem channel, List<PmtItem> pmtItems);
+
+        /** Called with the elementary streams of a program each time its PMT is parsed. */
+        default void onPmtParsed(int programNumber, List<PmtItem> items) {}
     }
 
     private abstract static class Stream {
@@ -186,6 +189,9 @@ public class TsParser {
                     @Override
                     public void onPmtParsed(int programNumber, List<PmtItem> items) {
                         mProgramNumberToPMTMap.put(programNumber, items);
+                        if (mListener != null) {
+                            mListener.onPmtParsed(programNumber, items);
+                        }
                         if (DEBUG) {
                             Log.d(
                                     TAG,

@@ -83,6 +83,7 @@ import com.android.tv.tuner.tvinput.debug.TunerDebug;
 import com.android.tv.tuner.util.StatusTextUtils;
 
 import androidx.media3.common.Format;
+import androidx.media3.common.text.Cue;
 import androidx.media3.exoplayer.audio.AudioCapabilities;
 import androidx.media3.exoplayer.source.MediaSource;
 import com.google.common.collect.ImmutableList;
@@ -174,6 +175,8 @@ public class TunerSessionWorker implements
     // The number after prefix is being used for indicating a index of a caption service number
     // of the given caption track.
     private static final String SUBTITLE_TRACK_PREFIX = "s";
+    // DVB subtitle tracks are "d" followed by the index of the player's text track.
+    private static final String DVB_SUBTITLE_TRACK_PREFIX = "d";
     private static final int TRACK_PREFIX_SIZE = 1;
     private static final String VIDEO_TRACK_ID = "v";
     private static final long BUFFER_UNDERFLOW_BUFFER_MS = 5000;
@@ -203,6 +206,8 @@ public class TunerSessionWorker implements
     private volatile Surface mSurface;
     private volatile float mVolume = 1.0f;
     private volatile boolean mCaptionEnabled;
+    // Index of the player's text track whose DVB subtitles are shown, or -1.
+    private int mDvbSubtitleTrackIndex = -1;
     private volatile MpegTsPlayer mPlayer;
     private volatile TunerChannel mChannel;
     private volatile Long mRecordingDuration = 0L;
@@ -607,6 +612,12 @@ public class TunerSessionWorker implements
     @Override
     public void onDiscoverCaptionServiceNumber(int serviceNumber) {
         sendMessage(MSG_DISCOVER_CAPTION_SERVICE_NUMBER, serviceNumber);
+    }
+
+    @Override
+    public void onDvbSubtitleCues(List<Cue> cues) {
+        mTunerSessionOverlay.sendUiMessage(
+                TunerSessionOverlay.MSG_UI_SET_DVB_SUBTITLE_CUES, new ArrayList<>(cues));
     }
 
     // ChannelDataManager.ProgramInfoListener
@@ -1415,8 +1426,18 @@ public class TunerSessionWorker implements
                 mSession.notifyTrackSelected(type, null);
                 mCaptionTrack = null;
                 stopCaptionTrack();
+                selectDvbSubtitleTrack(-1);
                 return;
             }
+            if (trackId.startsWith(DVB_SUBTITLE_TRACK_PREFIX)) {
+                mCaptionTrack = null;
+                stopCaptionTrack();
+                if (selectDvbSubtitleTrack(numTrackId)) {
+                    mSession.notifyTrackSelected(type, trackId);
+                }
+                return;
+            }
+            selectDvbSubtitleTrack(-1);
             for (TvTrackInfo track : mTvTracks) {
                 if (track.getId().equals(trackId)) {
                     // The service number of the caption service is used for track id of a
@@ -1427,6 +1448,44 @@ public class TunerSessionWorker implements
                     return;
                 }
             }
+        }
+    }
+
+    /**
+     * Shows the DVB subtitles of the given text track of the player, or none for -1. Returns
+     * whether the track is shown.
+     */
+    private boolean selectDvbSubtitleTrack(int trackIndex) {
+        if (trackIndex >= 0
+                && !MpegTsPlayer.isDvbSubtitle(
+                        mPlayer.getTrackFormat(MpegTsPlayer.TRACK_TYPE_TEXT, trackIndex))) {
+            trackIndex = -1;
+        }
+        mDvbSubtitleTrackIndex = trackIndex;
+        mPlayer.setDvbSubtitleTrack(trackIndex);
+        if (trackIndex < 0) {
+            mTunerSessionOverlay.sendUiMessage(TunerSessionOverlay.MSG_UI_CLEAR_DVB_SUBTITLES);
+        }
+        return trackIndex >= 0;
+    }
+
+    /** Lists the DVB subtitle tracks of the player among the subtitle tracks. */
+    private void updateDvbSubtitleTracks() {
+        removeTvTracks(TvTrackInfo.TYPE_SUBTITLE, DVB_SUBTITLE_TRACK_PREFIX);
+        int textTrackCount = mPlayer.getTrackCount(MpegTsPlayer.TRACK_TYPE_TEXT);
+        for (int i = 0; i < textTrackCount; i++) {
+            Format format = mPlayer.getTrackFormat(MpegTsPlayer.TRACK_TYPE_TEXT, i);
+            if (MpegTsPlayer.isDvbSubtitle(format)) {
+                mTvTracks.add(
+                        new TvTrackInfo.Builder(
+                                        TvTrackInfo.TYPE_SUBTITLE, DVB_SUBTITLE_TRACK_PREFIX + i)
+                                .setLanguage(format.language)
+                                .build());
+            }
+        }
+        // A new player for the same program: show the subtitles chosen before again.
+        if (mDvbSubtitleTrackIndex >= 0 && !selectDvbSubtitleTrack(mDvbSubtitleTrackIndex)) {
+            mSession.notifyTrackSelected(TvTrackInfo.TYPE_SUBTITLE, null);
         }
     }
 
@@ -1504,6 +1563,8 @@ public class TunerSessionWorker implements
 
     private void resetTvTracks() {
         mTvTracks.clear();
+        mDvbSubtitleTrackIndex = -1;
+        mTunerSessionOverlay.sendUiMessage(TunerSessionOverlay.MSG_UI_CLEAR_DVB_SUBTITLES);
         mAudioTrackMap.clear();
         mCaptionTrackMap.clear();
         mTunerSessionOverlay.sendUiMessage(TunerSessionOverlay.MSG_UI_RESET_CAPTION_TRACK);
@@ -1538,10 +1599,14 @@ public class TunerSessionWorker implements
     }
 
     private void removeTvTracks(int trackType) {
+        removeTvTracks(trackType, "");
+    }
+
+    private void removeTvTracks(int trackType, String idPrefix) {
         Iterator<TvTrackInfo> iterator = mTvTracks.iterator();
         while (iterator.hasNext()) {
             TvTrackInfo tvTrackInfo = iterator.next();
-            if (tvTrackInfo.getType() == trackType) {
+            if (tvTrackInfo.getType() == trackType && tvTrackInfo.getId().startsWith(idPrefix)) {
                 iterator.remove();
             }
         }
@@ -1609,6 +1674,7 @@ public class TunerSessionWorker implements
             TvTrackInfo track = builder.build();
             mTvTracks.add(track);
         }
+        updateDvbSubtitleTracks();
         mSession.notifyTracksChanged(mTvTracks);
     }
 
@@ -1616,7 +1682,7 @@ public class TunerSessionWorker implements
         if (DEBUG) {
             Log.d(TAG, "Update CaptionTrack " + captionTracks);
         }
-        removeTvTracks(TvTrackInfo.TYPE_SUBTITLE);
+        removeTvTracks(TvTrackInfo.TYPE_SUBTITLE, SUBTITLE_TRACK_PREFIX);
         mCaptionTrackMap.clear();
         if (captionTracks != null) {
             for (AtscCaptionTrack captionTrack : captionTracks) {

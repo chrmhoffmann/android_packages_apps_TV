@@ -54,4 +54,9 @@
         android:id="@+id/caption"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
+    <!-- DVB subtitles: bitmaps placed on the video -->
+    <androidx.media3.ui.SubtitleView
+        android:id="@+id/dvb_subtitles"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
 </FrameLayout>

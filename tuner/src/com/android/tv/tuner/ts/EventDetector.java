@@ -76,6 +76,20 @@ public class EventDetector {
                 }
 
                 @Override
+                public void onPmtParsed(int programNumber, List<PsiData.PmtItem> items) {
+                    // Pass the subtitles of the program being played on to the player, whose TS
+                    // extractor finds them in the PMT. They aren't stored with the channel.
+                    if (mProgramNumber == ALL_PROGRAM_NUMBERS || programNumber != mProgramNumber) {
+                        return;
+                    }
+                    for (PsiData.PmtItem item : items) {
+                        if (item.isDvbSubtitle()) {
+                            startListening(item.getEsPid());
+                        }
+                    }
+                }
+
+                @Override
                 public void onEitItemParsed(
                         PsipData.VctItem channel, List<PsipData.EitItem> items) {
                     TunerChannel tunerChannel = mChannelMap.get(channel.getProgramNumber());

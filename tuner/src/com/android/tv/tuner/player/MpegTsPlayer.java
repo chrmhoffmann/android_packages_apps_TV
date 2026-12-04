@@ -26,6 +26,7 @@ import androidx.annotation.Nullable;
 import androidx.annotation.OptIn;
 import androidx.media3.common.C;
 import androidx.media3.common.Format;
+import androidx.media3.common.MimeTypes;
 import androidx.media3.common.PlaybackException;
 import androidx.media3.common.Player;
 import androidx.media3.common.TrackGroup;
@@ -37,12 +38,15 @@ import androidx.media3.common.util.UnstableApi;
 import androidx.media3.exoplayer.DefaultLoadControl;
 import androidx.media3.exoplayer.DefaultRenderersFactory;
 import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.exoplayer.Renderer;
 import androidx.media3.exoplayer.analytics.AnalyticsListener;
 import androidx.media3.exoplayer.audio.AudioCapabilities;
 import androidx.media3.exoplayer.audio.AudioSink;
 import androidx.media3.exoplayer.audio.DefaultAudioSink;
 import androidx.media3.exoplayer.source.MediaSource;
 import androidx.media3.exoplayer.source.TrackGroupArray;
+import androidx.media3.exoplayer.text.TextOutput;
+import androidx.media3.exoplayer.text.TextRenderer;
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector;
 import androidx.media3.exoplayer.trackselection.MappingTrackSelector.MappedTrackInfo;
 import androidx.media3.exoplayer.trackselection.TrackSelection;
@@ -55,6 +59,8 @@ import com.android.tv.tuner.tvinput.debug.TunerDebug;
 
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /** MPEG-2 TS stream player implementation using Media3 ExoPlayer. */
@@ -93,6 +99,12 @@ public class MpegTsPlayer implements Player.Listener, AnalyticsListener {
 
         /** Notifies the discovered caption service number. */
         void onDiscoverCaptionServiceNumber(int serviceNumber);
+
+        /**
+         * Notifies the DVB subtitle cues to show now, bitmaps placed on the video, or an empty
+         * list to show none.
+         */
+        void onDvbSubtitleCues(List<Cue> cues);
     }
 
     public static final int MIN_BUFFER_MS = 0;
@@ -126,6 +138,7 @@ public class MpegTsPlayer implements Player.Listener, AnalyticsListener {
     private Callback mCallback;
     private TsDataSource mDataSource;
     private VideoEventListener mVideoEventListener;
+    private boolean mDvbSubtitleSelected;
     private boolean mCaptionsAvailable = false;
 
     // Position snapshot taken on the player thread, so getCurrentPosition() can answer other
@@ -207,11 +220,15 @@ public class MpegTsPlayer implements Player.Listener, AnalyticsListener {
                 if (mappedTrackInfo.getRendererType(rendererIndex) == C.TRACK_TYPE_TEXT) {
                     TrackGroupArray trackGroupArray = mappedTrackInfo.getTrackGroups(rendererIndex);
                     for (int i = 0; i < trackGroupArray.length; i++) {
-                        int readServiceNumber =
-                                trackGroupArray.get(i).getFormat(0).accessibilityChannel;
+                        Format format = trackGroupArray.get(i).getFormat(0);
+                        if (isDvbSubtitle(format)) {
+                            continue;
+                        }
+                        int readServiceNumber = format.accessibilityChannel;
                         int serviceNumber =
                                 readServiceNumber == Format.NO_VALUE ? 1 : readServiceNumber;
                         if (serviceNumber == captionServiceNumber) {
+                            mDvbSubtitleSelected = false;
                             setSelectedTrack(TRACK_TYPE_TEXT, i);
                         }
                     }
@@ -228,6 +245,10 @@ public class MpegTsPlayer implements Player.Listener, AnalyticsListener {
     @Override
     public void onCues(CueGroup cueGroup) {
         List<Cue> cues = cueGroup.cues;
+        if (mDvbSubtitleSelected) {
+            mVideoEventListener.onDvbSubtitleCues(cues);
+            return;
+        }
         if (!mCaptionsAvailable && !cues.isEmpty()) {
             mCaptionsAvailable = true;
             notifyCaptionServiceNumbers();
@@ -404,8 +425,11 @@ public class MpegTsPlayer implements Player.Listener, AnalyticsListener {
                         TrackGroupArray trackGroupArray =
                                 mappedTrackInfo.getTrackGroups(rendererIndex);
                         for (int i = 0; i < trackGroupArray.length; i++) {
-                            int serviceNumber =
-                                    trackGroupArray.get(i).getFormat(0).accessibilityChannel;
+                            Format format = trackGroupArray.get(i).getFormat(0);
+                            if (isDvbSubtitle(format)) {
+                                continue;
+                            }
+                            int serviceNumber = format.accessibilityChannel;
                             mVideoEventListener.onDiscoverCaptionServiceNumber(
                                     serviceNumber == Format.NO_VALUE ? 1 : serviceNumber);
                         }
@@ -442,6 +466,37 @@ public class MpegTsPlayer implements Player.Listener, AnalyticsListener {
     /** Returns {@code true} if the player has any audio track, {@code false} otherwise. */
     public boolean hasAudio() {
         return hasRendererType(C.TRACK_TYPE_AUDIO);
+    }
+
+    /** Returns whether the given text track carries DVB subtitles. */
+    public static boolean isDvbSubtitle(@Nullable Format format) {
+        return format != null && MimeTypes.APPLICATION_DVBSUBS.equals(format.sampleMimeType);
+    }
+
+    /**
+     * Shows the DVB subtitles of the given text track through {@link
+     * VideoEventListener#onDvbSubtitleCues}, or none for a negative index.
+     */
+    public void setDvbSubtitleTrack(int trackIndex) {
+        if (trackIndex >= 0 && isDvbSubtitle(getTrackFormat(TRACK_TYPE_TEXT, trackIndex))) {
+            if (mDvbSubtitleSelected && getSelectedTrack(TRACK_TYPE_TEXT) == trackIndex) {
+                return;
+            }
+            mDvbSubtitleSelected = true;
+            setSelectedTrack(TRACK_TYPE_TEXT, trackIndex);
+            return;
+        }
+        boolean wasSelected = mDvbSubtitleSelected;
+        mDvbSubtitleSelected = false;
+        if (wasSelected) {
+            mTrackSelector.setParameters(
+                    mTrackSelector
+                            .buildUponParameters()
+                            .clearSelectionOverrides(TRACK_TYPE_TEXT)
+                            .setRendererDisabled(TRACK_TYPE_TEXT, true));
+            mTrackSelectorParameters = mTrackSelector.getParameters();
+            mVideoEventListener.onDvbSubtitleCues(Collections.emptyList());
+        }
     }
 
     /** Returns the number of tracks exposed by the specified renderer. */
@@ -499,7 +554,9 @@ public class MpegTsPlayer implements Player.Listener, AnalyticsListener {
      */
     public Format getTrackFormat(int rendererIndex, int trackIndex) {
         MappedTrackInfo mappedTrackInfo = mTrackSelector.getCurrentMappedTrackInfo();
-        if (mappedTrackInfo != null) {
+        if (mappedTrackInfo != null
+                && trackIndex >= 0
+                && trackIndex < mappedTrackInfo.getTrackGroups(rendererIndex).length) {
             TrackGroupArray trackGroupArray = mappedTrackInfo.getTrackGroups(rendererIndex);
             TrackGroup trackGroup = trackGroupArray.get(trackIndex);
             return trackGroup.getFormat(0);
@@ -612,6 +669,22 @@ public class MpegTsPlayer implements Player.Listener, AnalyticsListener {
                             }
                             return Math.max(size, v1Size);
                         };
+
+        /**
+         * Lets the text renderer decode DVB subtitles itself: Media3 only does that for the
+         * subtitle formats it parses during extraction, which this player's extractor doesn't.
+         */
+        @Override
+        protected void buildTextRenderers(
+                Context context,
+                TextOutput output,
+                Looper outputLooper,
+                int extensionRendererMode,
+                ArrayList<Renderer> out) {
+            TextRenderer textRenderer = new TextRenderer(output, outputLooper);
+            textRenderer.experimentalSetLegacyDecodingEnabled(true);
+            out.add(textRenderer);
+        }
 
         @Override
         protected AudioSink buildAudioSink(

@@ -31,6 +31,8 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 import android.widget.Toast;
+import androidx.media3.common.text.Cue;
+import androidx.media3.ui.SubtitleView;
 
 import com.android.tv.tuner.R;
 import com.android.tv.tuner.cc.CaptionLayout;
@@ -39,6 +41,7 @@ import com.android.tv.tuner.data.Cea708Data.CaptionEvent;
 import com.android.tv.tuner.data.Track.AtscCaptionTrack;
 import com.android.tv.tuner.util.GlobalSettingsUtils;
 import com.android.tv.tuner.util.StatusTextUtils;
+import java.util.List;
 
 /** Executes {@link Session} overlay changes on the main thread. */
 public final class TunerSessionOverlay implements Handler.Callback {
@@ -72,6 +75,10 @@ public final class TunerSessionOverlay implements Handler.Callback {
     public static final int MSG_UI_SET_STATUS_TEXT = 10;
     /** Displays a toast signalling that a re-scan is required. Does not expect a message object. */
     public static final int MSG_UI_TOAST_RESCAN_NEEDED = 11;
+    /** Shows the given list of DVB subtitle {@link Cue}s, replacing the ones shown. */
+    public static final int MSG_UI_SET_DVB_SUBTITLE_CUES = 12;
+    /** Hides the DVB subtitles shown. Does not expect a message object. */
+    public static final int MSG_UI_CLEAR_DVB_SUBTITLES = 13;
 
     private final Context mContext;
     private final Handler mHandler;
@@ -81,6 +88,7 @@ public final class TunerSessionOverlay implements Handler.Callback {
     private final TextView mAudioStatusView;
     private final ViewGroup mMessageLayout;
     private final CaptionTrackRenderer mCaptionTrackRenderer;
+    private final SubtitleView mDvbSubtitleView;
 
     /**
      * Factory for {@link TunerSessionOverlay}.
@@ -113,6 +121,7 @@ public final class TunerSessionOverlay implements Handler.Callback {
         mAudioStatusView.setVisibility(View.INVISIBLE);
         CaptionLayout captionLayout = mOverlayView.findViewById(R.id.caption);
         mCaptionTrackRenderer = captionTrackRendererFactory.create(captionLayout);
+        mDvbSubtitleView = mOverlayView.findViewById(R.id.dvb_subtitles);
     }
 
     /** Clears any pending messages in the message queue. */
@@ -197,6 +206,14 @@ public final class TunerSessionOverlay implements Handler.Callback {
                 return true;
             case MSG_UI_SET_STATUS_TEXT:
                 mStatusView.setText((CharSequence) msg.obj);
+                return true;
+            case MSG_UI_SET_DVB_SUBTITLE_CUES:
+                @SuppressWarnings("unchecked")
+                List<Cue> cues = (List<Cue>) msg.obj;
+                mDvbSubtitleView.setCues(cues);
+                return true;
+            case MSG_UI_CLEAR_DVB_SUBTITLES:
+                mDvbSubtitleView.setCues(null);
                 return true;
             case MSG_UI_TOAST_RESCAN_NEEDED:
                 Toast.makeText(mContext, R.string.ut_rescan_needed, Toast.LENGTH_LONG).show();

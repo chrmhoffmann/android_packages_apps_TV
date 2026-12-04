@@ -55,16 +55,32 @@ public class PsiData {
         private final int mEsPid;
         private final List<AtscAudioTrack> mAudioTracks;
         private final List<AtscCaptionTrack> mCaptionTracks;
+        private final boolean mDvbSubtitle;
 
         public PmtItem(
                 int streamType,
                 int esPid,
                 List<AtscAudioTrack> audioTracks,
                 List<AtscCaptionTrack> captionTracks) {
+            this(streamType, esPid, audioTracks, captionTracks, false);
+        }
+
+        public PmtItem(
+                int streamType,
+                int esPid,
+                List<AtscAudioTrack> audioTracks,
+                List<AtscCaptionTrack> captionTracks,
+                boolean dvbSubtitle) {
             mStreamType = streamType;
             mEsPid = esPid;
             mAudioTracks = audioTracks;
             mCaptionTracks = captionTracks;
+            mDvbSubtitle = dvbSubtitle;
+        }
+
+        /** Returns whether this stream carries DVB subtitles (EN 300 743). */
+        public boolean isDvbSubtitle() {
+            return mDvbSubtitle;
         }
 
         public int getStreamType() {
@@ -86,8 +102,12 @@ public class PsiData {
         @Override
         public String toString() {
             return String.format(
-                    "Stream Type: %x ES Pid: %x AudioTracks: %s CaptionTracks: %s",
-                    mStreamType, mEsPid, mAudioTracks, mCaptionTracks);
+                    "Stream Type: %x ES Pid: %x AudioTracks: %s CaptionTracks: %s%s",
+                    mStreamType,
+                    mEsPid,
+                    mAudioTracks,
+                    mCaptionTracks,
+                    mDvbSubtitle ? " DVB subtitles" : "");
         }
     }
 }
