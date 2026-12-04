@@ -45,13 +45,11 @@ public final class TunerSessionFactoryImpl implements TunerSessionFactory {
     @Override
     public Session create(
             ChannelDataManager channelDataManager,
-            SessionReleasedCallback releasedCallback,
-            SessionRecordingCallback recordingCallback) {
+            SessionReleasedCallback releasedCallback) {
         return new TunerSession(
                 mContextProvider.get(),
                 channelDataManager,
                 releasedCallback,
-                recordingCallback,
                 mWorkerFactoryProvider.get(),
                 mOverlayFactoryProvider.get());
     }

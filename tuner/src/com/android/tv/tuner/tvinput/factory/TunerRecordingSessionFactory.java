@@ -23,19 +23,6 @@ import com.android.tv.tuner.tvinput.datamanager.ChannelDataManager;
 /** {@link RecordingSession} factory */
 public interface TunerRecordingSessionFactory {
 
-    /** Called when a recording session is released */
-    interface RecordingSessionReleasedCallback {
-
-        /**
-         * Called when the given recording session is released.
-         *
-         * @param session The recording session that has been released.
-         */
-        void onReleased(RecordingSession session);
-    }
-
     RecordingSession create(
-            String inputId,
-            RecordingSessionReleasedCallback releasedCallback,
-            ChannelDataManager channelDataManager);
+            String inputId, ChannelDataManager channelDataManager);
 }

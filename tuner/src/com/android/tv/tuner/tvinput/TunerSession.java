@@ -31,8 +31,6 @@ import com.android.tv.common.compat.TisSessionCompat;
 import com.android.tv.common.dagger.annotations.ApplicationContext;
 import com.android.tv.tuner.prefs.TunerPreferences;
 import com.android.tv.tuner.tvinput.datamanager.ChannelDataManager;
-import com.android.tv.tuner.tvinput.factory.TunerSessionFactory;
-import com.android.tv.tuner.tvinput.factory.TunerSessionFactory.SessionRecordingCallback;
 import com.android.tv.tuner.tvinput.factory.TunerSessionFactory.SessionReleasedCallback;
 
 
@@ -46,7 +44,6 @@ public class TunerSession extends TisSessionCompat
     private final TunerSessionOverlay mTunerSessionOverlay;
     private final TunerSessionWorker mSessionWorker;
     private final SessionReleasedCallback mReleasedCallback;
-    private final SessionRecordingCallback mRecordingCallback;
     private boolean mPlayPaused;
     private long mTuneStartTimestamp;
 
@@ -54,12 +51,10 @@ public class TunerSession extends TisSessionCompat
             @ApplicationContext Context context,
             ChannelDataManager channelDataManager,
             SessionReleasedCallback releasedCallback,
-            SessionRecordingCallback recordingCallback,
             TunerSessionWorker.Factory tunerSessionWorkerFactory,
             TunerSessionOverlay.Factory tunerSessionOverlay) {
         super(context);
         mReleasedCallback = releasedCallback;
-        mRecordingCallback = recordingCallback;
         mTunerSessionOverlay = tunerSessionOverlay.create(context);
         mSessionWorker =
                 tunerSessionWorkerFactory.create(
@@ -203,9 +198,5 @@ public class TunerSession extends TisSessionCompat
     @Override
     public void onCommonPreferencesChanged() {
         mSessionWorker.sendMessage(TunerSessionWorker.MSG_TUNER_PREFERENCES_CHANGED);
-    }
-
-    public Uri getRecordingUri(Uri channelUri) {
-        return mRecordingCallback.getRecordingUri(channelUri);
     }
 }

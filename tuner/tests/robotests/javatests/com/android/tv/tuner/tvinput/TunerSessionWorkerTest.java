@@ -21,7 +21,6 @@ import static com.google.common.truth.Truth.assertThat;
 
 import android.app.Application;
 import android.content.Context;
-import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Message;
@@ -135,7 +134,6 @@ public class TunerSessionWorkerTest {
                 context,
                 channelDataManager,
                 session -> {},
-                recordingSession -> Uri.parse("recordingUri"),
                 (context1, channelDataManager1, tunerSession1, tunerSessionOverlay) -> {
                     tunerSessionWorker =
                             new TunerSessionWorker(

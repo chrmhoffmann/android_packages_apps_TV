@@ -21,7 +21,6 @@ import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkManager;
 import android.content.Context;
 import android.media.tv.TvInputService;
-import android.net.Uri;
 import android.util.Log;
 
 import com.android.tv.common.feature.CommonFeatures;
@@ -56,8 +55,6 @@ public class BaseTunerTvInputService extends TvInputService {
             "com.android.tv.tuner.tvinput.TunerStorageCleanUpService";
 
     private final Set<Session> mTunerSessions = Collections.newSetFromMap(new WeakHashMap<>());
-    private final Set<RecordingSession> mTunerRecordingSession =
-            Collections.newSetFromMap(new WeakHashMap<>());
     @Inject TunerSessionFactory mTunerSessionFactory;
     @Inject TunerRecordingSessionFactory mTunerRecordingSessionFactory;
 
@@ -118,11 +115,8 @@ public class BaseTunerTvInputService extends TvInputService {
 
     @Override
     public RecordingSession onCreateRecordingSession(String inputId) {
-        RecordingSession session =
-                mTunerRecordingSessionFactory.create(
-                        inputId, this::onReleased, mChannelDataManagers.getUnchecked(inputId));
-        mTunerRecordingSession.add(session);
-        return session;
+        return mTunerRecordingSessionFactory.create(
+                inputId, mChannelDataManagers.getUnchecked(inputId));
     }
 
     @Override
@@ -138,8 +132,7 @@ public class BaseTunerTvInputService extends TvInputService {
             final Session session =
                     mTunerSessionFactory.create(
                             mChannelDataManagers.getUnchecked(inputId),
-                            this::onReleased,
-                            this::getRecordingUri);
+                            this::onReleased);
             mTunerSessions.add(session);
             session.setOverlayViewEnabled(true);
             return session;
@@ -150,22 +143,8 @@ public class BaseTunerTvInputService extends TvInputService {
         }
     }
 
-    private Uri getRecordingUri(Uri channelUri) {
-        for (RecordingSession session : mTunerRecordingSession) {
-            TunerRecordingSession tunerSession = (TunerRecordingSession) session;
-            if (tunerSession.getChannelUri().equals(channelUri)) {
-                return tunerSession.getRecordingUri();
-            }
-        }
-        return null;
-    }
-
     private void onReleased(Session session) {
         mTunerSessions.remove(session);
         mChannelDataManagers.cleanUp();
-    }
-
-    private void onReleased(RecordingSession session) {
-        mTunerRecordingSession.remove(session);
     }
 }

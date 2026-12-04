@@ -634,7 +634,6 @@ public class TunerRecordingSessionWorker
     }
 
     private void updateRecordedProgramStatePartial() {
-        mSession.onRecordingStatePartial(mRecordedProgramUri);
         if (checkRecordedProgramTable(COLUMN_STATE)) {
             ContentValues values = new ContentValues();
             values.put(COLUMN_STATE, RecordedProgramState.PARTIAL.name());

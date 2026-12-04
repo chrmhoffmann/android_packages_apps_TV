@@ -17,7 +17,6 @@
 package com.android.tv.tuner.tvinput.factory;
 
 import android.media.tv.TvInputService.Session;
-import android.net.Uri;
 
 import com.android.tv.tuner.tvinput.datamanager.ChannelDataManager;
 
@@ -35,19 +34,7 @@ public interface TunerSessionFactory {
         void onReleased(Session session);
     }
 
-    /** Called when recording URI is required for playback */
-    interface SessionRecordingCallback {
-
-        /**
-         * Called when recording URI is required for playback.
-         *
-         * @param channelUri for which recording URI is requested.
-         */
-        Uri getRecordingUri(Uri channelUri);
-    }
-
     Session create(
             ChannelDataManager channelDataManager,
-            SessionReleasedCallback releasedCallback,
-            SessionRecordingCallback recordingCallback);
+            SessionReleasedCallback releasedCallback);
 }

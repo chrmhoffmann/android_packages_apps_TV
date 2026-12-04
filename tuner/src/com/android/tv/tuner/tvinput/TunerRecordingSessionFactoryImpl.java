@@ -41,13 +41,10 @@ public final class TunerRecordingSessionFactoryImpl implements TunerRecordingSes
 
     @Override
     public RecordingSession create(
-            String inputId,
-            RecordingSessionReleasedCallback releasedCallback,
-            ChannelDataManager channelDataManager) {
+            String inputId, ChannelDataManager channelDataManager) {
         return new TunerRecordingSession(
                 mContextProvider.get(),
                 inputId,
-                releasedCallback,
                 channelDataManager,
                 mWorkerFactoryProvider.get());
     }
