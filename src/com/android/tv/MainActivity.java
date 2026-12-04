@@ -2102,13 +2102,14 @@ public class MainActivity extends FragmentActivity
         if (!mChannelTuner.isCurrentChannelPassthrough()) {
             switch (keyCode) {
                 // D-pad up/down walk the channel list like a list on screen: down goes to the
-                // next number. CH+/CH- keep their usual meaning.
+                // next number. CH+/CH- keep their usual meaning. The first press tunes at once;
+                // holding the key scrolls the banner and tunes on release.
                 case KeyEvent.KEYCODE_CHANNEL_UP:
                 case KeyEvent.KEYCODE_DPAD_DOWN:
                     if (event.getRepeatCount() == 0
                             && mChannelTuner.getBrowsableChannelCount() > 0) {
-
                         channelUpPressed();
+                        tuneToChannel(mChannelTuner.getCurrentChannel());
                     }
                     return true;
                 case KeyEvent.KEYCODE_CHANNEL_DOWN:
@@ -2116,6 +2117,7 @@ public class MainActivity extends FragmentActivity
                     if (event.getRepeatCount() == 0
                             && mChannelTuner.getBrowsableChannelCount() > 0) {
                         channelDownPressed();
+                        tuneToChannel(mChannelTuner.getCurrentChannel());
                     }
                     return true;
                 default: // fall out
