@@ -584,12 +584,19 @@ public class MpegTsPlayer implements Player.Listener, AnalyticsListener {
          * the declared bitrate, which gives a 4000 byte buffer for 128 kbit/s DVB-T E-AC-3 and
          * makes the HDMI passthrough track underrun constantly. Sizing for the codec's maximum
          * rate (~192 KB) is too much: the track then doesn't start before Media3's stuck-player
-         * timeout.
+         * timeout. Media3 picks that maximum when the bitrate is unknown, as for recordings,
+         * whose saved formats carry none, so size those like the v1 path too.
          */
         private static final DefaultAudioSink.AudioTrackBufferSizeProvider
                 PASSTHROUGH_BUFFER_SIZE_PROVIDER =
                         (minBufferSizeInBytes, encoding, outputMode, pcmFrameSize, sampleRate,
                                 bitrate, maxAudioTrackPlaybackSpeed) -> {
+                            int v1Size =
+                                    Math.max(MIN_PASSTHROUGH_BUFFER_SIZE, 2 * minBufferSizeInBytes);
+                            if (outputMode == DefaultAudioSink.OUTPUT_MODE_PASSTHROUGH
+                                    && bitrate == Format.NO_VALUE) {
+                                return v1Size;
+                            }
                             int size =
                                     DefaultAudioSink.AudioTrackBufferSizeProvider.DEFAULT
                                             .getBufferSizeInBytes(
@@ -603,11 +610,7 @@ public class MpegTsPlayer implements Player.Listener, AnalyticsListener {
                             if (outputMode != DefaultAudioSink.OUTPUT_MODE_PASSTHROUGH) {
                                 return size;
                             }
-                            return Math.max(
-                                    size,
-                                    Math.max(
-                                            MIN_PASSTHROUGH_BUFFER_SIZE,
-                                            2 * minBufferSizeInBytes));
+                            return Math.max(size, v1Size);
                         };
 
         @Override

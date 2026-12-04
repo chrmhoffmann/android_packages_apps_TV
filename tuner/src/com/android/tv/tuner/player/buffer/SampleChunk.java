@@ -384,8 +384,18 @@ public class SampleChunk {
                 return null;
             }
         }
+        // A chunk loaded from storage may still be growing (a recording in progress), so the
+        // file can end inside the last sample: write() puts the header and the data down in
+        // separate writes. Treat a cut-off sample as not written yet; the caller reloads the
+        // chunk with its new length and reads it again.
+        if (offset + SAMPLE_HEADER_LENGTH > mWriteOffset) {
+            return null;
+        }
         mAccessFile.seek(offset);
         int size = mAccessFile.readInt();
+        if (size < 0 || offset + SAMPLE_HEADER_LENGTH + size > mWriteOffset) {
+            return null;
+        }
         DecoderInputBuffer sample = mInputBufferPool.acquireSample(size);
         int flags = mAccessFile.readInt();
         flags = (isKeyFrame(flags) ? C.BUFFER_FLAG_KEY_FRAME : 0)

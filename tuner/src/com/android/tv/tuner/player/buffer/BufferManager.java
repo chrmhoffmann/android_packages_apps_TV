@@ -273,6 +273,15 @@ public class BufferManager {
         ArrayList<PositionHolder> readIndexFile(String trackId) throws IOException;
 
         /**
+         * Returns the position of the last complete key sample in the stored index of a track, or 0
+         * if the index is empty.
+         */
+        default long getLastIndexedPositionUs(String trackId) throws IOException {
+            ArrayList<PositionHolder> keyPositions = readIndexFile(trackId);
+            return keyPositions.isEmpty() ? 0 : keyPositions.get(keyPositions.size() - 1).positionUs;
+        }
+
+        /**
          * Writes track information to storage.
          *
          * @param formatList {@list List} of TrackFormat
@@ -419,6 +428,17 @@ public class BufferManager {
             }
             return null;
         }
+    }
+
+    /**
+     * Returns the position of the last key sample in the stored index of a track, or 0 if the
+     * index is empty. The recorder extends the index while it records.
+     *
+     * @param trackId the name of the track.
+     * @throws IOException if an I/O error occurs.
+     */
+    public long getLastIndexedPositionUs(String trackId) throws IOException {
+        return mStorageManager.getLastIndexedPositionUs(trackId);
     }
 
     /**

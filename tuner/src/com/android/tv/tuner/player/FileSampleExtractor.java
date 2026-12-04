@@ -22,6 +22,8 @@ import dagger.assisted.AssistedInject;
 
 import android.media.MediaFormat;
 import android.os.Handler;
+import android.os.SystemClock;
+import android.util.Log;
 import androidx.annotation.Nullable;
 
 import com.android.tv.tuner.player.buffer.BufferManager;
@@ -51,7 +53,12 @@ import java.util.List;
 public class FileSampleExtractor implements SampleExtractor {
     private static final String TAG = "FileSampleExtractor";
     private static final boolean DEBUG = false;
+    private static final long DURATION_REFRESH_INTERVAL_MS = 1000;
     private final long mRecordingDurationMs;
+    private volatile long mLoadingPositionUs;
+    @Nullable private volatile String mIndexedTrackId;
+    private long mIndexedDurationUs;
+    private long mIndexedDurationReadAtMs;
     private IOException mOnPrepareException = null;
 
     private boolean mReleased;
@@ -132,6 +139,7 @@ public class FileSampleExtractor implements SampleExtractor {
                         mBufferListener,
                         true,
                         RecordingSampleBuffer.BUFFER_REASON_RECORDED_PLAYBACK);
+        mIndexedTrackId = trackFormatList.get(0).trackId;
         mSampleBuffer.init(Lists.transform(trackFormatList, tf -> tf.trackId), formats);
         mCallback.onPrepared();
     }
@@ -222,12 +230,34 @@ public class FileSampleExtractor implements SampleExtractor {
 
     @Override
     public long getBufferedPositionUs() {
-        return C.msToUs(mRecordingDurationMs);
+        if (mRecordingDurationMs > 0) {
+            return C.msToUs(mRecordingDurationMs);
+        }
+        // The stored duration is only written when a recording ends cleanly, so it is 0 while
+        // recording and after an interrupted recording. The player then sees nothing buffered
+        // and never starts. Fall back to the last indexed key sample, which the recorder keeps
+        // extending, and re-read it now and then to follow a recording in progress.
+        String trackId = mIndexedTrackId;
+        long nowMs = SystemClock.elapsedRealtime();
+        if (trackId != null
+                && nowMs - mIndexedDurationReadAtMs >= DURATION_REFRESH_INTERVAL_MS) {
+            mIndexedDurationReadAtMs = nowMs;
+            try {
+                mIndexedDurationUs = mBufferManager.getLastIndexedPositionUs(trackId);
+            } catch (IOException e) {
+                Log.w(TAG, "Failed to read the recording index", e);
+            }
+        }
+        return mIndexedDurationUs;
     }
 
     @Override
     public long getNextLoadPositionUs() {
-        return C.TIME_END_OF_SOURCE;
+        // Never report the end of source: Media3 then stops calling continueLoading(), which is
+        // how the sample buffer learns the playback position. Without it the buffer stops
+        // reading about two seconds in and playback never starts. The buffer limits how far it
+        // reads ahead by itself.
+        return mLoadingPositionUs;
     }
 
     @Override
@@ -242,6 +272,7 @@ public class FileSampleExtractor implements SampleExtractor {
 
     @Override
     public boolean continueLoading(long positionUs) {
+        mLoadingPositionUs = positionUs;
         return mSampleBuffer.continueLoading(positionUs);
     }
 

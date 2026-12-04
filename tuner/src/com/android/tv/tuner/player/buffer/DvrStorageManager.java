@@ -22,6 +22,7 @@ import android.util.Pair;
 import com.android.tv.tuner.data.Track.AtscCaptionTrack;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
+import java.io.EOFException;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -47,6 +48,7 @@ public class DvrStorageManager implements BufferManager.StorageManager {
     private static final String META_FILE_SUFFIX = ".meta";
     private static final String IDX_FILE_SUFFIX = ".idx";
     private static final String IDX_FILE_SUFFIX_V2 = IDX_FILE_SUFFIX + "2";
+    private static final int IDX_V2_ENTRY_SIZE = Long.BYTES + Long.BYTES + Integer.BYTES;
 
     // Size of minimum reserved storage buffer which will be used to save meta files
     // and index files after actual recording finished.
@@ -226,10 +228,15 @@ public class DvrStorageManager implements BufferManager.StorageManager {
             throws IOException {
         ArrayList<BufferManager.PositionHolder> indices = new ArrayList<>();
         try (DataInputStream in = new DataInputStream(new FileInputStream(indexFile))) {
-            long count = in.readLong();
-            for (long i = 0; i < count; ++i) {
-                long positionUs = in.readLong();
-                indices.add(new BufferManager.PositionHolder(positionUs, positionUs, 0));
+            try {
+                long count = in.readLong();
+                for (long i = 0; i < count; ++i) {
+                    long positionUs = in.readLong();
+                    indices.add(new BufferManager.PositionHolder(positionUs, positionUs, 0));
+                }
+            } catch (EOFException e) {
+                // Truncated header or trailing entry from an interrupted or concurrent write;
+                // return complete entries.
             }
             return indices;
         }
@@ -239,12 +246,18 @@ public class DvrStorageManager implements BufferManager.StorageManager {
             throws IOException {
         ArrayList<BufferManager.PositionHolder> indices = new ArrayList<>();
         try (DataInputStream in = new DataInputStream(new FileInputStream(indexFile))) {
-            long count = in.readLong();
-            for (long i = 0; i < count; ++i) {
-                long positionUs = in.readLong();
-                long basePositionUs = in.readLong();
-                int offset = in.readInt();
-                indices.add(new BufferManager.PositionHolder(positionUs, basePositionUs, offset));
+            try {
+                long count = in.readLong();
+                for (long i = 0; i < count; ++i) {
+                    long positionUs = in.readLong();
+                    long basePositionUs = in.readLong();
+                    int offset = in.readInt();
+                    indices.add(
+                            new BufferManager.PositionHolder(positionUs, basePositionUs, offset));
+                }
+            } catch (EOFException e) {
+                // Truncated header or trailing entry from an interrupted or concurrent write;
+                // return complete entries.
             }
             return indices;
         }
@@ -259,6 +272,32 @@ public class DvrStorageManager implements BufferManager.StorageManager {
         } else {
             return readOldIndexFile(new File(getBufferDir(), trackId + IDX_FILE_SUFFIX));
         }
+    }
+
+    @Override
+    public long getLastIndexedPositionUs(String trackId) throws IOException {
+        File file = new File(getBufferDir(), trackId + IDX_FILE_SUFFIX_V2);
+        if (file.exists()) {
+            try (RandomAccessFile in = new RandomAccessFile(file, "r")) {
+                long length = in.length();
+                if (length < Long.BYTES + IDX_V2_ENTRY_SIZE) {
+                    return 0;
+                }
+                long count = in.readLong();
+                long completeEntries = Math.min(count, (length - Long.BYTES) / IDX_V2_ENTRY_SIZE);
+                if (completeEntries <= 0) {
+                    return 0;
+                }
+                in.seek(Long.BYTES + (completeEntries - 1) * IDX_V2_ENTRY_SIZE);
+                return in.readLong();
+            }
+        }
+        File oldFile = new File(getBufferDir(), trackId + IDX_FILE_SUFFIX);
+        if (!oldFile.exists()) {
+            return 0;
+        }
+        ArrayList<BufferManager.PositionHolder> keyPositions = readOldIndexFile(oldFile);
+        return keyPositions.isEmpty() ? 0 : keyPositions.get(keyPositions.size() - 1).positionUs;
     }
 
     private void writeFormatInt(DataOutputStream out, MediaFormat mediaFormat, String key)
