@@ -130,14 +130,21 @@ public class DvrPlaybackSideFragment extends GuidedStepSupportFragment {
     }
 
     private String getTrackLabel(TvTrackInfo track, int trackIndex) {
+        String label;
         if (track.getLanguage() != null) {
-            return track.getType() == TvTrackInfo.TYPE_AUDIO
-                    ? TvTrackInfoUtils.getLanguageName(getContext(), track.getLanguage())
-                    : Locale.forLanguageTag(track.getLanguage()).getDisplayName();
+            label =
+                    track.getType() == TvTrackInfo.TYPE_AUDIO
+                            ? TvTrackInfoUtils.getLanguageName(getContext(), track.getLanguage())
+                            : Locale.forLanguageTag(track.getLanguage()).getDisplayName();
+        } else {
+            label =
+                    track.getType() == TvTrackInfo.TYPE_SUBTITLE
+                            ? getString(R.string.closed_caption_unknown_language, trackIndex + 1)
+                            : getString(R.string.multi_audio_unknown_language);
         }
-        return track.getType() == TvTrackInfo.TYPE_SUBTITLE
-                ? getString(R.string.closed_caption_unknown_language, trackIndex + 1)
-                : getString(R.string.multi_audio_unknown_language);
+        return track.getType() == TvTrackInfo.TYPE_SUBTITLE && track.isHardOfHearing()
+                ? getString(R.string.closed_caption_hard_of_hearing, label)
+                : label;
     }
 
     @Override

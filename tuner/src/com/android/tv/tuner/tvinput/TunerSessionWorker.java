@@ -1556,6 +1556,7 @@ public class TunerSessionWorker implements
                     new DvrStorageManager(new File(getRecordingPath()), false);
             mBufferManager = new BufferManager(storageManager);
             updateCaptionTracks(((DvrStorageManager) storageManager).readCaptionInfoFiles());
+            mDvbSubtitlingTypes = ((DvrStorageManager) storageManager).readDvbSubtitlingTypes();
         } else if (!mTrickplayDisabledByStorageIssue
                 && mTrickplaySetting != TunerPreferences.TRICKPLAY_SETTING_DISABLED
                 && mMaxTrickplayBufferSizeMb >= MIN_BUFFER_SIZE_DEF) {

@@ -20,6 +20,7 @@ import android.util.Log;
 import android.util.SparseArray;
 import android.util.SparseBooleanArray;
 import android.util.SparseIntArray;
+import androidx.annotation.Nullable;
 import com.android.tv.tuner.api.Tuner;
 import com.android.tv.tuner.data.Channel.DeliverySystemType;
 import com.android.tv.tuner.data.PsiData;
@@ -60,6 +61,8 @@ public class EventDetector {
     private String mModulation;
     private int mProgramNumber = ALL_PROGRAM_NUMBERS;
     private boolean mIsDvbSignal;
+    // The last DVB subtitles reported, for listeners that come later: the PMT is parsed once.
+    @Nullable private SparseIntArray mDvbSubtitlingTypes;
 
     private final TsParser.TsOutputListener mTsOutputListener =
             new TsParser.TsOutputListener() {
@@ -97,6 +100,7 @@ public class EventDetector {
                                     i * DVB_SUBTITLE_SERVICE_ID_STEP + item.getEsPid(), types[i]);
                         }
                     }
+                    mDvbSubtitlingTypes = subtitlingTypes;
                     for (EventListener eventListener : mEventListeners) {
                         eventListener.onDvbSubtitlesDetected(subtitlingTypes);
                     }
@@ -342,6 +346,7 @@ public class EventDetector {
     }
 
     private void reset() {
+        mDvbSubtitlingTypes = null;
         // TODO: Use TsParser.reset()
         int[] deliverySystemTypes = mTunerHal.getDeliverySystemTypes();
         boolean isDvbSignal =
@@ -434,6 +439,9 @@ public class EventDetector {
             mTsParser.resetDataVersions();
         }
         mEventListeners.add(eventListener);
+        if (mDvbSubtitlingTypes != null) {
+            eventListener.onDvbSubtitlesDetected(mDvbSubtitlingTypes);
+        }
     }
 
     /**

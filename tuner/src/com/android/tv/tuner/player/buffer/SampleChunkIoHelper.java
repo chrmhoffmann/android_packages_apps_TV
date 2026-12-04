@@ -276,6 +276,10 @@ public class SampleChunkIoHelper implements Handler.Callback {
         if (format.language != null) {
             mediaFormat.setString(MediaFormat.KEY_LANGUAGE, format.language);
         }
+        // Playback matches it with the subtitling types the recording saved.
+        if (format.id != null) {
+            mediaFormat.setString(DvrStorageManager.KEY_TRACK_ID, format.id);
+        }
         return mediaFormat;
     }
 

@@ -19,6 +19,7 @@ package com.android.tv.tuner.player.buffer;
 import android.media.MediaFormat;
 import android.util.Log;
 import android.util.Pair;
+import android.util.SparseIntArray;
 import com.android.tv.tuner.data.Track.AtscCaptionTrack;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
@@ -46,6 +47,9 @@ public class DvrStorageManager implements BufferManager.StorageManager {
     private static final String META_FILE_TYPE_VIDEO = "video";
     private static final String META_FILE_TYPE_CAPTION = "caption";
     private static final String META_FILE_TYPE_SUBTITLE = "subtitle";
+    private static final String DVB_SUBTITLING_TYPES_FILE = "subtitle_types";
+    /** {@link MediaFormat} key of the Media3 track id of a recorded track. */
+    public static final String KEY_TRACK_ID = "track-id";
     private static final String META_FILE_SUFFIX = ".meta";
     private static final String IDX_FILE_SUFFIX = ".idx";
     private static final String IDX_FILE_SUFFIX_V2 = IDX_FILE_SUFFIX + "2";
@@ -198,6 +202,8 @@ public class DvrStorageManager implements BufferManager.StorageManager {
 
                 // This is optional since language field is added later.
                 readFormatStringOptional(in, mediaFormat, MediaFormat.KEY_LANGUAGE);
+                // So is the track id, added after it.
+                readFormatStringOptional(in, mediaFormat, KEY_TRACK_ID);
                 trackFormatList.add(new BufferManager.TrackFormat(name, mediaFormat));
             } catch (IOException e) {
                 trackNotFound = true;
@@ -413,6 +419,7 @@ public class DvrStorageManager implements BufferManager.StorageManager {
                     }
                     writeFormatLong(out, trackFormat.mediaFormat, MediaFormat.KEY_DURATION);
                     writeFormatString(out, trackFormat.mediaFormat, MediaFormat.KEY_LANGUAGE);
+                    writeFormatString(out, trackFormat.mediaFormat, KEY_TRACK_ID);
                     out.flush();
                     fos.getFD().sync();
                 }
@@ -426,6 +433,51 @@ public class DvrStorageManager implements BufferManager.StorageManager {
                 }
             }
         }
+    }
+
+    /**
+     * Writes the subtitling_type (EN 300 468) of the recording's DVB subtitle services, keyed by
+     * the Media3 track id number of their tracks.
+     */
+    public void writeDvbSubtitlingTypes(SparseIntArray subtitlingTypes) {
+        File file = new File(getBufferDir(), DVB_SUBTITLING_TYPES_FILE);
+        File tempFile = new File(getBufferDir(), DVB_SUBTITLING_TYPES_FILE + ".tmp");
+        try (FileOutputStream fos = new FileOutputStream(tempFile);
+                DataOutputStream out = new DataOutputStream(fos)) {
+            out.writeInt(subtitlingTypes.size());
+            for (int i = 0; i < subtitlingTypes.size(); i++) {
+                out.writeInt(subtitlingTypes.keyAt(i));
+                out.writeInt(subtitlingTypes.valueAt(i));
+            }
+            out.flush();
+            fos.getFD().sync();
+        } catch (IOException e) {
+            Log.w(TAG, "Failed to write the subtitling types", e);
+            tempFile.delete();
+            return;
+        }
+        if (!tempFile.renameTo(file)) {
+            tempFile.delete();
+        }
+    }
+
+    /** Reads what {@link #writeDvbSubtitlingTypes} wrote, or nothing if it didn't. */
+    public SparseIntArray readDvbSubtitlingTypes() {
+        SparseIntArray subtitlingTypes = new SparseIntArray();
+        File file = new File(getBufferDir(), DVB_SUBTITLING_TYPES_FILE);
+        if (!file.exists()) {
+            return subtitlingTypes;
+        }
+        try (DataInputStream in = new DataInputStream(new FileInputStream(file))) {
+            int count = in.readInt();
+            for (int i = 0; i < count; i++) {
+                int key = in.readInt();
+                subtitlingTypes.put(key, in.readInt());
+            }
+        } catch (IOException e) {
+            Log.w(TAG, "Failed to read the subtitling types", e);
+        }
+        return subtitlingTypes;
     }
 
     /**

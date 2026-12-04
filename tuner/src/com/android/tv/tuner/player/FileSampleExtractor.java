@@ -27,6 +27,7 @@ import android.util.Log;
 import androidx.annotation.Nullable;
 
 import com.android.tv.tuner.player.buffer.BufferManager;
+import com.android.tv.tuner.player.buffer.DvrStorageManager;
 import com.android.tv.tuner.player.buffer.PlaybackBufferListener;
 import com.android.tv.tuner.player.buffer.RecordingSampleBuffer;
 
@@ -168,6 +169,7 @@ public class FileSampleExtractor implements SampleExtractor {
                 MimeTypes.AUDIO_RAW.equals(mimeType) ? C.ENCODING_PCM_16BIT : Format.NO_VALUE;
         Format.Builder builder =
                 new Format.Builder()
+                        .setId(getOptionalStringV16(mediaFormat, DvrStorageManager.KEY_TRACK_ID))
                         .setSampleMimeType(mimeType)
                         .setLanguage(language)
                         .setMaxInputSize(maxInputSize)

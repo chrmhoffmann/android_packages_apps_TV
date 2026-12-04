@@ -40,6 +40,7 @@ import androidx.annotation.MainThread;
 import androidx.annotation.Nullable;
 import android.util.Log;
 import android.util.Pair;
+import android.util.SparseIntArray;
 
 import androidx.tvprovider.media.tv.Program;
 
@@ -175,6 +176,8 @@ public class TunerRecordingSessionWorker
     private PsipData.EitItem mCurrenProgram;
     private List<AtscCaptionTrack> mCaptionTracks;
     private DvrStorageManager mDvrStorageManager;
+    // Of the channel's DVB subtitle services, from its PMT. Only used on the handler thread.
+    private SparseIntArray mDvbSubtitlingTypes = new SparseIntArray();
     private final ExoPlayerSampleExtractor.Factory mExoPlayerSampleExtractorFactory;
 
     /**
@@ -225,6 +228,21 @@ public class TunerRecordingSessionWorker
     public void onDiskTooSlow() {}
 
     // EventDetector.EventListener
+    @Override
+    public void onDvbSubtitlesDetected(SparseIntArray subtitlingTypes) {
+        // Saved for playback to tell the subtitles for the hard of hearing apart.
+        mHandler.post(
+                () -> {
+                    if (mSessionState == STATE_IDLE) {
+                        return;
+                    }
+                    mDvbSubtitlingTypes = subtitlingTypes;
+                    if (mSessionState == STATE_RECORDING && mDvrStorageManager != null) {
+                        mDvrStorageManager.writeDvbSubtitlingTypes(subtitlingTypes);
+                    }
+                });
+    }
+
     @Override
     public void onChannelDetected(TunerChannel channel, boolean channelArrivedAtFirstTime) {
         if (mChannel == null || mChannel.compareTo(channel) != 0) {
@@ -423,6 +441,7 @@ public class TunerRecordingSessionWorker
             mTunerSource = null;
         }
         mDvrStorageManager = null;
+        mDvbSubtitlingTypes = new SparseIntArray();
         mSessionState = STATE_IDLE;
         mRecorderRunning = false;
     }
@@ -449,6 +468,7 @@ public class TunerRecordingSessionWorker
             Log.w(TAG, "Tuning failed due to insufficient storage.");
             return false;
         }
+        mDvbSubtitlingTypes = new SparseIntArray();
         mTunerSource = mSourceManager.createDataSource(mContext, mChannel, this);
         if (mTunerSource == null) {
             // Retry tuning in this case.
@@ -481,6 +501,9 @@ public class TunerRecordingSessionWorker
         mTunerSource.shiftStartPosition(mTunerSource.getBufferedPosition());
         mRecordStartTime = System.currentTimeMillis();
         mDvrStorageManager = new DvrStorageManager(mStorageDir, true);
+        if (mDvbSubtitlingTypes.size() > 0) {
+            mDvrStorageManager.writeDvbSubtitlingTypes(mDvbSubtitlingTypes);
+        }
         mRecorder =
                 mExoPlayerSampleExtractorFactory.create(
                         Uri.EMPTY, mTunerSource, new BufferManager(mDvrStorageManager), this, true);
