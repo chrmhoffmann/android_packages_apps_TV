@@ -54,6 +54,7 @@ import com.android.tv.tuner.util.ConvertUtils;
 import java.io.UnsupportedEncodingException;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -2383,7 +2384,8 @@ public class SectionParser {
         return null;
     }
 
-    private static String extractTextFromDvb(byte[] data, int pos, int length) {
+    @VisibleForTesting
+    static String extractTextFromDvb(byte[] data, int pos, int length) {
         // For details of DVB character set selection, see DVB Document A038 Annex A.
         if (length <= 0 || data.length < pos + length) {
             return "";
@@ -2392,7 +2394,13 @@ public class SectionParser {
         try {
             int firstByte = data[pos] & 0xff;
             if (firstByte >= 0x20) {
-                decoded = new String(data, pos, length, "ISO-8859-1");
+                // No character table given: table 00, ISO/IEC 6937 based, where accented letters
+                // are an accent byte followed by the letter. Some broadcasters send ISO 8859-1
+                // instead, so only take it as such when it looks like it.
+                decoded =
+                        looksLikeIso6937(data, pos, length)
+                                ? decodeIso6937(data, pos, length)
+                                : new String(data, pos, length, "ISO-8859-1");
             } else {
                 String charsetPrefix = "ISO-8859-";
                 switch (firstByte) {
@@ -2447,6 +2455,134 @@ public class SectionParser {
             decoded = new String(data, pos, length);
         }
         return cleanDvbControlCodes(decoded);
+    }
+
+    /**
+     * Characters of DVB character code table 00 (ISO/IEC 6937 with the euro sign) for 0xa0 to 0xff.
+     * 0xc1 to 0xcf are accents that come before the letter they go on, given here as combining
+     * marks; 0 is unused.
+     */
+    private static final char[] ISO_6937_HIGH = {
+        '\u00a0', '\u00a1', '\u00a2', '\u00a3', '\u20ac', '\u00a5', 0, '\u00a7',
+        '\u00a4', '\u2018', '\u201c', '\u00ab', '\u2190', '\u2191', '\u2192', '\u2193',
+        '\u00b0', '\u00b1', '\u00b2', '\u00b3', '\u00d7', '\u00b5', '\u00b6', '\u00b7',
+        '\u00f7', '\u2019', '\u201d', '\u00bb', '\u00bc', '\u00bd', '\u00be', '\u00bf',
+        0, '\u0300', '\u0301', '\u0302', '\u0303', '\u0304', '\u0306', '\u0307',
+        '\u0308', 0, '\u030a', '\u0327', 0, '\u030b', '\u0328', '\u030c',
+        '\u2015', '\u00b9', '\u00ae', '\u00a9', '\u2122', '\u266a', '\u00ac', '\u00a6',
+        0, 0, 0, 0, '\u215b', '\u215c', '\u215d', '\u215e',
+        '\u2126', '\u00c6', '\u0110', '\u00aa', '\u0126', 0, '\u0132', '\u013f',
+        '\u0141', '\u00d8', '\u0152', '\u00ba', '\u00de', '\u0166', '\u014a', '\u0149',
+        '\u0138', '\u00e6', '\u0111', '\u00f0', '\u0127', '\u0131', '\u0133', '\u0140',
+        '\u0142', '\u00f8', '\u0153', '\u00df', '\u00fe', '\u0167', '\u014b', '\u00ad',
+    };
+
+    private static boolean isIso6937Accent(int b) {
+        return b >= 0xc1 && b <= 0xcf && ISO_6937_HIGH[b - 0xa0] != 0;
+    }
+
+    private static boolean isValidIso6937AccentBase(int accent, int base) {
+        String validBases;
+        switch (accent) {
+            case 0xc1:
+                validBases = "AEIOUaeiou ";
+                break;
+            case 0xc2:
+                validBases = "ACEILNORSUYZaceilnorsuyz ";
+                break;
+            case 0xc3:
+                validBases = "ACEGHIJOSUWYaceghijosuwy ";
+                break;
+            case 0xc4:
+                validBases = "AINOUainou ";
+                break;
+            case 0xc5:
+                validBases = "AEIOUaeiou ";
+                break;
+            case 0xc6:
+                validBases = "AGUagu ";
+                break;
+            case 0xc7:
+                validBases = "CEGIZcegz ";
+                break;
+            case 0xc8:
+                validBases = "AEIOUYaeiouy ";
+                break;
+            case 0xca:
+                validBases = "AUau ";
+                break;
+            case 0xcb:
+                validBases = "CGKLNRSTcgklnrst ";
+                break;
+            case 0xcd:
+                validBases = "OUou ";
+                break;
+            case 0xce:
+                validBases = "AEIUaeiu ";
+                break;
+            case 0xcf:
+                validBases = "CDELNRSTZcdelnrstz ";
+                break;
+            default:
+                return false;
+        }
+        return validBases.indexOf(base) >= 0;
+    }
+
+    /**
+     * Returns whether text without a character table prefix is ISO/IEC 6937 rather than
+     * ISO 8859-1: it has a valid accent-letter pair, no unused ISO/IEC 6937 byte, and no byte that
+     * would be one of the small accented letters of ISO 8859-1 (in ISO/IEC 6937 those are rare
+     * letters, except œ and Œ).
+     */
+    private static boolean looksLikeIso6937(byte[] data, int pos, int length) {
+        boolean accentedLetter = false;
+        for (int i = pos, end = pos + length; i < end; ++i) {
+            int b = data[i] & 0xff;
+            if (b >= 0xe0 && b != 0xea && b != 0xfa) {
+                return false;
+            }
+            if (b >= 0xa0 && ISO_6937_HIGH[b - 0xa0] == 0) {
+                return false;
+            }
+            if (isIso6937Accent(b)) {
+                if (i + 1 >= end) {
+                    return false;
+                }
+                int next = data[++i] & 0xff;
+                if (!isValidIso6937AccentBase(b, next)) {
+                    return false;
+                }
+                if (next != ' ') {
+                    accentedLetter = true;
+                }
+            }
+        }
+        return accentedLetter;
+    }
+
+    private static String decodeIso6937(byte[] data, int pos, int length) {
+        StringBuilder sb = new StringBuilder(length);
+        int end = pos + length;
+        for (int i = pos; i < end; ++i) {
+            int b = data[i] & 0xff;
+            if (b < 0xa0) {
+                // ASCII, and the 0x80 to 0x9f control codes as in ISO 8859-1.
+                sb.append((char) b);
+            } else if (isIso6937Accent(b)) {
+                // The accent goes on the next character: write it after it, as a combining mark.
+                if (i + 1 < end) {
+                    sb.append((char) (data[++i] & 0xff));
+                }
+                sb.append(ISO_6937_HIGH[b - 0xa0]);
+            } else {
+                char c = ISO_6937_HIGH[b - 0xa0];
+                if (c != 0) {
+                    sb.append(c);
+                }
+            }
+        }
+        return Normalizer.normalize(sb, Normalizer.Form.NFC);
     }
 
     private static String cleanDvbControlCodes(String text) {

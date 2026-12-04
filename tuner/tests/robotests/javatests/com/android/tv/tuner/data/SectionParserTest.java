@@ -126,6 +126,54 @@ public class SectionParserTest {
     }
 
     @Test
+    public void testExtractTextFromDvb_iso6937() {
+        // "modérer la réaction à l'écran" in DVB table 00: accent byte before the letter.
+        byte[] text = {
+            'm', 'o', 'd', (byte) 0xc2, 'e', 'r', 'e', 'r', ' ', 'l', 'a', ' ', 'r', (byte) 0xc2,
+            'e', 'a', 'c', 't', 'i', 'o', 'n', ' ', (byte) 0xc1, 'a', ' ', 'l', (byte) 0xb9,
+            (byte) 0xc2, 'e', 'c', 'r', 'a', 'n'
+        };
+        assertThat(SectionParser.extractTextFromDvb(text, 0, text.length))
+                .isEqualTo("mod\u00e9rer la r\u00e9action \u00e0 l\u2019\u00e9cran");
+    }
+
+    @Test
+    public void testExtractTextFromDvb_unprefixedLatin1() {
+        // Some broadcasters send ISO 8859-1 without saying so.
+        byte[] text = "T\u00e9l\u00e9thon \u00e0 Paris".getBytes(StandardCharsets.ISO_8859_1);
+        assertThat(SectionParser.extractTextFromDvb(text, 0, text.length))
+                .isEqualTo("T\u00e9l\u00e9thon \u00e0 Paris");
+    }
+
+    @Test
+    public void testExtractTextFromDvb_unprefixedLatin1Uppercase() {
+        String[] samples = {
+            "M\u00c9T\u00c9O",
+            "L'\u00c9QUIPE",
+            "M\u00c8RE",
+            "\u00c0 PARIS",
+            "\u00caTRE",
+            "L'\u00c2GE",
+            "\u00c7A VA",
+            "\u00ceLE",
+        };
+        for (String sample : samples) {
+            byte[] text = sample.getBytes(StandardCharsets.ISO_8859_1);
+            assertThat(SectionParser.extractTextFromDvb(text, 0, text.length)).isEqualTo(sample);
+        }
+    }
+
+    @Test
+    public void testExtractTextFromDvb_iso6937LigatureAndAccents() {
+        byte[] text = {
+            'C', (byte) 0xfa, 'u', 'r', ' ', 'd', (byte) 0xb9, (byte) 0xc2, 'e', 't',
+            (byte) 0xc2, 'e'
+        };
+        assertThat(SectionParser.extractTextFromDvb(text, 0, text.length))
+                .isEqualTo("C\u0153ur d\u2019\u00e9t\u00e9");
+    }
+
+    @Test
     public void testGenerateContentRating_emptyInput() {
         assertThat(SectionParser.generateContentRating(new ArrayList<TsDescriptor>())).isEmpty();
     }
