@@ -120,6 +120,14 @@
                             android:visibility="gone"/>
                     </LinearLayout>
                 </LinearLayout>
+                <ImageView android:id="@+id/thumbnail"
+                    android:layout_width="@dimen/dvr_schedules_item_thumbnail_width"
+                    android:layout_height="@dimen/dvr_schedules_item_thumbnail_height"
+                    android:layout_gravity="center_vertical"
+                    android:layout_marginStart="@dimen/dvr_schedules_item_thumbnail_margin"
+                    android:scaleType="centerCrop"
+                    android:contentDescription="@null"
+                    android:visibility="gone"/>
             </LinearLayout>
 
             <RelativeLayout android:id="@+id/action_second_container"

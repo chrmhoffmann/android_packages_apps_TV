@@ -21,7 +21,9 @@ import android.animation.AnimatorListenerAdapter;
 import android.app.Activity;
 import android.content.Context;
 import android.content.res.Resources;
+import android.graphics.Bitmap;
 import androidx.annotation.IntDef;
+import androidx.annotation.Nullable;
 import androidx.leanback.widget.RowPresenter;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
@@ -46,6 +48,7 @@ import com.android.tv.dvr.ui.DvrStopRecordingFragment;
 import com.android.tv.dvr.ui.DvrUiHelper;
 import com.android.tv.util.ToastUtils;
 import com.android.tv.util.Utils;
+import com.android.tv.util.images.ImageLoader;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.util.List;
@@ -96,6 +99,8 @@ class ScheduleRowPresenter extends RowPresenter {
         private final TextView mInfoSeparatorView;
         private final TextView mChannelNameView;
         private final ImageView mExtraInfoIcon;
+        private final ImageView mThumbnailView;
+        private String mThumbnailUri;
         private final TextView mExtraInfoView;
         private final ImageView mSecondActionView;
         private final ImageView mFirstActionView;
@@ -141,6 +146,7 @@ class ScheduleRowPresenter extends RowPresenter {
             mInfoSeparatorView = (TextView) view.findViewById(R.id.info_separator);
             mChannelNameView = (TextView) view.findViewById(R.id.channel_name);
             mExtraInfoIcon = (ImageView) view.findViewById(R.id.extra_info_icon);
+            mThumbnailView = (ImageView) view.findViewById(R.id.thumbnail);
             mExtraInfoView = (TextView) view.findViewById(R.id.extra_info);
             Resources res = view.getResources();
             mSelectorTranslationDelta =
@@ -348,6 +354,59 @@ class ScheduleRowPresenter extends RowPresenter {
                 LayoutInflater.from(mContext).inflate(R.layout.dvr_schedules_item, parent, false));
     }
 
+    /**
+     * Shows the picture of the recording, or of its program, at the right end of the row. Past
+     * recordings keep the space when there is none, so that their titles line up.
+     */
+    private void bindThumbnail(ScheduleRowViewHolder viewHolder, ScheduleRow row) {
+        ScheduledRecording schedule = row.getSchedule();
+        String uri = null;
+        boolean past = false;
+        if (schedule != null) {
+            uri = schedule.getProgramThumbnailUri();
+            if (TextUtils.isEmpty(uri)) {
+                uri = schedule.getProgramPosterArtUri();
+            }
+            int state = schedule.getState();
+            past =
+                    state == ScheduledRecording.STATE_RECORDING_FINISHED
+                            || state == ScheduledRecording.STATE_RECORDING_FAILED;
+        }
+        ImageView thumbnailView = viewHolder.mThumbnailView;
+        viewHolder.mThumbnailUri = uri;
+        thumbnailView.setImageDrawable(null);
+        if (TextUtils.isEmpty(uri)) {
+            thumbnailView.setVisibility(past ? View.INVISIBLE : View.GONE);
+            return;
+        }
+        thumbnailView.setVisibility(View.VISIBLE);
+        Resources res = mContext.getResources();
+        ImageLoader.loadBitmap(
+                mContext,
+                uri,
+                res.getDimensionPixelSize(R.dimen.dvr_schedules_item_thumbnail_width),
+                res.getDimensionPixelSize(R.dimen.dvr_schedules_item_thumbnail_height),
+                new ThumbnailLoaderCallback(viewHolder, uri));
+    }
+
+    private static class ThumbnailLoaderCallback
+            extends ImageLoader.ImageLoaderCallback<ScheduleRowViewHolder> {
+        private final String mUri;
+
+        ThumbnailLoaderCallback(ScheduleRowViewHolder viewHolder, String uri) {
+            super(viewHolder);
+            mUri = uri;
+        }
+
+        @Override
+        public void onBitmapLoaded(ScheduleRowViewHolder viewHolder, @Nullable Bitmap bitmap) {
+            // The row may have been bound to another recording meanwhile.
+            if (bitmap != null && mUri.equals(viewHolder.mThumbnailUri)) {
+                viewHolder.mThumbnailView.setImageBitmap(bitmap);
+            }
+        }
+    }
+
     /** Returns context. */
     protected Context getContext() {
         return mContext;
@@ -409,6 +468,7 @@ class ScheduleRowPresenter extends RowPresenter {
                         ? View.VISIBLE
                         : View.GONE);
         viewHolder.mChannelNameView.setText(channelName);
+        bindThumbnail(viewHolder, row);
         if (actions != null) {
             switch (actions.length) {
                 case 2:

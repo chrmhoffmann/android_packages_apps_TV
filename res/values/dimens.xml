@@ -346,6 +346,9 @@
     <dimen name="dvr_schedules_item_conflict_info_bottom_margin">15dp</dimen>
     <dimen name="dvr_schedules_item_delete_width">46dp</dimen>
     <dimen name="dvr_schedules_item_section_margin">32dp</dimen>
+    <dimen name="dvr_schedules_item_thumbnail_width">64dp</dimen>
+    <dimen name="dvr_schedules_item_thumbnail_height">36dp</dimen>
+    <dimen name="dvr_schedules_item_thumbnail_margin">16dp</dimen>
     <dimen name="dvr_schedules_item_icon_size">18dp</dimen>
     <dimen name="dvr_schedules_item_focus_translation_delta">2dp</dimen>
     <dimen name="dvr_schedules_item_focus_width_delta">10dp</dimen>
