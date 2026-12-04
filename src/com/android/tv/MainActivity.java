@@ -301,6 +301,8 @@ public class MainActivity extends FragmentActivity
     @Inject ProgramDataManager mProgramDataManager;
     @Inject TvInputManagerHelper mTvInputManagerHelper;
     private ChannelTuner mChannelTuner;
+    // The channel tuned on the first channel key press, until the key is released.
+    private Channel mChannelTunedOnKeyDown;
     private final TvOptionsManager mTvOptionsManager = new TvOptionsManager(this);
     private TvViewUiManager mTvViewUiManager;
     private TimeShiftManager mTimeShiftManager;
@@ -2109,7 +2111,8 @@ public class MainActivity extends FragmentActivity
                     if (event.getRepeatCount() == 0
                             && mChannelTuner.getBrowsableChannelCount() > 0) {
                         channelUpPressed();
-                        tuneToChannel(mChannelTuner.getCurrentChannel());
+                        mChannelTunedOnKeyDown = mChannelTuner.getCurrentChannel();
+                        tuneToChannel(mChannelTunedOnKeyDown);
                     }
                     return true;
                 case KeyEvent.KEYCODE_CHANNEL_DOWN:
@@ -2117,7 +2120,8 @@ public class MainActivity extends FragmentActivity
                     if (event.getRepeatCount() == 0
                             && mChannelTuner.getBrowsableChannelCount() > 0) {
                         channelDownPressed();
-                        tuneToChannel(mChannelTuner.getCurrentChannel());
+                        mChannelTunedOnKeyDown = mChannelTuner.getCurrentChannel();
+                        tuneToChannel(mChannelTunedOnKeyDown);
                     }
                     return true;
                 default: // fall out
@@ -2458,6 +2462,18 @@ public class MainActivity extends FragmentActivity
         }
         mHandler.removeMessages(MSG_CHANNEL_UP_PRESSED);
         mHandler.removeMessages(MSG_CHANNEL_DOWN_PRESSED);
+        Channel tunedOnKeyDown = mChannelTunedOnKeyDown;
+        mChannelTunedOnKeyDown = null;
+        if (tunedOnKeyDown != null && tunedOnKeyDown.equals(mChannelTuner.getCurrentChannel())) {
+            // Short press: the key-down already tuned this channel. Refresh the banner now that
+            // the key is released (stream info updates are suppressed while it is down), without
+            // repeating a failed tune.
+            if (tunedOnKeyDown.equals(mTvView.getCurrentChannel())) {
+                mOverlayManager.updateChannelBannerAndShowIfNeeded(
+                        TvOverlayManager.UPDATE_CHANNEL_BANNER_REASON_TUNE);
+            }
+            return;
+        }
         if (mChannelTuner.getBrowsableChannelCount() > 0) {
             if (!mTvView.isPlaying()) {
                 // We expect that mTvView is already played. But, it is sometimes not.
@@ -2886,6 +2902,11 @@ public class MainActivity extends FragmentActivity
             Log.w(TAG, "onTuneFailed(" + channel + ")");
             if (mTvView.isFadedOut()) {
                 mTvView.removeFadeEffect();
+            }
+            if (mTvView.getVideoUnavailableReason()
+                    == TunableTvView.VIDEO_UNAVAILABLE_REASON_NO_RESOURCE) {
+                // The tuner is busy recording: the block screen already says so.
+                return;
             }
             Toast.makeText(
                             MainActivity.this,

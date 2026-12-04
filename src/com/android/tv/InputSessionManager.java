@@ -333,9 +333,15 @@ public class InputSessionManager {
                         Log.d(TAG, "No more tuners to tune for input: " + input);
                     }
                 }
+                if (input != null) {
+                    // Release the previous session to not to hold the unnecessary session. This
+                    // also marks the video unavailable for lack of a tuner before the failure is
+                    // reported, so the listener can tell this case from an unexpected one.
+                    resetByRecording();
+                } else {
+                    reset();
+                }
                 mCallback.onConnectionFailed(mInputId);
-                // Release the previous session to not to hold the unnecessary session.
-                resetByRecording();
                 return;
             }
             mTuned = true;
