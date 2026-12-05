@@ -94,16 +94,6 @@ public class ClosedCaptionFragment extends SideFragment {
                         protected void onSelected() {
                             getMainActivity().startSystemCaptioningSettingsActivity();
                         }
-
-                        @Override
-                        protected void onFocused() {
-                            super.onFocused();
-                            if (mSelectedItem != null) {
-                                getMainActivity()
-                                        .selectSubtitleTrack(
-                                                mSelectedItem.mOption, mSelectedItem.mTrackId);
-                            }
-                        }
                     });
         }
         return items;
@@ -162,10 +152,7 @@ public class ClosedCaptionFragment extends SideFragment {
             closeFragment();
         }
 
-        @Override
-        protected void onFocused() {
-            super.onFocused();
-            getMainActivity().selectSubtitleTrack(mOption, mTrackId);
-        }
+        // Moving the focus doesn't change the track: the radio button would no longer show the
+        // one playing, and every change makes the player rebuild its text output.
     }
 }

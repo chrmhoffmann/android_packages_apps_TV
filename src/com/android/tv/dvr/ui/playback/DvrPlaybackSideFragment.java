@@ -98,12 +98,6 @@ public class DvrPlaybackSideFragment extends GuidedStepSupportFragment {
     }
 
     @Override
-    public void onGuidedActionFocused(GuidedAction action) {
-        int actionId = (int) action.getId();
-        mOverlayFragment.selectTrack(mTrackType, actionId < 0 ? null : mTrackInfos.get(actionId));
-    }
-
-    @Override
     public void onGuidedActionClicked(GuidedAction action) {
         int actionId = (int) action.getId();
         mSelectedTrack = actionId < 0 ? null : mTrackInfos.get(actionId);
