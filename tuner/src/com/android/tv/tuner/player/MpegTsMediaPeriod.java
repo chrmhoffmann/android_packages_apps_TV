@@ -104,6 +104,7 @@ import java.util.List;
             boolean[] streamResetFlags,
             long positionUs) {
         TrackGroupArray trackGroups = mExtractor.getTrackGroups();
+        boolean initialSelection = mSampleStreams.isEmpty();
         for (int i = 0; i < selections.length; i++) {
             if (streams[i] != null && (selections[i] == null || !mayRetainStreamFlags[i])) {
                 SampleStreamImpl stream = (SampleStreamImpl) streams[i];
@@ -120,7 +121,13 @@ import java.util.List;
                 enable(index);
             }
         }
-        seekToUsInternal(positionUs, positionUs != 0);
+        // Only position the extractor when the period starts. A later change, e.g. picking
+        // subtitles, must not seek the tracks that keep playing: that drops the buffered audio and
+        // video and stalls playback. The sample buffers start a newly selected track at the
+        // current position.
+        if (initialSelection) {
+            seekToUsInternal(positionUs, positionUs != 0);
+        }
         return positionUs;
     }
 
